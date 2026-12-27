@@ -259,7 +259,7 @@ class DesktopUi(val context: Context) {
     }
     fun settingRow(parent:LinearLayout,label:String,control:View,fieldWidth:Int=172){
         val title=text(label,13).apply{setPadding(0,dp(if(compact)4 else 7),0,dp(if(compact)4 else 7))}
-        val actualWidth=if(nova)fieldWidth.coerceAtMost(176)else fieldWidth
+        val actualWidth=if(nova)fieldWidth.coerceAtMost(if(compact)184 else 168)else fieldWidth
         val r=DetailRow(context,title,control,dp(actualWidth),dp(10),!nova && compact && (control is Button || control is EditText) && fieldWidth>=200)
         r.setPadding(0,dp(if(compact)1 else 3),0,dp(if(compact)1 else 3))
         parent.addView(r,LinearLayout.LayoutParams(-1,-2))
