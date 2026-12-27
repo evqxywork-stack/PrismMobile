@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#272B2F">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:paddingHorizontal="10dp" android:paddingVertical="4dp"
+        android:gravity="center_vertical" android:background="#34383C">
+        <ImageView android:layout_width="28dp" android:layout_height="28dp"
+            android:src="@drawable/dc_prism_accounts" android:contentDescription="@null"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingHorizontal="10dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/account_microsoft_account" android:textColor="#EFF0F0"
+                android:textStyle="bold" android:textSize="15sp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/prism_login_provider" android:textColor="#B2BCBF" android:textSize="11sp"/>
+        </LinearLayout>
+        <Button android:id="@+id/return_button" android:layout_width="wrap_content"
+            android:layout_height="40dp" android:text="@string/generic_close" android:textAllCaps="false"/>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#555B60"/>
+    <WebView android:id="@+id/web_view" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"/>
+</LinearLayout>

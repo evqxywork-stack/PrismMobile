@@ -1,0 +1,22 @@
+<resources>
+    <string name="cf_settings">API-ключ CurseForge</string>
+    <string name="cf_key_help">Для поиска и загрузок в лаунчере нужен разрешённый ключ CurseForge Core API. Получение ключа — через официальный портал разработчиков, одобрение не гарантируется. Ключ хранится на этом устройстве в зашифрованном виде.</string>
+    <string name="cf_key_hint">Введите новый API-ключ</string>
+    <string name="cf_configured">Ключ CurseForge настроен</string>
+    <string name="cf_not_configured">Требуется API-ключ CurseForge</string>
+    <string name="cf_test_save">Проверить и сохранить</string>
+    <string name="cf_console">Портал разработчиков</string>
+    <string name="cf_clear">Удалить API-ключ</string>
+    <string name="cf_clear_confirm">Удалить ключ CurseForge с устройства?</string>
+    <string name="cf_testing">Проверка официального API…</string>
+    <string name="cf_invalid_format">Введите API-ключ без пробелов.</string>
+    <string name="cf_auth_failed">CurseForge отклонил API-ключ или отказал в доступе. Проверьте разрешённый ключ.</string>
+    <string name="cf_rate_limit">Лимит запросов CurseForge. Повторите позже.</string>
+    <string name="cf_network_failed">Не удалось подключиться к API CurseForge. Повторите позже.</string>
+    <string name="cf_storage_failed">Не удалось безопасно сохранить ключ.</string>
+    <string name="cf_unavailable">Файл недоступен для сторонней загрузки. Откройте официальную страницу проекта на CurseForge.</string>
+    <string name="cf_open_failed">Не удалось открыть сайт.</string>
+    <string name="cf_open_website">Открыть CurseForge</string>
+    <string name="cf_no_key_help">Для поиска и загрузки из лаунчера введите разрешённый API-ключ CurseForge. Без ключа откройте сайт и скачайте отдельные файлы вручную. Импорт ZIP модпака требует ключ, если в манифесте указаны удалённые файлы.</string>
+    <string name="cf_restricted_project">Автор отключил сторонние загрузки. Откройте официальную страницу проекта.</string>
+</resources>

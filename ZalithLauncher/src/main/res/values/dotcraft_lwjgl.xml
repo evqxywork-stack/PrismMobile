@@ -1,0 +1,5 @@
+<resources>
+    <string name="dotcraft_lwjgl_downloading">Preparing Android LWJGL %1$s (first launch only)</string>
+    <string name="dotcraft_lwjgl_bundle_missing">Android LWJGL %1$s is not available in this build or for this device architecture.</string>
+    <string name="dotcraft_lwjgl_install_required">The LWJGL %1$s graphics bundle is incomplete. Return to the launcher and start again to repair it.</string>
+</resources>

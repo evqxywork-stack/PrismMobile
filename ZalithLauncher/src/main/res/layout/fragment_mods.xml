@@ -1,0 +1,16 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:background="#161819" android:padding="5dp">
+<LinearLayout android:id="@+id/mods_layout" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="4" android:orientation="vertical" android:background="#161819">
+<LinearLayout android:id="@+id/title_layout" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center_vertical" android:orientation="horizontal" android:background="#272A2D" android:paddingHorizontal="8dp">
+<TextView android:id="@+id/title_view" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/version_manager_shortcuts_mods" android:textColor="#EFF0F0" android:textStyle="bold"/>
+<CheckBox android:id="@+id/select_all" android:layout_width="wrap_content" android:layout_height="match_parent" android:visibility="gone"/>
+</LinearLayout><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><com.movtery.zalithlauncher.ui.subassembly.filelist.FileRecyclerView android:id="@+id/file_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent"/>
+<LinearLayout android:id="@+id/nothing_layout" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center" android:visibility="gone"><TextView android:id="@+id/nothing_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/file_nothing" android:textColor="#A4ABAE"/><Button android:id="@+id/go_download_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_mods_download_mod" android:textAllCaps="false"/></LinearLayout>
+</FrameLayout></LinearLayout>
+<LinearLayout android:id="@+id/operate_layout" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.7" android:background="#272B2F" android:orientation="vertical" android:padding="6dp">
+
+<CheckBox android:id="@+id/multi_select_files" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/file_multi_select_mode" android:textColor="#EFF0F0"/>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:background="#45494C"/>
+<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<include android:id="@+id/operate_view" layout="@layout/view_mod_action_bar" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</ScrollView>
+</LinearLayout></LinearLayout>

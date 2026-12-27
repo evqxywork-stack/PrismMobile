@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:background="#161819" android:padding="5dp">
+<LinearLayout android:id="@+id/files_layout" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="4" android:orientation="vertical" android:background="#161819">
+<LinearLayout android:id="@+id/title_layout" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center_vertical" android:orientation="horizontal" android:background="#272A2D" android:paddingHorizontal="8dp">
+<TextView android:id="@+id/current_path" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="." android:textColor="#EFF0F0" android:maxLines="1" android:ellipsize="middle" android:clickable="true"/>
+<CheckBox android:id="@+id/select_all" android:layout_width="wrap_content" android:layout_height="match_parent" android:visibility="gone"/>
+</LinearLayout><FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><com.movtery.zalithlauncher.ui.subassembly.filelist.FileRecyclerView android:id="@+id/file_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent"/>
+<TextView android:id="@+id/nothing_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="@string/file_nothing" android:textColor="#A4ABAE" android:visibility="gone"/>
+</FrameLayout></LinearLayout>
+<LinearLayout android:id="@+id/operate_layout" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.7" android:background="#202325" android:orientation="vertical" android:padding="6dp">
+<Button android:id="@+id/software_private" android:layout_width="match_parent" android:layout_height="42dp" android:text="@string/file_software_private" android:textAllCaps="false"/><Button android:id="@+id/external_storage" android:layout_width="match_parent" android:layout_height="42dp" android:text="@string/file_external_storage" android:textAllCaps="false"/>
+<CheckBox android:id="@+id/multi_select_files" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/file_multi_select_mode" android:textColor="#EFF0F0"/>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:background="#45494C"/>
+<include android:id="@+id/operate_view" layout="@layout/view_file_action_bar" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</LinearLayout></LinearLayout>

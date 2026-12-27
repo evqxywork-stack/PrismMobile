@@ -1,0 +1,9 @@
+<resources>
+    <string name="prism_browser_top">Scroll to top</string>
+    <string name="prism_browser_apply_filters">Apply filters</string>
+    <string name="prism_browser_retry">Retry search</string>
+    <string name="prism_browser_change_filters">Change filters</string>
+    <string name="prism_work_title">Task in progress</string>
+    <string name="prism_work_waiting">Working…</string>
+    <string name="prism_work_percent">%1$d%%</string>
+</resources>

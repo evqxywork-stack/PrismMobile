@@ -1,0 +1,9 @@
+<resources>
+    <string name="prism_login_provider">Войдите на странице Microsoft ниже.</string>
+    <string name="prism_install_components_hint">Выберите дополнительные компоненты для сборки.</string>
+    <string name="prism_remove_component">Удалить %1$s</string>
+    <string name="prism_choose_component">Выбрать версию…</string>
+    <string name="prism_project_page">Страница проекта</string>
+    <string name="prism_available_versions">Доступные версии</string>
+    <string name="prism_back_to_top">В начало списка</string>
+</resources>

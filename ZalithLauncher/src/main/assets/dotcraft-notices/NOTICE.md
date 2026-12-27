@@ -1,0 +1,3 @@
+Prism Launcher 9.4 icon resources from https://github.com/PrismLauncher/PrismLauncher/tree/385bb500b9195765a6e6fb5c81855b24eb48bf91/launcher/resources. Simple (Colored) icon theme credited to pexner (see index.theme); instance and inherited icons from Prism/MultiMC resources. Original SVG/PNG sources and upstream COPYING/LICENSE are included. SVGs rasterized for use in Android; no Prism Launcher logo copied. DotCraft is an independently branded unofficial launcher distributed under GPL-3.0. No claim of affiliation or endorsement.
+
+Additional colored navigation and provider icon assets originate from Prism Launcher 9.4. Third-party provider names and marks identify their services. See source archive third_party/prism94-icons for exact originals and licenses.

@@ -1,0 +1,5 @@
+<resources>
+    <string name="dotcraft_lwjgl_downloading">Подготовка Android LWJGL %1$s (только первый запуск)</string>
+    <string name="dotcraft_lwjgl_bundle_missing">Android LWJGL %1$s недоступен в этой сборке или на архитектуре устройства.</string>
+    <string name="dotcraft_lwjgl_install_required">Графический пакет LWJGL %1$s не распакован полностью. Вернитесь в лаунчер и повторите запуск для восстановления.</string>
+</resources>

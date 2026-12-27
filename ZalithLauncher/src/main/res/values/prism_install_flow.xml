@@ -1,0 +1,9 @@
+<resources>
+    <string name="prism_login_provider">Sign in on the Microsoft page below.</string>
+    <string name="prism_install_components_hint">Select optional components for this instance.</string>
+    <string name="prism_remove_component">Remove %1$s</string>
+    <string name="prism_choose_component">Choose a version…</string>
+    <string name="prism_project_page">Project page</string>
+    <string name="prism_available_versions">Available versions</string>
+    <string name="prism_back_to_top">Back to top</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_reload_resources">Перезагрузить ресурсы (F3+T)</string>
+    <string name="prism_reload_resources_hint">Пропали буквы или текстуры? Перезагрузка шрифтов и ресурсов игры может временно помочь. Лаунчер не изменяет файлы игры.</string>
+    <string name="prism_reload_resources_remapped">Клавиши перезагрузки изменены в Minecraft. Используйте своё сочетание из настроек управления.</string>
+    <string name="prism_reload_resources_unavailable">Дождитесь загрузки Minecraft и попробуйте снова.</string>
+    <string name="prism_reload_resources_unreadable">Не удалось проверить клавиши перезагрузки. Используйте сочетание из настроек Minecraft.</string>
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="dotcraft_runtime_downloading">Downloading Java %1$d…</string>
+    <string name="dotcraft_runtime_installing">Installing Java %1$d…</string>
+</resources>

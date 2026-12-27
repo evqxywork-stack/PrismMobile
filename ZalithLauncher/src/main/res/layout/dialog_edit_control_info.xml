@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/parent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minWidth="276dp"
+    android:orientation="vertical"
+    android:padding="12dp">
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/option_edit_controls" android:textSize="16sp" android:textStyle="bold"
+        android:textColor="#F2F2F2" android:paddingBottom="10dp"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#3E4246"/>
+    <ScrollView android:id="@+id/scroll_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:fillViewport="false">
+        <LinearLayout android:id="@+id/content_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/textView_file_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_file_name" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/file_name_edit" android:layout_width="match_parent"
+                android:layout_height="42dp" android:background="@drawable/background_edit_box"
+                android:padding="8dp" android:gravity="center_vertical" android:textSize="14sp"
+                android:inputType="text" android:singleLine="true"/>
+            <TextView android:id="@+id/textView_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_name" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/name_edit" android:layout_width="match_parent"
+                android:layout_height="42dp" android:background="@drawable/background_edit_box"
+                android:padding="8dp" android:gravity="center_vertical" android:textSize="14sp"
+                android:inputType="text" android:singleLine="true"/>
+            <TextView android:id="@+id/textView_version" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_version" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/version_edit" android:layout_width="match_parent"
+                android:layout_height="42dp" android:background="@drawable/background_edit_box"
+                android:padding="8dp" android:gravity="center_vertical" android:textSize="14sp"
+                android:inputType="text" android:singleLine="true"/>
+            <TextView android:id="@+id/textView_author" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_author" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/author_edit" android:layout_width="match_parent"
+                android:layout_height="42dp" android:background="@drawable/background_edit_box"
+                android:padding="8dp" android:gravity="center_vertical" android:textSize="14sp"
+                android:inputType="text" android:singleLine="true"/>
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_desc" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <com.movtery.zalithlauncher.ui.view.AnimEditText android:id="@+id/desc_edit" android:layout_width="match_parent"
+                android:layout_height="74dp" android:background="@drawable/background_edit_box"
+                android:padding="8dp" android:gravity="top|start" android:textSize="14sp"
+                android:inputType="textMultiLine" android:singleLine="false"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+                <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/cancel_button" android:layout_width="0dp"
+                    android:layout_height="42dp" android:layout_weight="1" android:layout_marginHorizontal="3dp"
+                    android:text="@android:string/cancel" android:textSize="13sp" android:textAllCaps="false"/>
+                <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/confirm_button" android:layout_width="0dp"
+                    android:layout_height="42dp" android:layout_weight="1" android:layout_marginHorizontal="3dp"
+                    android:text="@string/generic_confirm" android:textSize="13sp" android:textAllCaps="false"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</androidx.appcompat.widget.LinearLayoutCompat>

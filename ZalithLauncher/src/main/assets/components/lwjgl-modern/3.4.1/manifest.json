@@ -1,0 +1,155 @@
+{
+  "version": "3.4.1",
+  "files": [
+    {
+      "path": "lwjgl-3.4.1-merged-modules.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-3.4.1-merged-modules.jar",
+      "size": 1100384,
+      "sha256": "398dadf7fb879a7b1ce82bf33f4b65cb860ef5ef9b2b1a39fd1962f55f9ce805"
+    },
+    {
+      "path": "lwjgl-freetype.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-freetype.jar",
+      "size": 465796,
+      "sha256": "e7001800c634f13f15f767493c1debfb92d5422942c5160c524df0fa3de54a46"
+    },
+    {
+      "path": "lwjgl-lwjglx.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-lwjglx.jar",
+      "size": 237121,
+      "sha256": "03838ef76b021ea9e3b50c392659d34e61e851a1d327344e088fb939781cde2c"
+    },
+    {
+      "path": "lwjgl-nanovg.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-nanovg.jar",
+      "size": 76348,
+      "sha256": "e825f799ac378d13e61bcae419953ecc23b8ee272c26408ffdb09f151af602c4"
+    },
+    {
+      "path": "lwjgl-openal.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-openal.jar",
+      "size": 150981,
+      "sha256": "c3791d86a6ae43f3d56a718697335b6e4eca1736c5169a3c29a1231c15ab8411"
+    },
+    {
+      "path": "lwjgl-sdl.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-sdl.jar",
+      "size": 992333,
+      "sha256": "569e3faea224741f043b9d138d792c34e124bbe54cbc143cd94869089b1f8ef5"
+    },
+    {
+      "path": "lwjgl-shaderc.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-shaderc.jar",
+      "size": 147618,
+      "sha256": "fa02faae80950e5bb28bdcc5a9cc7cbb7e552d723b72777d2ab1adece9d2287e"
+    },
+    {
+      "path": "lwjgl-spng.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-spng.jar",
+      "size": 114650,
+      "sha256": "10daa293281297d1a968a615a957233d4b8268cf7446fae118212e2330b0fb12"
+    },
+    {
+      "path": "lwjgl-spvc.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-spvc.jar",
+      "size": 141553,
+      "sha256": "ddd4ba883d72b6ac2759370c81877b1ac291c552e2eb1d97911199755cb6e571"
+    },
+    {
+      "path": "lwjgl-stb.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-stb.jar",
+      "size": 136953,
+      "sha256": "4f36cacea19d64f37a16dac91095d3542626fac726bb6934ecd480f5677ce7b6"
+    },
+    {
+      "path": "lwjgl-tinyfd.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-tinyfd.jar",
+      "size": 7677,
+      "sha256": "879e1403a5547cc335eb44a27052f5e33510ccc04ddd317f5825f76cc91cdc09"
+    },
+    {
+      "path": "lwjgl-vma.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-vma.jar",
+      "size": 103366,
+      "sha256": "1895f7f3ad8d16e90db490a8abdc094048976e462e42d747c40941cf559fef2b"
+    },
+    {
+      "path": "lwjgl-vulkan.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl-vulkan.jar",
+      "size": 8540747,
+      "sha256": "75957d2845320adf2799c9f154c4e2b35202cf007d0d1e36a238a2fb212391fa"
+    },
+    {
+      "path": "lwjgl.jar",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/lwjgl.jar",
+      "size": 1169477,
+      "sha256": "a675ff2a93ecb9f94bdd72bb3a9ab648f4413225749c46fc83d5aae8a8260275"
+    },
+    {
+      "path": "natives/arm64-v8a/libfreetype.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/libfreetype.so",
+      "size": 733760,
+      "sha256": "68638d4ee371a79027accf1f1bb3c489f40d912590c5970877c035bbd2c272bd"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl.so",
+      "size": 558960,
+      "sha256": "e76694d8a4ce0f9922c93b1c2e5776f317a9339c9013d776147e4c4a84d7f91e"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl_nanovg.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl_nanovg.so",
+      "size": 311416,
+      "sha256": "9f640ca57cb787feea8b17e4d4aa2f463ec954358cdfaa776a7d4c66c9de5bc0"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl_opengl.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl_opengl.so",
+      "size": 352736,
+      "sha256": "ccc474a7691bc1b4e6ae36905c19eb7c53cf916d94ca9e0b35a564bbcad26b1f"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl_spng.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl_spng.so",
+      "size": 94744,
+      "sha256": "fc2a68d37bf754258d869f6b7875fd20fbcbc58b30616bf9f789262788513f9e"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl_stb.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl_stb.so",
+      "size": 420504,
+      "sha256": "adefdf01f6f0ff384b6302c73ce5f7c0bf45695d9e20a28eae832a43c6cc46f1"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl_tinyfd.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl_tinyfd.so",
+      "size": 88264,
+      "sha256": "e3c2b6849c73a8bc7221eb1db167773270bfeb3433b6fb1240adfeaeb615f8b9"
+    },
+    {
+      "path": "natives/arm64-v8a/liblwjgl_vma.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/liblwjgl_vma.so",
+      "size": 499600,
+      "sha256": "c7d58d5bff0b5c90bdfa13f646fe52140ab294b8a6f63533367a018095f2a16d"
+    },
+    {
+      "path": "natives/arm64-v8a/libshaderc.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/libshaderc.so",
+      "size": 8603992,
+      "sha256": "3ea0879da7809ab0ec74f8012ca7129e5383f4431d46d514171076f843a177f0"
+    },
+    {
+      "path": "natives/arm64-v8a/libspirv-cross-c-shared.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/assets/components/lwjgl/3.4.1/natives/arm64-v8a/libspirv-cross-c-shared.so",
+      "size": 40530848,
+      "sha256": "ddf082ab9e75c659fc544df89b99e9e48f00ff0c8c00ac45112be3471a3dcad3"
+    },
+    {
+      "path": "natives/arm64-v8a/libopenal.so",
+      "url": "https://raw.githubusercontent.com/Vera-Firefly/Pojav-Glow-Worm/cca3d3f8c7153a6b622072da22ecdef018ad878d/app/src/main/jniLibs/arm64-v8a/libopenal.so",
+      "size": 15914936,
+      "sha256": "2d218342fd1cb08080d708a8a4104b69cfc1209b47773bf41e9bb9126cb9ef8e"
+    }
+  ]
+}

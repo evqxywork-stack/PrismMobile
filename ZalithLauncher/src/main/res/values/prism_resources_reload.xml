@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_reload_resources">Reload game resources (F3+T)</string>
+    <string name="prism_reload_resources_hint">Missing letters or textures? This reloads the game’s fonts and resource packs. It may help temporarily; the game files are not patched.</string>
+    <string name="prism_reload_resources_remapped">The debug reload keys were changed in Minecraft. Use your assigned shortcut in Controls → Key Binds.</string>
+    <string name="prism_reload_resources_unavailable">Wait until Minecraft is ready, then try again.</string>
+    <string name="prism_reload_resources_unreadable">Could not verify the reload keys. Use the shortcut from Minecraft’s control settings.</string>
+</resources>

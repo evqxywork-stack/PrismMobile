@@ -1,0 +1,4 @@
+<resources>
+<string name="dotcraft_custom_resolution_short">Custom</string>
+<string name="dotcraft_custom_resolution_hint">Change in launcher settings</string>
+</resources>

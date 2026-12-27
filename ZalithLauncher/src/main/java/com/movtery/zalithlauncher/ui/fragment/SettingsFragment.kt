@@ -1,0 +1,212 @@
+package com.movtery.zalithlauncher.ui.fragment
+
+import android.net.Uri
+import android.os.Bundle
+import android.view.*
+import android.widget.*
+import com.movtery.anim.AnimPlayer
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.plugins.driver.DriverPluginManager
+import com.movtery.zalithlauncher.renderer.Renderers
+import com.movtery.zalithlauncher.setting.AllSettings as S
+import com.movtery.zalithlauncher.setting.Settings
+import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
+import com.movtery.zalithlauncher.ui.dotcraft.PrismUiScale
+import com.movtery.zalithlauncher.ui.dotcraft.PrismScaleControl
+import com.movtery.zalithlauncher.ui.dotcraft.GameResolutionControl
+import com.movtery.zalithlauncher.ui.dotcraft.PrismSettingsSearch
+import com.movtery.zalithlauncher.ui.dotcraft.PrismJavaStatus
+import com.movtery.zalithlauncher.launch.GameRuntimeResolver
+import com.movtery.zalithlauncher.feature.monitor.GameMonitorSettings
+import com.movtery.zalithlauncher.feature.unpack.OptionalRuntimeInstaller
+import com.movtery.zalithlauncher.task.Task
+import com.movtery.zalithlauncher.task.TaskExecutors
+import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
+import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.BG
+import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.PANEL
+import com.movtery.zalithlauncher.utils.ZHTools
+import net.kdt.pojavlaunch.Architecture
+import net.kdt.pojavlaunch.Tools
+import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
+import net.kdt.pojavlaunch.multirt.MultiRTUtils
+import net.kdt.pojavlaunch.multirt.MultiRTConfigDialog
+import kotlin.math.min
+
+/** New Prism-like settings surface bound directly to Zalith's persistent settings units. */
+class SettingsFragment:FragmentWithAnim() {
+    companion object { const val TAG="SettingsFragment" }
+    private lateinit var ui:DesktopUi
+    private var body:LinearLayout?=null
+    private var nav:LinearLayout?=null
+    private var active=0
+    private var subtab=0
+    private var window:PrismWindow?=null
+    private var runtimeDownloading=false
+    private val vmImport=registerForActivityResult(OpenDocumentWithExtension("xz")){uris:List<Uri>?->uris?.firstOrNull()?.let{uri->context?.let{Tools.installRuntimeFromUri(it,uri)}}}
+    private fun tr(a:String,b:String)=ui.tr(a,b)
+    override fun onCreateView(inflater:LayoutInflater,container:ViewGroup?,state:Bundle?):View {
+        ui=DesktopUi(requireContext());Settings.refreshSettings()
+        active=(state?.getInt("dotcraft_settings_page") ?: arguments?.getInt("dotcraft_settings_page",0) ?: 0).coerceIn(0,7)
+        subtab=(state?.getInt("dotcraft_settings_subtab") ?: arguments?.getInt("dotcraft_settings_subtab",0) ?: 0).coerceIn(0,2)
+        val root=PrismWindow(requireContext(),tr("Settings — Prism Mobile","Настройки — Prism Mobile"),true,false){forceBack()};window=root;nav=root.navigation;body=root.content;root.settingsBody();root.bottom({help()},listOf(tr("Close","Закрыть") to {forceBack()},tr("Search","Поиск") to {openSearch()}));render();return root
+    }
+    private fun openSearch(){
+        PrismSettingsSearch.show(ui){entry->
+            if(entry.page==6){ZHTools.swapFragmentWithAnim(this,AccountFragment::class.java,AccountFragment.TAG,null)}
+            else{active=entry.page;subtab=entry.tab;render();body?.let{PrismSettingsSearch.reveal(it,ui,entry)}}
+        }
+    }
+    private fun requestRuntime(major:Int){
+        if(runtimeDownloading||isTaskRunning()||net.kdt.pojavlaunch.services.GameService.isActive()||!OptionalRuntimeInstaller.canInstall(major)){
+            Toast.makeText(requireContext(),tr("Wait until the current task finishes","Дождитесь окончания операции"),Toast.LENGTH_SHORT).show();return
+        }
+        com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext())
+            .setTitle(tr("Download Java ","Скачать Java ")+major)
+            .setMessage(tr("Download and verify the compatible Android runtime now? The current Java selection will not change.",
+                "Скачать и проверить совместимую среду Android? Текущий выбор Java не изменится."))
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(tr("Download","Скачать")){_,_->
+                if(runtimeDownloading||isTaskRunning()||net.kdt.pojavlaunch.services.GameService.isActive())return@setPositiveButton
+                runtimeDownloading=true
+                Task.runTask{OptionalRuntimeInstaller.install(major)}
+                    .onThrowable(TaskExecutors.getAndroidUI()){error->if(isAdded)Tools.showError(requireContext(),error)}
+                    .finallyTask(TaskExecutors.getAndroidUI()){runtimeDownloading=false;if(isAdded&&view!=null)render()}
+                    .execute()
+            }.show()
+    }
+    private fun help(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Settings help","Справка")).setMessage(tr("Settings are saved immediately. Mobile-only graphics, controls and Java runtime options use the Zalith engine.","Настройки сохраняются сразу. Мобильные параметры графики, управления и Java используют движок Zalith.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun render(){val n=nav?:return;val base=body?:return;val root=window?:return;n.removeAllViews();base.removeAllViews()
+        val labels=listOf(tr("Launcher","Лаунчер"),"Minecraft", "Java",tr("Language","Язык"),tr("Video","Графика"),tr("Controls","Управление"),tr("Accounts","Аккаунты"),tr("Experimental","Экспериментальные"))
+        val icons=listOf(R.mipmap.ic_launcher,R.drawable.dc_prism_minecraft,R.drawable.dc_prism_java,R.drawable.dc_prism_language,R.drawable.dc_prism_settings,R.drawable.dc_prism_instance_settings,R.drawable.dc_prism_accounts,R.drawable.dc_prism_about)
+        for(i in labels.indices){
+            root.nav(labels[i],icons[i],active==i){
+                if(i==6)ZHTools.swapFragmentWithAnim(this,AccountFragment::class.java,AccountFragment.TAG,null)
+                else{active=i;subtab=0;render()}
+            }
+        }
+        root.settingsBody()
+        root.heading(labels[active],icons[active])
+        val tabs=when(active){0->listOf(tr("Features","Функции"),tr("User Interface","Интерфейс"),tr("Console","Консоль"));1->listOf(tr("General","Общие"),tr("Tweaks","Дополнительно"));2->listOf(tr("General","Общие"),tr("Management","Управление"));else->emptyList()}
+        if(tabs.isNotEmpty()){val tabRow=ui.row().apply{setPadding(0,0,0,0)};tabs.forEachIndexed{i,t->val field=ui.tab(t,i==subtab){subtab=i;render()};tabRow.addView(field,LinearLayout.LayoutParams(-2,ui.dp(36)).apply{marginEnd=ui.dp(2)})};root.installHeader(tabRow)}else root.installHeader(null)
+        val b=ui.col();base.addView(b,LinearLayout.LayoutParams(-1,-2));(base.parent as? ScrollView)?.scrollTo(0,0)
+        val subtitle=when(active){
+            0->tr("Launcher preferences · Changes are saved immediately","Настройки лаунчера · Сохраняются автоматически")
+            1->tr("Game window, overlays and performance","Окно игры, оверлеи и производительность")
+            2->tr("Runtime and memory allocation","Среда Java и выделение памяти")
+            3->tr("Language used in Minecraft","Язык интерфейса Minecraft")
+            4->tr("Graphics renderer and display","Графический движок и экран")
+            5->tr("Touchscreen, mouse, gyroscope and controller","Сенсорный экран, мышь, гироскоп и геймпад")
+            7->tr("Advanced options may affect stability","Расширенные параметры могут влиять на стабильность")
+            else->""
+        }
+        if(subtitle.isNotBlank())ui.line(b,subtitle)
+        when(active){
+            0->renderLauncher(b)
+            1->renderMinecraft(b,labels)
+            2->renderJava(b)
+            3->renderLanguage(b)
+            4->renderVideo(b)
+            5->renderControls(b)
+            6->renderAccounts(b)
+            7->renderExperimental(b)
+        }
+    }
+
+    private fun renderLauncher(b:LinearLayout){
+when(subtab){
+                0->{
+                    val tools=ui.group(b,tr("Game tools","Игровые инструменты"))
+                    ui.addButton(tools,tr("Performance, compatibility and recovery","Производительность, совместимость и восстановление")){com.movtery.zalithlauncher.ui.dotcraft.PrismReviewTools.show(this,runCatching{com.movtery.zalithlauncher.feature.version.VersionsManager.getCurrentVersion()}.getOrNull()){if(isAdded)render()}}
+                    ui.addButton(tools,tr("Mobile options","Мобильные настройки")){com.movtery.zalithlauncher.ui.dotcraft.PrismMobileOptionsDialog.show(requireActivity())}
+                    val updates=ui.group(b,tr("Updates","Обновления"))
+                    ui.addButton(updates,tr("Prism Mobile update center","Центр обновлений Prism Mobile")){com.movtery.zalithlauncher.ui.dotcraft.PrismUpdateDialog.show(this)}
+                    val folders=ui.group(b,tr("Folders","Папки"))
+                    listOf(
+                        tr("Instances","Сборки") to com.movtery.zalithlauncher.feature.customprofilepath.ProfilePathHome.getVersionsHome(),
+                        tr("Mods","Моды") to (com.movtery.zalithlauncher.feature.customprofilepath.ProfilePathHome.getGameHome()+"/mods"),
+                        "Java" to com.movtery.zalithlauncher.utils.path.PathManager.DIR_MULTIRT_HOME,
+                        tr("Skins","Скины") to com.movtery.zalithlauncher.utils.path.PathManager.DIR_USER_SKIN.absolutePath,
+                        tr("Download cache","Кэш загрузок") to com.movtery.zalithlauncher.utils.path.PathManager.DIR_CACHE.absolutePath
+                    ).forEach{(label,path)->
+                        val open=ui.button(java.io.File(path).name+"  ›"){
+                            java.io.File(path).mkdirs()
+                            ZHTools.swapFragmentWithAnim(this,FilesFragment::class.java,FilesFragment.TAG,Bundle().apply{putString(FilesFragment.BUNDLE_LIST_PATH,path)})
+                        }.apply{minimumHeight=ui.dp(38);contentDescription=path;tooltipText=path}
+                        ui.settingRow(folders,label,open,230)
+                    }
+                    val cf=ui.group(b,"CurseForge");ui.line(cf,getString(if(com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeCredentials.isConfigured())R.string.cf_configured else R.string.cf_not_configured));ui.addButton(cf,getString(R.string.cf_settings)){com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeUi.configure(requireContext()){if(isAdded)render()}};ui.addButton(cf,getString(R.string.cf_open_website)){com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeUi.openWebsite(requireContext())};ui.addButton(cf,getString(R.string.cf_clear)){com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeUi.clear(requireContext()){if(isAdded)render()}}
+                    val misc=ui.group(b,tr("Miscellaneous","Прочее"));ui.slider(misc,tr("Number of concurrent tasks","Одновременные загрузки"),S.maxDownloadThreads,4,64,4,wide=true);ui.choose(misc,tr("Download source","Источник загрузок"),S.downloadSource,resources.getStringArray(R.array.download_source_values).toList(),resources.getStringArray(R.array.download_source_names).toList())}
+                1->{val g=ui.group(b,tr("User Interface","Интерфейс"));com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance.add(ui,g,{isTaskRunning()||net.kdt.pojavlaunch.services.GameService.isActive()}){requireActivity().recreate()};g.addView(PrismScaleControl(requireContext(),PrismUiScale.get(requireContext())){percent->
+                    if(isTaskRunning()){Toast.makeText(requireContext(),tr("Wait for the current task before changing scale.","Дождитесь окончания операции перед изменением масштаба."),Toast.LENGTH_SHORT).show()}
+                    else if(PrismUiScale.save(requireContext(),percent)){requireActivity().recreate()}
+                    else Toast.makeText(requireContext(),tr("Could not save interface scale.","Не удалось сохранить масштаб."),Toast.LENGTH_SHORT).show()
+                },LinearLayout.LayoutParams(-1,-2));com.movtery.zalithlauncher.ui.dotcraft.PrismLayoutDensity.addControl(ui,g,{isTaskRunning()}){requireActivity().recreate()};ui.toggle(g,tr("Show detailed resource names","Полные имена ресурсов"),S.addFullResourceName);val downloads=ui.group(b,tr("Android download options","Загрузки Android"));ui.toggle(downloads,tr("Cache resource images","Кэш изображений"),S.resourceImageCache);ui.toggle(downloads,tr("Verify libraries","Проверка библиотек"),S.checkLibraries);ui.toggle(downloads,tr("Verify version manifest","Проверка манифеста"),S.verifyManifest);ui.toggle(g,tr("Animations","Анимации"),S.animation);ui.toggle(g,tr("Ignore display cutout","Игнорировать вырез"),S.ignoreNotchLauncher);val appIcon=ui.group(b,tr("App icon","Иконка приложения"));com.movtery.zalithlauncher.ui.dotcraft.LauncherIconControl.add(ui,appIcon){if(isAdded)render()}}
+                else->{val g=ui.group(b,tr("Console Settings","Консоль"));ui.toggle(g,tr("Enable launch log","Логирование"),S.enableLogOutput);ui.toggle(g,tr("Close launcher after startup","Закрывать лаунчер после запуска"),S.quitLauncher)}
+            }
+    }
+
+    private fun renderMinecraft(b:LinearLayout, labels:List<String>){
+if(subtab==0){val smart=ui.group(b,tr("Smart optimization","Умная оптимизация"));com.movtery.zalithlauncher.ui.dotcraft.PerformancePresetControl.add(ui,smart){render()};val g=ui.group(b,tr("Game window","Окно игры"));if(!net.kdt.pojavlaunch.GameResolution.isCustom())ui.slider(g,tr("Render resolution","Разрешение рендера"),S.resolutionRatio,25,100,5,"%");GameResolutionControl.add(ui,g){render()};ui.toggle(g,tr("Separate game folders (instance isolation)","Изоляция игровых папок"),S.versionIsolation);val time=ui.group(b,tr("Game time and overlays","Игровое время и оверлеи"));ui.toggle(time,tr("Show FPS overlay","Показывать FPS"),S.gameMenuShowFPS);ui.toggle(time,tr("Show memory overlay","Показывать память"),S.gameMenuShowMemory);com.movtery.zalithlauncher.ui.dotcraft.GameOverlayControl.add(ui,time){ };ui.slider(time,tr("Overlay refresh rate","Частота обновления"),S.gameMenuInfoRefreshRate,250,3000,250," ms");val monitor=ui.group(b,tr("Performance monitor","Мониторинг производительности"));ui.toggle(monitor,tr("Show performance monitor","Показывать мониторинг"),GameMonitorSettings.enabled);ui.toggle(monitor,tr("FPS only (compact)","Только FPS (компактный)"),GameMonitorSettings.compact);ui.slider(monitor,tr("Monitor size","Размер монитора"),GameMonitorSettings.scale,50,150,10,"%");ui.slider(monitor,tr("Monitor opacity","Непрозрачность монитора"),GameMonitorSettings.opacity,20,100,5,"%");ui.toggle(monitor,tr("Frame interval graph","График времени кадров"),GameMonitorSettings.graph);ui.toggle(monitor,tr("Game process and free RAM","ОЗУ процесса и свободная"),GameMonitorSettings.memory);ui.toggle(monitor,tr("Battery temperature / thermal state","Температура батареи / нагрев"),GameMonitorSettings.temperature);ui.line(monitor,tr("Drag the monitor in the game overlay settings; the monitor is not part of game recordings.","Перемещение доступно в настройках оверлея игры; мониторинг не попадает в запись игры."));val misc=ui.group(b,tr("Miscellaneous","Прочее"));ui.toggle(misc,tr("Close launcher after startup","Закрывать лаунчер после запуска"),S.quitLauncher)}else{val g=ui.group(b,tr("Tweaks","Дополнительно"));ui.toggle(g,tr("Sustained performance","Устойчивая производительность"),S.sustainedPerformance);ui.toggle(g,tr("VSync","VSync"),S.forceVsync);ui.toggle(g,tr("Alternative rendering surface","Альтернативная поверхность"),S.alternateSurface);com.movtery.zalithlauncher.ui.dotcraft.PerformancePresetControl.add(ui,g){render()};val android=ui.group(b,tr("Android settings","Настройки Android"));listOf(4,5,7).forEach{i->ui.addButton(android,labels[i]){active=i;subtab=0;render()}}}
+    }
+
+    private fun renderJava(b:LinearLayout){
+val total=Tools.getTotalDeviceMemory(requireContext());val max=(if(Architecture.is32BitsDevice()||total<2048) min(total,1024) else total-(if(total<3064)800 else 1024)).coerceAtLeast(256);val inventory=runCatching{MultiRTUtils.getRuntimes().map{MultiRTUtils.forceReread(it.name)}}.getOrDefault(emptyList());val runtimes=inventory.filter{GameRuntimeResolver.isUsable(it)};if(subtab==0){val mem=ui.group(b,tr("Memory","Память"));ui.valueRow(mem,tr("Minimum memory allocation","Минимальная память"),tr("Automatic","Автоматически"));ui.slider(mem,tr("Maximum memory allocation","Максимальная память"),S.ramAllocation.value,256,max,64," MiB");ui.valueRow(mem,tr("Device RAM","ОЗУ телефона"),"$total MiB");com.movtery.zalithlauncher.feature.performance.PerformancePreset.selectedPlan()?.let{plan->ui.line(mem,tr("Smart profile next launch: ","Умный профиль при следующем запуске: ")+com.movtery.zalithlauncher.feature.performance.SmartPerformanceAdvisor.effectiveHeap(plan,S.ramAllocation.value.getValue())+" MiB. "+tr("Changing the manual allocation takes priority.","Ручное изменение ОЗУ имеет приоритет."))};val java=ui.group(b,tr("Java Runtime","Среда Java"))
+                val runtimeBtn=ui.button(S.defaultRuntime.getValue().ifBlank{tr("Auto","Авто")}+" ▾"){}.apply{minimumHeight=ui.dp(38);contentDescription=tr("Select Java runtime","Выбрать среду Java")}
+                runtimeBtn.setOnClickListener{
+                    val ids=listOf("")+runtimes.map{it.name}
+                    val names=listOf(tr("Select automatically","Автоматический выбор"))+runtimes.map{it.name}
+                    com.movtery.zalithlauncher.ui.dotcraft.PrismMenu.show(runtimeBtn,"Java",names.mapIndexed{i,name->
+                        com.movtery.zalithlauncher.ui.dotcraft.PrismMenu.Item(name,R.drawable.dc_prism_java,selected=ids[i]==S.defaultRuntime.getValue()){
+                            S.defaultRuntime.put(ids[i]).save();S.selectRuntimeMode.put(if(ids[i].isBlank())"auto" else "default").save();render()
+                        }
+                    })
+                }
+                ui.settingRow(java,tr("Java runtime","Среда Java"),runtimeBtn,230)
+                val autodetect=ui.button(tr("Auto-detect","Автопоиск")){
+                    S.selectRuntimeMode.put("auto").save();S.defaultRuntime.put("").save();render()
+                }.apply{minimumHeight=ui.dp(38);contentDescription=tr("Detect Java automatically","Автоматически подобрать Java")}
+                ui.settingRow(java,tr("Automatic runtime selection","Автоматический подбор"),autodetect,172)
+                val manage=ui.button(tr("Manage Java","Управление Java")){subtab=1;render()}.apply{minimumHeight=ui.dp(38)}
+                ui.settingRow(java,tr("Installed runtimes","Установленные среды"),manage,230)
+                ui.toggle(java,tr("Java sandbox","Песочница Java"),S.javaSandbox)
+                java.addView(CheckBox(requireContext()).apply{text=tr("Autodetect Java version","Автоопределять Java");isChecked=S.selectRuntimeMode.getValue()=="auto";setTextColor(DesktopUi.TEXT);textSize=13f;setOnCheckedChangeListener{_,checked->if(checked){S.selectRuntimeMode.put("auto").save()}else{val ids=resources.getStringArray(R.array.select_java_runtime_values);ids.firstOrNull{it!="auto"}?.let{S.selectRuntimeMode.put(it).save()}}}},LinearLayout.LayoutParams(-1,ui.dp(30)))
+                ui.line(java,tr("JVM arguments:","Аргументы JVM:"));val args=ui.edit("",S.javaArgs.getValue()).apply{setSingleLine(false);minLines=4;gravity=Gravity.TOP or Gravity.START};java.addView(args,LinearLayout.LayoutParams(-1,ui.dp(100)));val apply=ui.row().apply{gravity=Gravity.END};apply.addView(ui.button(tr("Apply","Применить")){S.javaArgs.put(args.text.toString()).save()},LinearLayout.LayoutParams(ui.dp(78),ui.dp(38)));java.addView(apply)
+                }else{PrismJavaStatus.add(ui,b,inventory){major->requestRuntime(major)};val g=ui.group(b,tr("Installed Java versions","Установленные Java"));if(inventory.isEmpty())ui.line(g,tr("No runtime records found","Нет установленных сред"));inventory.forEach{rt->val details="${rt.versionString ?: tr("Unknown version","Неизвестная версия")} · ${rt.arch ?: "—"}";ui.line(g,"${rt.name} — $details · "+if(GameRuntimeResolver.isUsable(rt))tr("Ready","Готова")else tr("Needs repair","Нужна проверка"))};ui.addButton(g,tr("Refresh runtime list","Обновить список Java")){render()};ui.addButton(g,tr("Import Java runtime (.tar.xz)","Импорт Java (.tar.xz)")){vmImport.launch("xz")};ui.addButton(g,tr("Manage installed Java runtimes","Управление Java")){MultiRTConfigDialog().apply{prepare(requireContext(),vmImport)}.show()}}
+    }
+
+    private fun renderLanguage(b:LinearLayout){
+val g=ui.group(b,tr("Minecraft language","Язык Minecraft"));ui.toggle(g,tr("Automatic Minecraft language","Автоязык Minecraft"),S.autoSetGameLanguage);ui.choose(g,tr("Game language","Язык игры"),S.setGameLanguage,resources.getStringArray(R.array.all_game_language_value).toList(),resources.getStringArray(R.array.all_game_language).toList())
+    }
+
+    private fun renderVideo(b:LinearLayout){
+val graphics=ui.group(b,tr("Renderer","Рендерер"));Renderers.init();val compatible=Renderers.getCompatibleRenderers(requireContext())
+                val rs=compatible.first
+                val stored=S.renderer.getValue()
+                val uuidIndex=rs.rendererIdentifier.indexOf(stored)
+                // Older installs store a renderer backend ID (opengles2, vulkan_zink).
+                // Resolve it for display only. A deliberate selection persists the registered UUID.
+                val rendererIndex=if(uuidIndex>=0)uuidIndex else compatible.second.indexOfFirst{it.getRendererId()==stored}
+                val unavailable=tr("Unavailable — choose renderer","Недоступен · выберите рендерер")
+                ui.choose(graphics,tr("Renderer","Рендерер"),S.renderer,rs.rendererIdentifier,rs.rendererNames,rendererIndex,unavailable);ui.choose(graphics,tr("Graphics driver","Графический драйвер"),S.driver,DriverPluginManager.getDriverNameList());ui.addButton(graphics,tr("GPU driver manager","Менеджер драйверов GPU")){com.movtery.zalithlauncher.ui.dotcraft.PrismDriverDialog.show(requireActivity(),null)};val display=ui.group(b,tr("Display and performance","Экран и производительность"));if(!net.kdt.pojavlaunch.GameResolution.isCustom())ui.slider(display,tr("Render resolution","Разрешение рендера"),S.resolutionRatio,25,100,5,"%");GameResolutionControl.add(ui,display){render()};ui.toggle(display,"VSync",S.forceVsync);ui.toggle(display,tr("VSync in Zink","VSync в Zink"),S.vsyncInZink);ui.toggle(display,tr("Sustained performance","Устойчивая производительность"),S.sustainedPerformance);ui.toggle(display,tr("Alternative rendering surface","Альтернативная поверхность"),S.alternateSurface);ui.toggle(display,tr("Prefer system Vulkan driver","Системный Vulkan-драйвер"),S.zinkPreferSystemDriver);ui.toggle(display,tr("Ignore display cutout","Игнорировать вырез"),S.ignoreNotch)
+    }
+
+    private fun renderControls(b:LinearLayout){
+val touch=ui.group(b,tr("Touch controls","Сенсорное управление"));ui.addButton(touch,tr("Edit touch controls","Редактор управления")){ZHTools.swapFragmentWithAnim(this,ControlButtonFragment::class.java,ControlButtonFragment.TAG,null)};ui.slider(touch,tr("Button scale","Размер кнопок"),S.buttonScale,50,250,5,"%");val mouse=ui.group(b,tr("Mouse and gestures","Мышь и жесты"));ui.slider(mouse,tr("Mouse sensitivity","Чувствительность мыши"),S.mouseSpeed,25,200,5,"%");ui.slider(mouse,tr("Pointer scale","Размер курсора"),S.mouseScale,25,200,5,"%");ui.toggle(mouse,tr("Virtual mouse at launch","Виртуальная мышь при запуске"),S.virtualMouseStart);ui.toggle(mouse,tr("Disable gestures","Отключить жесты"),S.disableGestures);ui.toggle(mouse,tr("Disable double tap","Отключить двойное касание"),S.disableDoubleTap);ui.slider(mouse,tr("Long press delay","Задержка долгого нажатия"),S.timeLongPressTrigger,100,700,25," ms");val gyro=ui.group(b,tr("Gyroscope","Гироскоп"));ui.toggle(gyro,tr("Gyroscope","Гироскоп"),S.enableGyro);ui.slider(gyro,tr("Gyro sensitivity","Чувствительность гироскопа"),S.gyroSensitivity,25,300,5,"%");ui.toggle(gyro,tr("Gyro smoothing","Сглаживание гироскопа"),S.gyroSmoothing);ui.toggle(gyro,tr("Invert gyro X","Инверсия X"),S.gyroInvertX);ui.toggle(gyro,tr("Invert gyro Y","Инверсия Y"),S.gyroInvertY);val pad=ui.group(b,tr("Gamepad","Геймпад"));ui.slider(pad,tr("Gamepad dead zone","Мёртвая зона геймпада"),S.deadZoneScale,25,200,5,"%")
+    }
+
+    private fun renderAccounts(b:LinearLayout){
+ui.line(b,tr("Accounts are managed by the Zalith authentication engine.","Вход выполняет система авторизации Zalith."));ui.addButton(b,tr("Manage accounts","Управление аккаунтами")){ZHTools.swapFragmentWithAnim(this,AccountFragment::class.java,AccountFragment.TAG,null)}
+    }
+
+    private fun renderExperimental(b:LinearLayout){
+ui.line(b,tr("Experimental changes may reduce stability.","Экспериментальные настройки могут снизить стабильность."));ui.toggle(b,tr("Dump shaders","Дамп шейдеров"),S.dumpShaders);ui.toggle(b,tr("Big-core CPU affinity","Использовать большие ядра CPU"),S.bigCoreAffinity);ui.slider(b,tr("Touch controller vibration","Вибрация контроллера"),S.tcVibrateDuration,0,300,10," ms")
+    }
+    override fun onSaveInstanceState(outState:Bundle){
+        outState.putInt("dotcraft_settings_page",active)
+        outState.putInt("dotcraft_settings_subtab",subtab)
+        super.onSaveInstanceState(outState)
+    }
+    override fun onDestroyView(){nav=null;body=null;window=null;super.onDestroyView()}
+    override fun slideIn(animPlayer:AnimPlayer){}
+    override fun slideOut(animPlayer:AnimPlayer){}
+}

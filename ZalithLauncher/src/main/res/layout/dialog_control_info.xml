@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/parent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minWidth="276dp"
+    android:orientation="vertical"
+    android:padding="12dp">
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/controls_info_more" android:textSize="16sp" android:textStyle="bold"
+        android:textColor="#F2F2F2" android:paddingBottom="10dp"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#3E4246"/>
+    <ScrollView android:id="@+id/scroll_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:fillViewport="false">
+        <LinearLayout android:id="@+id/content_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_name" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <TextView android:id="@+id/name_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textColor="#F2F2F2" android:textIsSelectable="true" android:paddingBottom="6dp"/>
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_file_name" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <TextView android:id="@+id/file_name_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textColor="#F2F2F2" android:textIsSelectable="true" android:paddingBottom="6dp"/>
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_author" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <TextView android:id="@+id/author_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textColor="#F2F2F2" android:textIsSelectable="true" android:paddingBottom="6dp"/>
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_version" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <TextView android:id="@+id/version_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textColor="#F2F2F2" android:textIsSelectable="true" android:paddingBottom="6dp"/>
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/controls_info_desc" android:textSize="12sp" android:textColor="#AAB0B6" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"/>
+            <TextView android:id="@+id/desc_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="14sp" android:textColor="#F2F2F2" android:textIsSelectable="true" android:paddingBottom="6dp"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+                <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/edit_button" android:layout_width="0dp"
+                    android:layout_height="42dp" android:layout_weight="1" android:layout_marginHorizontal="3dp"
+                    android:text="@string/generic_edit" android:textSize="13sp" android:textAllCaps="false"/>
+                <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/close_button" android:layout_width="0dp"
+                    android:layout_height="42dp" android:layout_weight="1" android:layout_marginHorizontal="3dp"
+                    android:text="@string/generic_close" android:textSize="13sp" android:textAllCaps="false"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</androidx.appcompat.widget.LinearLayoutCompat>

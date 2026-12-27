@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_controls_title">Раскладки управления</string>
+    <string name="prism_controls_pick">Выбор раскладки управления</string>
+    <string name="prism_controls_subtitle">Раскладки сенсорного управления Minecraft</string>
+    <string name="prism_controls_default">По умолчанию</string>
+    <string name="prism_controls_import">Импорт</string>
+    <string name="prism_controls_new">Создать</string>
+    <string name="prism_controls_info">Сведения</string>
+    <string name="prism_controls_edit">Редактор</string>
+    <string name="prism_controls_set_default">По умолчанию</string>
+    <string name="prism_controls_more">Действия файла</string>
+    <string name="prism_controls_empty">Раскладки не найдены. Импортируйте или создайте раскладку.</string>
+    <string name="prism_controls_search_empty">По запросу ничего не найдено.</string>
+    <string name="prism_controls_count">Раскладок: %1$d</string>
+    <string name="prism_controls_search">Поиск раскладок…</string>
+    <string name="prism_controls_help">Выберите раскладку для редактирования кнопок, просмотра сведений или назначения по умолчанию. Импорт и экспорт используют файлы JSON.</string>
+    <string name="prism_controls_filename_invalid">Введите имя файла, а не путь.</string>
+    <string name="prism_controls_loading">Загрузка раскладок…</string>
+    <string name="prism_controls_elements">Элементы управления</string>
+    <string name="prism_controls_layout_file">Файл раскладки</string>
+</resources>

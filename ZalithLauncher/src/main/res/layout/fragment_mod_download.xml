@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.movtery.zalithlauncher.ui.dotcraft.PrismDownloadPanes xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:background="#272B2F" android:padding="7dp">
+    <LinearLayout android:id="@+id/mods_layout" android:layout_width="0dp" android:layout_weight="2"
+        android:layout_height="match_parent" android:orientation="vertical" android:layout_marginEnd="1dp">
+        <TextView android:layout_width="match_parent" android:layout_height="36dp"
+            android:gravity="center_vertical" android:paddingHorizontal="9dp"
+            android:text="@string/prism_available_versions" android:textStyle="bold"
+            android:textColor="#EFF0F0" android:textSize="14sp" android:background="#353B40"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#191C1E">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView"
+                android:layout_width="match_parent" android:layout_height="match_parent" android:scrollbars="vertical"/>
+            <LinearLayout android:id="@+id/loading_layout" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical"
+                android:gravity="center" android:visibility="gone" android:padding="12dp">
+                <ProgressBar android:id="@+id/loading_progress" android:layout_width="32dp" android:layout_height="32dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/generic_loading" android:textColor="#B2BCBF" android:paddingTop="8dp"/>
+            </LinearLayout>
+            <TextView android:id="@+id/failed_to_load" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_gravity="center" android:layout_margin="12dp"
+                android:padding="10dp" android:background="#353B40" android:textColor="#F4B2AC" android:visibility="gone"/>
+            <ImageButton android:id="@+id/back_to_top" android:layout_width="44dp" android:layout_height="44dp"
+                android:layout_gravity="bottom|end" android:layout_margin="8dp" android:rotation="-90"
+                android:background="#353B40" android:src="@drawable/ic_spinner_arrow_right"
+                android:contentDescription="@string/prism_back_to_top" android:visibility="gone"/>
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/operate_layout" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:orientation="vertical" android:background="#2D3236" android:padding="7dp">
+        <androidx.core.widget.NestedScrollView android:id="@+id/operate_scroll" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:paddingBottom="8dp">
+                    <com.google.android.material.imageview.ShapeableImageView android:id="@+id/icon"
+                        android:layout_width="48dp" android:layout_height="48dp"
+                        android:src="@drawable/dc_prism_centralmods" android:contentDescription="@null"
+                        app:shapeAppearanceOverlay="@style/RoundedCornersImageView" app:strokeColor="@android:color/transparent"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:paddingStart="8dp">
+                        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:textColor="#EFF0F0" android:textSize="16sp" android:textStyle="bold" android:textIsSelectable="true"/>
+                        <TextView android:id="@+id/select_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:textColor="#67BDE2" android:textSize="12sp" android:visibility="gone"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#4B5155"/>
+                <TextView android:id="@+id/description" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:paddingVertical="8dp" android:textColor="#C4CCCE" android:textSize="12sp" android:textIsSelectable="true" android:visibility="gone"/>
+                <com.movtery.zalithlauncher.ui.view.AnimTextView android:id="@+id/mcmod_link" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="38dp"
+                    android:text="MC 百科" android:textColor="#67BDE2" android:gravity="center_vertical" android:visibility="gone"/>
+                <Button android:id="@+id/launch_link" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="40dp" android:drawableStart="@drawable/ic_launch_link" android:drawablePadding="4dp"
+                    android:text="@string/prism_project_page" android:textAllCaps="false" android:visibility="gone"/>
+                <LinearLayout android:id="@+id/more_layout" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"/>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+        <com.movtery.zalithlauncher.ui.view.AnimCheckBox android:id="@+id/release_version" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:checked="true" android:text="@string/profile_mods_download_mod_release_version"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/refresh_button"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:text="@string/generic_refresh"/>
+            <com.movtery.zalithlauncher.ui.view.AnimButton android:id="@+id/return_button"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:layout_marginStart="5dp" android:text="@string/generic_return"/>
+        </LinearLayout>
+    </LinearLayout>
+</com.movtery.zalithlauncher.ui.dotcraft.PrismDownloadPanes>

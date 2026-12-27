@@ -1,0 +1,25 @@
+<resources>
+    <string name="dotcraft_game_recording">Game video</string>
+    <string name="dotcraft_record_start">Start game-only recording</string>
+    <string name="dotcraft_record_stop">Stop and save recording</string>
+    <string name="dotcraft_record_starting">Preparing recording…</string>
+    <string name="dotcraft_record_active">● REC</string>
+    <string name="dotcraft_record_saving">Saving video…</string>
+    <string name="dotcraft_record_saved">Video saved to: %1$s</string>
+    <string name="dotcraft_record_failed">Could not record gameplay: %1$s</string>
+    <string name="dotcraft_record_info">Only Minecraft\'s rendering is recorded, without touch buttons or the system screen. Optional internal game audio on Android 10+; Android asks for permission, but no microphone or other apps\' audio is captured. MP4 up to 1080p and 120 FPS when supported. If necessary, recording quality or FPS is reduced; the game resolution remains unchanged. Actual FPS depends on game and device performance. Videos: Movies/DotCraft. Stop recording before forcing the game closed.</string>
+    <string name="dotcraft_record_stop_first">Saving the current recording. Wait for it to finish before closing the game.</string>
+    <string name="dotcraft_record_fps_title">Maximum recording FPS</string>
+    <string name="dotcraft_record_fps_value">Maximum: %1$d FPS</string>
+    <string name="dotcraft_record_active_mode">● REC · target %1$d FPS · %2$d×%3$d</string>
+    <string name="dotcraft_record_saved_fps">Video saved: %1$s\nActual average: %2$d FPS</string>
+    <string name="dotcraft_record_audio">Record game sound</string>
+    <string name="dotcraft_record_audio_short">Game audio</string>
+    <string name="dotcraft_record_audio_notification">Capturing this app’s internal audio only</string>
+    <string name="dotcraft_record_audio_unsupported">Game sound requires Android 10 or later</string>
+    <string name="dotcraft_record_audio_denied">Game audio permission was not granted. Try again, or turn off game sound.</string>
+    <string name="dotcraft_record_audio_saved">Game audio recorded.</string>
+    <string name="dotcraft_record_audio_silent">Audio track is silent; check game volume and Android playback capture.</string>
+    <string name="dotcraft_record_audio_partial">Only part of the game audio was captured.</string>
+    <string name="dotcraft_record_audio_missing">Internal game audio could not be captured; video was saved without it.</string>
+</resources>

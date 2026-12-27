@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@null"
+    android:padding="8dp"
+    android:minWidth="48dp"
+    android:minHeight="48dp"
+    android:focusable="true"
+    android:contentDescription="@string/setting_category_game_menu">
+
+    <ImageView
+        android:id="@+id/settings_button"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_alignParentStart="true"
+        android:layout_centerVertical="true"
+        android:src="@drawable/ic_menu_settings"
+        android:padding="0dp"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"
+        android:clickable="false"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/fps_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginHorizontal="@dimen/_8sdp"
+        android:layout_toEndOf="@id/settings_button"
+        android:visibility="gone"
+        android:text="FPS: 114514"
+        android:textColor="#F2F2F2"
+        android:textSize="12sp"
+        tools:ignore="HardcodedText" />
+
+    <TextView
+        android:id="@+id/memory_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginHorizontal="@dimen/_8sdp"
+        android:layout_toEndOf="@id/fps_text"
+        android:visibility="gone"
+        android:text="M: 0MB/0MB"
+        android:textColor="#F2F2F2"
+        android:textSize="12sp"
+        tools:ignore="HardcodedText" />
+
+</RelativeLayout>

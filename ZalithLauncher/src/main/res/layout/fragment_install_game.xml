@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#272B2F" android:padding="8dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/name_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:src="@drawable/dc_prism_minecraft" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="10dp">
+                <TextView android:id="@+id/install_mc_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textSize="16sp" android:textColor="#EFF0F0"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/prism_install_components_hint" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/dotcraft_instance_name" android:textColor="#EFF0F0" android:paddingEnd="8dp"/>
+            <EditText android:id="@+id/name_edit" android:layout_width="0dp" android:layout_weight="1" android:layout_height="42dp" android:singleLine="true" android:textColor="#EFF0F0" android:background="#1B1E20" android:paddingHorizontal="8dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center_vertical" android:paddingHorizontal="9dp" android:background="#353B40" android:text="@string/dotcraft_modloaders" android:textColor="#EFF0F0" android:textStyle="bold" android:textSize="13sp"/>
+    <ScrollView android:id="@+id/addons_layout" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="#191C1E" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+
+        <LinearLayout android:id="@+id/optifine_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_optifine" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="OptiFine" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/optifine_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/optifine_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/optifine_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+
+        <LinearLayout android:id="@+id/forge_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/dc_instance_tnt" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Forge" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/forge_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/forge_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/forge_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+
+        <LinearLayout android:id="@+id/neoforge_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_neoforge" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="NeoForge" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/neoforge_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/neoforge_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/neoforge_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+
+        <LinearLayout android:id="@+id/fabric_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_fabric" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fabric" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/fabric_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/fabric_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/fabric_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+
+        <LinearLayout android:id="@+id/fabric_api_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_fabric" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fabric API" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/fabric_api_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/fabric_api_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/fabric_api_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+
+        <LinearLayout android:id="@+id/quilt_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_quilt" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quilt" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/quilt_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/quilt_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/quilt_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+
+        <LinearLayout android:id="@+id/quilt_api_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/prism_component_row" android:paddingStart="8dp" android:paddingEnd="4dp" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_quilt" android:contentDescription="@null"/>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="8dp" android:paddingVertical="5dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Quilt Standard Libraries" android:textColor="#EFF0F0" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/quilt_api_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#48A9D1" android:textSize="12sp" android:visibility="gone"/>
+                <TextView android:id="@+id/quilt_api_install" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dotcraft_choose" android:textColor="#B2BCBF" android:textSize="12sp"/>
+            </LinearLayout>
+            <ImageButton android:id="@+id/quilt_api_delete" android:layout_width="44dp" android:layout_height="44dp" android:background="?android:attr/selectableItemBackground" android:padding="12dp" android:scaleType="centerInside" android:src="@drawable/ic_spinner_arrow_right" android:contentDescription="@string/dotcraft_choose"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#34393D"/>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end" android:paddingTop="6dp">
+        <Button android:id="@+id/back" android:layout_width="wrap_content" android:layout_height="42dp" android:text="@string/dotcraft_cancel" android:textAllCaps="false"/>
+        <Button android:id="@+id/install" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginStart="6dp" android:text="@string/dotcraft_install" android:textAllCaps="false"/>
+    </LinearLayout>
+</LinearLayout>

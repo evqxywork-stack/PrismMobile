@@ -1,0 +1,7 @@
+<resources>
+    <string name="dotcraft_required_java">This version needs Java %1$d. Install it through Settings → Java (or import an Android runtime), then try again.</string>
+    <string name="dotcraft_invalid_selected_java">Selected Java runtime "%1$s" is missing, damaged or too old. This game requires Java %2$d. Select automatic Java in the instance settings, or choose a compatible runtime.</string>
+    <string name="dotcraft_sdl_bridge_required">Minecraft %1$s requires an SDL3/LWJGL 3.4 Android window and input bridge that this build does not yet include. Java 25 alone cannot start it. The game files can be installed, but launching is not supported by this graphics bridge yet.</string>
+    <string name="dotcraft_modern_lwjgl_required">Minecraft %1$s requires the newer LWJGL 3.4 shader and SPIR-V libraries; this build has the older GLFW-based LWJGL bridge. Launching this version is not supported by the current bridge.</string>
+    <string name="dotcraft_unknown_java">This imported version has no recognized Java requirement. Reinstall its official metadata or choose a compatible version.</string>
+</resources>

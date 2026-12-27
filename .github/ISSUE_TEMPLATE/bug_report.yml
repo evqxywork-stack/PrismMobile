@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a launcher or game problem
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Prism Mobile version
+      placeholder: 0.10.14-beta
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Android version, device and GPU
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Minecraft version, mod loader and renderer (if relevant)
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce, expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized log excerpts or screenshots
+      description: Remove access tokens, account names, server IPs and personal files before posting. Never share passwords or API keys.

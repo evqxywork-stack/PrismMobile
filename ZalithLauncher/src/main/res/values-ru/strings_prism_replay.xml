@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dotcraft_replay_title">Мгновенный повтор</string>
+    <string name="dotcraft_replay_length">Последние %1$d сек.</string>
+    <string name="dotcraft_replay_enable">Включить мгновенный повтор</string>
+    <string name="dotcraft_replay_disable">Выключить мгновенный повтор</string>
+    <string name="dotcraft_replay_save">Сохранить последние секунды</string>
+    <string name="dotcraft_replay_saving">Сохранение повтора…</string>
+    <string name="dotcraft_replay_active">ПОВТОР · до %1$d сек. · %2$d FPS\nНажмите для сохранения</string>
+    <string name="dotcraft_replay_hint">Включается вручную в каждой игровой сессии. Последние кадры хранятся в памяти в сжатом виде (до 32 МБ, до 720p/30 FPS); ролик может быть короче при старте или нехватке памяти. Используется переключатель звука игры выше. Нажмите на индикатор повтора или кнопку сохранения, чтобы получить MP4. Несохранённые данные удаляются при выходе из игры. Обычная запись и повтор не работают одновременно.</string>
+    <string name="dotcraft_replay_audio_present">Добавлена звуковая дорожка игры; слышимость зависит от вывода Minecraft.</string>
+</resources>

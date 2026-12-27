@@ -1,0 +1,26 @@
+/.gradle
+/build
+/*/build
+local.properties
+.idea/
+.vscode/
+/curseforge_key.txt
+/ZalithLauncher/.cxx/
+/ZalithLauncher/src/main/assets/components/lwjgl3/
+/ZalithLauncher/release/
+
+# Private signing and local configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+**/local.properties
+**/gradle-local.properties
+**/.kotlin/
+**/*.apk
+**/*.aab
+**/*.log

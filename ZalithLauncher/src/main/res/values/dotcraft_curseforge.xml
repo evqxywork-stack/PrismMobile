@@ -1,0 +1,22 @@
+<resources>
+    <string name="cf_settings">CurseForge API key</string>
+    <string name="cf_key_help">An authorized CurseForge Core API key is required for in-launcher search and downloads. Request one in the official developer console; approval is not guaranteed. The key stays encrypted on this device.</string>
+    <string name="cf_key_hint">Enter or replace API key</string>
+    <string name="cf_configured">CurseForge key configured</string>
+    <string name="cf_not_configured">CurseForge API key required</string>
+    <string name="cf_test_save">Test and save</string>
+    <string name="cf_console">Developer console</string>
+    <string name="cf_clear">Remove API key</string>
+    <string name="cf_clear_confirm">Remove the CurseForge API key from this device?</string>
+    <string name="cf_testing">Checking official API…</string>
+    <string name="cf_invalid_format">Enter a valid API key without spaces.</string>
+    <string name="cf_auth_failed">CurseForge rejected the API key or denied access. Check your authorized key.</string>
+    <string name="cf_rate_limit">CurseForge rate limit reached. Try again later.</string>
+    <string name="cf_network_failed">Could not reach the CurseForge API. Try again later.</string>
+    <string name="cf_storage_failed">Could not store the key securely.</string>
+    <string name="cf_unavailable">File unavailable for third-party downloads. Use the official CurseForge project page.</string>
+    <string name="cf_open_failed">Could not open the website.</string>
+    <string name="cf_open_website">Open CurseForge</string>
+    <string name="cf_no_key_help">To search and download inside the launcher, enter an authorized CurseForge API key. Without a key, open CurseForge in your browser and download individual files manually. Modpack ZIP import requires a key when the manifest references remote files.</string>
+    <string name="cf_restricted_project">Third-party downloads are disabled by the author. Open the official project page.</string>
+</resources>

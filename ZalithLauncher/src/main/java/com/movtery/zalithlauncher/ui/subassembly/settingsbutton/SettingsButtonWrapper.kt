@@ -1,0 +1,31 @@
+package com.movtery.zalithlauncher.ui.subassembly.settingsbutton
+
+import android.widget.ImageButton
+import androidx.core.content.ContextCompat
+import com.movtery.zalithlauncher.R
+
+class SettingsButtonWrapper(val button: ImageButton) {
+    private var onTypeChangeListener: OnTypeChangeListener? = null
+    private var buttonType: ButtonType? = ButtonType.SETTINGS
+
+    fun setButtonType(type: ButtonType) {
+        val label = button.context.getString(if (type == ButtonType.SETTINGS) R.string.prism_screen_options else R.string.prism_screen_home)
+        button.contentDescription = label
+        button.tooltipText = label
+        if (buttonType != type) {
+            buttonType = type
+            button.setImageDrawable(
+                ContextCompat.getDrawable(button.context,
+                    if (type == ButtonType.SETTINGS) R.drawable.ic_menu_settings else R.drawable.ic_menu_home
+                )
+            )
+            onTypeChangeListener?.onChange(type)
+        }
+    }
+
+    fun setOnTypeChangeListener(listener: OnTypeChangeListener) { onTypeChangeListener = listener }
+}
+
+enum class ButtonType {
+    SETTINGS, HOME
+}

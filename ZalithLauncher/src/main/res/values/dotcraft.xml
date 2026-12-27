@@ -1,0 +1,12 @@
+<resources>
+<string name="dotcraft_instance_name">Name</string>
+<string name="dotcraft_modloaders">Select mod loaders and components (optional)</string>
+<string name="dotcraft_choose">Choose…</string>
+<string name="dotcraft_cancel">Cancel</string>
+<string name="dotcraft_install">Install</string>
+<string name="dotcraft_setup">Prepare the Java runtimes and launcher components</string>
+<string name="dotcraft_continue">Continue</string>
+    <string name="dotcraft_filter_options">Filter options</string>
+<string name="dotcraft_update_java_missing_title">Java required</string>
+<string name="dotcraft_update_java_missing">This lightweight update reuses installed Java. Java %1$s is missing or incomplete. Install the full APK over this app without uninstalling it, or continue to configure Java manually.</string>
+</resources>

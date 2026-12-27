@@ -1,0 +1,57 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 8 toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android SDK and NDK
+        run: |
+          echo "::group::SDK licenses and packages"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+          echo "::endgroup::"
+      - name: Create temporary developer key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/prism-dev.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Prism Mobile CI"
+          echo "DOTCRAFT_DEBUG_KEYSTORE=$RUNNER_TEMP/prism-dev.keystore" >> "$GITHUB_ENV"
+          mkdir -p ../visual-qa
+      - name: Build GLFW compatibility JAR
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon jre_lwjgl3glfw:build
+      - name: Build and verify ARM64
+        run: |
+          ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process ZalithLauncher:assembleDebug ZalithLauncher:testDebugUnitTest ZalithLauncher:lintVitalDebug -Darch=arm64 -Ddotcraft.compact=true
+          apk="$(find ZalithLauncher/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          python3 tools/verify-full-apk.py "$apk"
+      - name: Upload developer-signed APK and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-arm64
+          path: |
+            ZalithLauncher/build/outputs/apk/debug/*.apk
+            ZalithLauncher/build/test-results/testDebugUnitTest/
+            ZalithLauncher/build/reports/lint-results-debug.html

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_screen_title">Prism Mobile — %1$s</string>
+    <string name="prism_screen_generic">Лаунчер</string>
+    <string name="prism_screen_home">Главная</string>
+    <string name="prism_screen_options">Настройки</string>
+    <string name="prism_screen_files">Файлы</string>
+    <string name="prism_screen_controls">Раскладки управления</string>
+    <string name="prism_screen_control_settings">Настройки управления</string>
+    <string name="prism_screen_background">Фон лаунчера</string>
+    <string name="prism_screen_mouse">Курсор мыши</string>
+    <string name="prism_screen_gamepad">Управление геймпадом</string>
+    <string name="prism_screen_microsoft">Вход Microsoft</string>
+    <string name="prism_screen_about">О лаунчере</string>
+    <string name="prism_screen_sponsors">Поддержка проекта</string>
+    <string name="prism_screen_accounts">Аккаунты</string>
+    <string name="prism_screen_settings">Настройки</string>
+    <string name="prism_screen_game_settings">Настройки Minecraft</string>
+    <string name="prism_screen_graphics">Настройки графики</string>
+    <string name="prism_screen_experimental">Экспериментальные настройки</string>
+    <string name="prism_screen_instance">Редактирование сборки</string>
+    <string name="prism_screen_new_instance">Добавить сборку</string>
+    <string name="prism_screen_versions">Версии Minecraft</string>
+    <string name="prism_screen_install">Установка Minecraft</string>
+    <string name="prism_screen_downloads">Загрузки</string>
+    <string name="prism_screen_mods">Загрузка модов</string>
+    <string name="prism_screen_modpacks">Модпаки</string>
+    <string name="prism_screen_resources">Ресурспаки</string>
+    <string name="prism_screen_shaders">Шейдерпаки</string>
+    <string name="prism_screen_worlds">Миры</string>
+    <string name="prism_screen_mod_manager">Управление модами</string>
+    <string name="prism_screen_fabric">Установка Fabric</string>
+    <string name="prism_screen_forge">Установка Forge</string>
+    <string name="prism_screen_neoforge">Установка NeoForge</string>
+    <string name="prism_screen_optifine">Установка OptiFine</string>
+    <string name="prism_screen_quilt">Установка Quilt</string>
+    <string name="prism_screen_fabric_api">Fabric API</string>
+    <string name="prism_screen_quilt_api">Quilt API</string>
+    <string name="prism_screen_loader_api">API загрузчика</string>
+</resources>

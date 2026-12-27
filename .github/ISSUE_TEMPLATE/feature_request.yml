@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest an improvement to Prism Mobile
+labels: [enhancement]
+body:
+  - type: textarea
+    id: feature
+    attributes:
+      label: What improvement would you like and why?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details or examples

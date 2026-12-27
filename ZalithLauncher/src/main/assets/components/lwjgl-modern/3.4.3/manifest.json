@@ -1,0 +1,128 @@
+{
+  "version": "3.4.3",
+  "files": [
+    {
+      "path": "natives/arm64-v8a/libfreetype.so",
+      "url": "https://raw.githubusercontent.com/FlameLaunchers/FlameLauncher-Android/a7aa49341eddefac612d33c412caf00952cc8cb0/app/src/main/jniLibs/arm64-v8a/libfreetype.so",
+      "size": 706136,
+      "sha256": "9caeec136f7b997423b38b857918bc5b27d421e5410d63d3bcb6447a252d9406"
+    },
+    {
+      "path": "natives/arm64-v8a/libspirv-cross.so",
+      "url": "https://raw.githubusercontent.com/FlameLaunchers/FlameLauncher-Android/a7aa49341eddefac612d33c412caf00952cc8cb0/app/src/main/jniLibs/arm64-v8a/libspirv-cross.so",
+      "size": 3463112,
+      "sha256": "9f7a21ae51739d8cfe8b3a0ebb8d6e55cfea1cf95effbf991a13ca50436e185a"
+    },
+    {
+      "path": "natives/arm64-v8a/libopenal.so",
+      "url": "https://raw.githubusercontent.com/FlameLaunchers/FlameLauncher-Android/a7aa49341eddefac612d33c412caf00952cc8cb0/app/src/main/jniLibs/arm64-v8a/libopenal.so",
+      "size": 1587824,
+      "sha256": "49bf1ea336c08ee821e29601f378b7fb75439b93537ccf0ee5db402e04c8a149"
+    },
+    {
+      "path": "natives/arm64-v8a/libshaderc.so",
+      "url": "https://raw.githubusercontent.com/FlameLaunchers/FlameLauncher-Android/a7aa49341eddefac612d33c412caf00952cc8cb0/app/src/main/assets/lwjgl341/arm64-v8a/libshaderc.so",
+      "size": 9246504,
+      "sha256": "fed347c8410d1d141ecf0aba2b20797ee535eb93a9f854c698b262b015e7718a"
+    },
+    {
+      "path": "lwjgl-freetype-3.4.3-mojang-2.15.0.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0.jar",
+      "size": 469281,
+      "sha256": "bc04687e8fd103456c45e4febd3f325b4d9703a01b3b6c642277a6f7287b1829"
+    },
+    {
+      "path": "lwjgl-jemalloc-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-jemalloc/3.4.3-mojang/lwjgl-jemalloc-3.4.3-mojang.jar",
+      "size": 48140,
+      "sha256": "e19864b967f3d9c62cb6e47b27158411189f512c1706d850c32b1e383fabe6c3"
+    },
+    {
+      "path": "lwjgl-openal-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-openal/3.4.3-mojang/lwjgl-openal-3.4.3-mojang.jar",
+      "size": 154762,
+      "sha256": "7a64c91c3fa6922cc930cc204f54771d24f34135696ea64187ca42931a0b7eb1"
+    },
+    {
+      "path": "lwjgl-opengl-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-opengl/3.4.3-mojang/lwjgl-opengl-3.4.3-mojang.jar",
+      "size": 955505,
+      "sha256": "7bfb60797eb58b01e00247d8ce342617368c1cbf116f61e2ec8a724a778491ad"
+    },
+    {
+      "path": "lwjgl-sdl-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-sdl/3.4.3-mojang/lwjgl-sdl-3.4.3-mojang.jar",
+      "size": 990753,
+      "sha256": "270e155a6ea965c238c452c3441084274a6de79921c4072e9bc27c35a7a6fc58"
+    },
+    {
+      "path": "lwjgl-shaderc-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-shaderc/3.4.3-mojang/lwjgl-shaderc-3.4.3-mojang.jar",
+      "size": 153616,
+      "sha256": "8066a8236308b058aa0bfb463fc0721ecbf1ebc3897962492936619f0c6788e9"
+    },
+    {
+      "path": "lwjgl-spvc-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-spvc/3.4.3-mojang/lwjgl-spvc-3.4.3-mojang.jar",
+      "size": 150859,
+      "sha256": "38bce461aa9f38b3f2143f94101fe305ccea05c66443f996edb0ea119255fda3"
+    },
+    {
+      "path": "lwjgl-stb-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-stb/3.4.3-mojang/lwjgl-stb-3.4.3-mojang.jar",
+      "size": 143188,
+      "sha256": "069a6658eefae96f1fd96aa13d1da4d89fc5c6c4bfee7916a9451f25a0596b74"
+    },
+    {
+      "path": "lwjgl-vma-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-vma/3.4.3-mojang/lwjgl-vma-3.4.3-mojang.jar",
+      "size": 110406,
+      "sha256": "4a6cdc34d1da2aa74d27f945cd3c3a4c85413fce7b13332c01c0fcbe9fc3f083"
+    },
+    {
+      "path": "lwjgl-vulkan-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl-vulkan/3.4.3-mojang/lwjgl-vulkan-3.4.3-mojang.jar",
+      "size": 8877623,
+      "sha256": "464ba94eac4419d7fbc39c43ad905058406b4b190c17e43ba497afd9045c5e69"
+    },
+    {
+      "path": "lwjgl-3.4.3-mojang.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar",
+      "size": 1258859,
+      "sha256": "5ded9391e6116e10dc8fbd1b50ba91473a98fea026f50722d7b26cb592405814"
+    }
+  ],
+  "archives": [
+    {
+      "url": "https://github.com/FlameLaunchers/FlameLauncher-SDL3/releases/download/lwjgl-v3.4.3-1/lwjgl-android-arm64-v8a.zip",
+      "size": 449329,
+      "sha256": "35ab39ff5d71370829937b87b12e2c49b3e62dc59b564f7ff282a3dbf133a11f",
+      "files": [
+        {
+          "entry": "liblwjgl_stb.so",
+          "path": "natives/arm64-v8a/liblwjgl_stb.so",
+          "size": 390320,
+          "sha256": "8bc29369821879181fcacf6f2bb249e877dc6d9c01ab3aeb5fc0d4c3eda49128"
+        },
+        {
+          "entry": "liblwjgl_opengl.so",
+          "path": "natives/arm64-v8a/liblwjgl_opengl.so",
+          "size": 340592,
+          "sha256": "f5e16cf5d9af30028f3fc937913d272e351fcb16fdcdb37b9621383012dccb59"
+        },
+        {
+          "entry": "liblwjgl.so",
+          "path": "natives/arm64-v8a/liblwjgl.so",
+          "size": 499056,
+          "sha256": "603465778f31983df49f15733278a2d06edab4b62cb58a82abd2102cb27531f8"
+        },
+        {
+          "entry": "liblwjgl_vma.so",
+          "path": "natives/arm64-v8a/liblwjgl_vma.so",
+          "size": 203488,
+          "sha256": "1c9f7abc7adc8840b5b23b688e705994866eea0aa9b1133760153f77fe4171cd"
+        }
+      ]
+    }
+  ]
+}

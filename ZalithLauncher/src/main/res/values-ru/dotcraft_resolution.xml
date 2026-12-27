@@ -1,0 +1,4 @@
+<resources>
+<string name="dotcraft_custom_resolution_short">Точное</string>
+<string name="dotcraft_custom_resolution_hint">Изменить в настройках лаунчера</string>
+</resources>

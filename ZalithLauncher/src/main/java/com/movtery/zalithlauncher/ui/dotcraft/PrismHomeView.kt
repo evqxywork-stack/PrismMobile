@@ -1,0 +1,575 @@
+package com.movtery.zalithlauncher.ui.dotcraft
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.*
+import com.movtery.zalithlauncher.R
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/** Native, responsive Android implementation of the reference Prism 9.4 desktop main menu.
+ * Nothing is rendered as a screenshot; every control is an accessible Android View.
+ * The rendering class is independent of the launcher engine so its exact UI can be tested.
+ */
+class PrismHomeView(context: Context, private val listener: Listener, private val strings: Strings = Strings.forContext(context)) : LinearLayout(context) {
+    data class Instance(val id:String,val title:String,val group:String,val icon:Drawable?,val customIcon:Boolean = false,val status:String="",val favorite:Boolean=false,val seconds:Long=0,val lastPlayed:Long=0)
+    data class Strings(
+        val add:String,val folders:String,val settings:String,val help:String,val accounts:String,val ungrouped:String,
+        val launch:String,val kill:String,val edit:String,val group:String,val folder:String,val export:String,val copy:String,val delete:String,val shortcut:String,
+        val select:String,val empty:String,val playtime:String,val filter:String
+    ) { companion object { fun forContext(c:Context):Strings {val ru=c.resources.configuration.locales[0].language=="ru";return if(ru) Strings("Добавить сборку","Папки","Настройки","Справка","Аккаунты","Без группы","Играть","Остановить","Редактировать","Сменить группу","Папка","Экспорт","Копировать","Удалить","Создать ярлык","Выберите сборку","Нет сборок. Добавьте Minecraft.","Время игры","Фильтр") else Strings("Add Instance","Folders","Settings","Help","Accounts","Ungrouped","Launch","Kill","Edit","Change Group","Folder","Export","Copy","Delete","Create Shortcut","Select an instance","No instances. Add Minecraft to get started.","Total playtime","Filter") } } }
+    interface Listener { fun action(id:String);fun select(id:String);fun contextEdit(id:String) }
+    companion object {
+        val CANVAS=Color.rgb(20,22,24); val PANEL=Color.rgb(32,35,38); val TOOL=Color.rgb(41,44,48)
+        val LABEL=Color.rgb(27,30,33);val EDGE=Color.rgb(83,86,89);val RULE=Color.rgb(32,34,36)
+        val TEXT=Color.rgb(242,242,242);val MUTED=Color.rgb(159,160,161);val BLUE=Color.rgb(61,174,233)
+    }
+    private var instances:List<Instance> = emptyList()
+    private var selected:String?=null
+    private var accountName=""
+    private var totalSeconds=0L
+    private var query=""
+    private val modern=PrismAppearance.isModern(context)
+    private var presentation=HomePresentation.Options(mode=if(modern)HomePresentation.Mode.LIST else HomePresentation.Mode.GRID)
+    private var busy=false
+    private fun tr(en:String,ru:String)=if(resources.configuration.locales[0].language=="ru")ru else en
+    private val actionAnchors=mutableMapOf<String,View>()
+    private val collapsed=mutableSetOf<String>()
+    private var lastWidth=0
+    private var lastHeight=0
+    private val groupList=column()
+    private val gridScroll=ScrollView(context)
+    private val sidebarContent=column()
+    private val sidebarScroll=ScrollView(context)
+    private val gridArea=FrameLayout(context).apply{setBackgroundColor(CANVAS)}
+    private val compactPanel=column().apply{setBackgroundColor(PANEL);visibility=GONE}
+    private var compactHome=false
+    private val body=row()
+    private data class ToolbarItem(val id:String,val button:LinearLayout,val label:TextView,val fullWidth:Int,val compactWidth:Int)
+    private val toolbarItems=mutableListOf<ToolbarItem>()
+    private val cards=mutableMapOf<String,View>()
+    private val accountButton:LinearLayout
+    private val accountText:TextView
+    private val timeText:TextView
+    private val status:TextView
+    private val sidebarRule=View(context)
+    private val viewButton:LinearLayout
+    private val filterField:EditText
+    private val searchBar:LinearLayout
+    private var modernNav:ScrollView?=null
+    private var modernBrand:TextView?=null
+    private var modernHomeLabel:TextView?=null
+    private var modernHomeButton:LinearLayout?=null
+    private var modernCount:TextView?=null
+    private var modernContentWidth=0
+    private var modernNavWidth=0
+    private val modernBg=DesktopUi.MODERN_BG
+    private val modernSurface=DesktopUi.MODERN_SURFACE
+    private val modernElevated=DesktopUi.MODERN_ELEVATED
+    private val modernSelected=DesktopUi.MODERN_SELECTED
+    private val modernInk=DesktopUi.MODERN_INK
+    fun dp(n:Float)=(n*resources.displayMetrics.density).roundToInt()
+    private fun d(n:Int)=dp(n.toFloat())
+    private fun row()=LinearLayout(context).apply{orientation=HORIZONTAL}
+    private fun column()=LinearLayout(context).apply{orientation=VERTICAL}
+    private val regularFont by lazy { runCatching { Typeface.createFromAsset(context.assets,"dotcraft-fonts/NotoSans-Regular.ttf") }.getOrElse { Typeface.create("sans-serif",Typeface.NORMAL) } }
+    private val boldFont by lazy { runCatching { Typeface.createFromAsset(context.assets,"dotcraft-fonts/NotoSans-Bold.ttf") }.getOrElse { Typeface.create("sans-serif",Typeface.BOLD) } }
+    private fun txt(s:String,sp:Float=13f,color:Int=TEXT,bold:Boolean=false)=TextView(context).apply{ text=s;setTextColor(color);setTextSize(TypedValue.COMPLEX_UNIT_SP,sp);includeFontPadding=false;gravity=Gravity.CENTER_VERTICAL;typeface=if(bold)boldFont else regularFont }
+    private fun duplicate(drawable:Drawable?):Drawable?=drawable?.constantState?.newDrawable(resources)?.mutate()?:drawable
+    private fun chevron(px:Int=16,expanded:Boolean=false,color:Int=TEXT)=object:View(context){
+        private val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply{this.color=color;style=android.graphics.Paint.Style.STROKE;strokeWidth=resources.displayMetrics.density*1.35f;strokeCap=android.graphics.Paint.Cap.ROUND;strokeJoin=android.graphics.Paint.Join.ROUND}
+        override fun onDraw(canvas:android.graphics.Canvas){val cx=width/2f;val cy=height/2f;val a=d(if(expanded)6 else 5).toFloat();val b=d(if(expanded)3 else 2).toFloat();val path=android.graphics.Path().apply{moveTo(cx-a,cy-b);lineTo(cx,cy+b);lineTo(cx+a,cy-b)};canvas.drawPath(path,paint)}
+    }.apply{layoutParams=LayoutParams(d(px),-1)}
+    private fun solid(c:Int)=GradientDrawable().apply{setColor(c)}
+    private fun click(c:Int,enabled:Boolean=true)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x33FFFFFF else Color.TRANSPARENT),solid(c),null)
+    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius).toFloat();if(edge!=c)setStroke(d(1),edge)}
+    private fun modernClick(c:Int,radius:Int=10,enabled:Boolean=true,edge:Int=c)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x24FFFFFF else Color.TRANSPARENT),modernBox(c,radius,edge),modernBox(Color.WHITE,radius))
+    private fun detach(v:View){(v.parent as? ViewGroup)?.removeView(v)}
+    private fun icon(res:Int,px:Int)=ImageView(context).apply{setImageResource(res);scaleType=ImageView.ScaleType.FIT_CENTER;layoutParams=LayoutParams(d(px),d(px));importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
+    private fun divider(parent:LinearLayout,color:Int=EDGE,margin:Int=0){parent.addView(View(context).apply{setBackgroundColor(color)},LayoutParams(-1,d(1)).apply{setMargins(d(margin),0,d(margin),0)})}
+    init {
+        orientation=VERTICAL;background=solid(CANVAS)
+        // Desktop title bar (real mobile window actions are supplied through the listener).
+        val title=FrameLayout(context).apply{setBackgroundColor(TOOL)}
+        title.addView(ImageView(context).apply{setImageResource(R.mipmap.ic_launcher);scaleType=ImageView.ScaleType.FIT_CENTER},FrameLayout.LayoutParams(d(18),d(18),Gravity.START or Gravity.CENTER_VERTICAL).apply{marginStart=d(6)})
+        title.addView(txt("Prism Mobile 0.10.14",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
+        val windowActions=row().apply{gravity=Gravity.CENTER_VERTICAL}
+        listOf("⌄" to "minimize","⌃" to "maximize","×" to "close").forEach{(glyph,action)->windowActions.addView(txt(glyph,17f).apply{gravity=Gravity.CENTER;background=click(TOOL);contentDescription=action;setOnClickListener{listener.action(action)}},LayoutParams(d(25),-1))}
+        title.addView(windowActions,FrameLayout.LayoutParams(-2,-1,Gravity.END or Gravity.CENTER_VERTICAL))
+        addView(title,LayoutParams(-1,d(29)))
+        val toolbar=row().apply{setBackgroundColor(TOOL);gravity=Gravity.CENTER_VERTICAL}
+        val strip=HorizontalScrollView(context).apply{isHorizontalScrollBarEnabled=false;isFillViewport=false}
+        val tools=row().apply{gravity=Gravity.CENTER_VERTICAL}
+        tool(tools,strings.add,R.drawable.dc_prism_new,129,false,"add",16)
+        vline(tools);tool(tools,strings.folders,R.drawable.dc_prism_viewfolder,106,true,"folders",12)
+        tool(tools,strings.settings,R.drawable.dc_prism_settings,90,false,"settings",12)
+        tool(tools,strings.help,R.drawable.dc_prism_help,98,true,"help",12)
+        strip.addView(tools,FrameLayout.LayoutParams(-2,-1));toolbar.addView(strip,LayoutParams(0,d(44),1f))
+        viewButton=row().apply{
+            gravity=Gravity.CENTER;setPadding(d(4),0,d(4),0);background=click(TOOL)
+            contentDescription=tr("View and sort","Отображение и сортировка");tooltipText=contentDescription
+            isFocusable=true;setOnClickListener{listener.action("view")}
+            addView(icon(R.drawable.dc_prism_instance_settings,20))
+            addView(chevron(14),LayoutParams(d(14),-1))
+        }
+        toolbar.addView(viewButton,LayoutParams(d(43),d(44)))
+        accountButton=row().apply{gravity=Gravity.CENTER_VERTICAL;background=click(TOOL);setPadding(d(8),0,d(9),0);isFocusable=true;setOnClickListener{listener.action("accounts")}}
+        accountButton.addView(icon(R.drawable.dc_prism_noaccount,22))
+        accountText=txt(strings.accounts,13f).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;maxWidth=d(145)};accountButton.addView(accountText,LayoutParams(-2,-1).apply{leftMargin=d(6)})
+        accountButton.addView(chevron(20),LayoutParams(d(20),-1));toolbar.addView(accountButton,LayoutParams(-2,d(44)))
+        addView(toolbar,LayoutParams(-1,d(44)));divider(this)
+        // Reference ratio: 662 px grid / 140 px action sidebar at width 802 px.
+        val gridColumn=column()
+        searchBar=row().apply{setPadding(d(7),d(3),d(7),d(3));gravity=Gravity.CENTER_VERTICAL;visibility=GONE;setBackgroundColor(PANEL)}
+        filterField=EditText(context).apply{setSingleLine(true);setTextSize(13f);setTextColor(TEXT);setHintTextColor(MUTED);hint=strings.filter;setPadding(d(6),0,d(6),0);background=solid(BGForInput())}
+        filterField.addTextChangedListener(object:android.text.TextWatcher{override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){};override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){query=s.toString();drawGrid()};override fun afterTextChanged(s:android.text.Editable?){}})
+        searchBar.addView(filterField,LayoutParams(0,d(30),1f));searchBar.addView(txt("×",17f).apply{gravity=Gravity.CENTER;setOnClickListener{hideSearch()}},LayoutParams(d(32),d(30)));gridColumn.addView(searchBar)
+        gridScroll.apply{isFillViewport=false;isVerticalScrollBarEnabled=true;setBackgroundColor(CANVAS);addView(groupList,FrameLayout.LayoutParams(-1,-2))};gridColumn.addView(gridScroll,LayoutParams(-1,0,1f));gridArea.addView(gridColumn,FrameLayout.LayoutParams(-1,-1))
+        body.addView(gridArea,LayoutParams(0,-1,1f));sidebarScroll.setBackgroundColor(PANEL);sidebarScroll.isFillViewport=true;sidebarScroll.isVerticalScrollBarEnabled=false;sidebarContent.setPadding(d(6),0,d(6),0);sidebarContent.setBackgroundColor(PANEL);sidebarScroll.addView(sidebarContent,FrameLayout.LayoutParams(-1,-2));body.addView(sidebarScroll,LayoutParams(d(140),-1));body.addView(compactPanel,LayoutParams(-1,-2));addView(body,LayoutParams(-1,0,1f))
+        // Keep only the real instance and playtime status line; no news banner.
+        divider(this)
+        val line=row().apply{setBackgroundColor(PANEL);setPadding(d(3),0,d(5),0);gravity=Gravity.CENTER_VERTICAL}
+        status=txt("",12f).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END};timeText=txt("",12f).apply{gravity=Gravity.END or Gravity.CENTER_VERTICAL;maxLines=1;ellipsize=TextUtils.TruncateAt.END};line.addView(status,LayoutParams(0,-1,1f));line.addView(timeText,LayoutParams(-2,-1));addView(line,LayoutParams(-1,d(23)))
+        if(modern)installModernHome(windowActions,line)
+        drawSide();updateStatus();
+    }
+
+    /** The same engine actions and menu anchors in a mobile-first shell; Classic keeps its original hierarchy. */
+    private fun installModernHome(windowActions:LinearLayout,statusLine:View){
+        removeAllViews();body.removeAllViews()
+        background=solid(modernBg);body.setBackgroundColor(modernBg)
+        isFocusableInTouchMode=true
+        val nav=column().apply{setPadding(d(7),d(8),d(7),d(6));setBackgroundColor(modernSurface)}
+        val navScroll=ScrollView(context).apply{isFillViewport=true;isVerticalScrollBarEnabled=false;setBackgroundColor(modernSurface);addView(nav,FrameLayout.LayoutParams(-1,-2))}
+        modernNav=navScroll
+        val brand=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(6),0,d(4),0)}
+        brand.addView(ImageView(context).apply{setImageResource(R.mipmap.ic_launcher);scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},LayoutParams(d(29),d(29)))
+        modernBrand=txt("Prism Mobile",15f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;setPadding(d(8),0,0,0)}
+        brand.addView(modernBrand,LayoutParams(0,-1,1f));nav.addView(brand,LayoutParams(-1,d(48)).apply{bottomMargin=d(9)})
+        val homeLabel=tr("Instances","Сборки")
+        modernHomeButton=row().apply{
+            gravity=Gravity.CENTER_VERTICAL;setPadding(d(10),0,d(8),0);background=modernClick(modernSelected,12);isSelected=true;isFocusable=true
+            contentDescription=homeLabel;tooltipText=homeLabel
+            setOnClickListener{hideSearch();setGroupsExpanded(true);listener.action("clear_filters")}
+            addView(icon(R.drawable.dc_prism_minecraft,23))
+        }
+        modernHomeLabel=txt(homeLabel,13f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END}
+        modernHomeButton!!.addView(modernHomeLabel,LayoutParams(0,-1,1f).apply{marginStart=d(8)})
+        nav.addView(modernHomeButton,LayoutParams(-1,d(48)).apply{bottomMargin=d(5)})
+        toolbarItems.forEach{item->
+            detach(item.button);item.button.setPadding(d(10),0,d(8),0)
+            item.button.background=modernClick(if(item.id=="add")modernElevated else modernSurface,10,edge=if(item.id=="add")DesktopUi.BLUE else modernSurface)
+            item.label.setTextSize(TypedValue.COMPLEX_UNIT_SP,13f);item.label.maxLines=2
+            nav.addView(item.button,LayoutParams(-1,d(48)).apply{bottomMargin=d(3)})
+        }
+        nav.addView(View(context),LayoutParams(-1,0,1f))
+        body.addView(navScroll,LayoutParams(d(170),-1))
+        val workspace=column().apply{setBackgroundColor(modernBg)}
+        val header=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(13),d(3),d(8),d(3))}
+        val titleColumn=column().apply{gravity=Gravity.CENTER_VERTICAL}
+        titleColumn.addView(txt(homeLabel,19f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        modernCount=txt("",11f,MUTED).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END};titleColumn.addView(modernCount)
+        header.addView(titleColumn,LayoutParams(0,-2,1f))
+        detach(accountButton);accountButton.background=modernClick(modernElevated,12);accountButton.setPadding(d(8),0,d(7),0)
+        header.addView(accountButton,LayoutParams(-2,d(44)).apply{marginEnd=d(5)})
+        detach(windowActions)
+        for(i in 0 until windowActions.childCount){val action=windowActions.getChildAt(i);action.background=modernClick(modernBg,8);action.layoutParams=LayoutParams(d(30),d(44))}
+        header.addView(windowActions,LayoutParams(-2,d(44)));workspace.addView(header,LayoutParams(-1,d(57)))
+        // Search is always present in Modern; its close action clears the query rather than hiding it.
+        searchBar.visibility=VISIBLE;searchBar.setBackgroundColor(modernBg);searchBar.setPadding(d(12),d(3),d(12),d(5))
+        filterField.background=modernBox(modernSurface,12,modernElevated);filterField.setPadding(d(12),0,d(10),0)
+        filterField.hint=tr("Search instances…","Поиск сборок…");filterField.contentDescription=filterField.hint
+        filterField.layoutParams=LayoutParams(0,d(44),1f)
+        searchBar.getChildAt(1).apply{background=modernClick(modernElevated,10);contentDescription=tr("Clear search","Очистить поиск");layoutParams=LayoutParams(d(44),d(44)).apply{marginStart=d(5)}}
+        detach(viewButton);viewButton.background=modernClick(modernElevated,10)
+        searchBar.addView(viewButton,LayoutParams(d(48),d(44)).apply{marginStart=d(5)})
+        gridArea.setBackgroundColor(modernBg);gridScroll.setBackgroundColor(modernBg);groupList.setPadding(d(10),0,d(10),d(4))
+        workspace.addView(gridArea,LayoutParams(-1,0,1f))
+        compactPanel.visibility=VISIBLE;compactPanel.background=solid(modernBg);workspace.addView(compactPanel,LayoutParams(-1,-2))
+        statusLine.setBackgroundColor(modernSurface);workspace.addView(statusLine,LayoutParams(-1,d(24)))
+        body.addView(workspace,LayoutParams(0,-1,1f));addView(body,LayoutParams(-1,0,1f))
+        compactHome=true;requestFocus()
+    }
+
+    private fun BGForInput()=LABEL
+    private fun vline(parent:LinearLayout){parent.addView(View(context).apply{setBackgroundColor(EDGE)},LayoutParams(d(1),d(34)).apply{topMargin=d(3);bottomMargin=d(3)})}
+    private fun tool(parent:LinearLayout,text:String,res:Int,w:Int,dropdown:Boolean,id:String,start:Int){
+        val b=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(start),0,d(5),0);background=click(TOOL);isFocusable=true;contentDescription=text;setOnClickListener{listener.action(id)}}
+        val label=txt(text,12f).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END}
+        b.addView(icon(res,22))
+        b.addView(label,LayoutParams(0,-1,1f).apply{leftMargin=d(3)})
+        if(dropdown)b.addView(chevron(15),LayoutParams(d(15),-1))
+        // The reference English widths are minimums, not hard limits for other languages.
+        val measured=kotlin.math.ceil(label.paint.measureText(text)).toInt()+d(start+5+22+3+(if(dropdown)15 else 0))+d(2)
+        val fullWidth=max(d(w),measured)
+        // Collapse labels, not controls: the icon remains clickable and accessible.
+        b.tooltipText=text
+        toolbarItems.add(ToolbarItem(id,b,label,fullWidth,d(start+5+22+(if(dropdown)15 else 0))))
+        parent.addView(b,LayoutParams(fullWidth,d(43)))
+    }
+    fun update(items:List<Instance>,selectedId:String?,account:String="",seconds:Long=0){instances=items;selected=selectedId;accountName=account;totalSeconds=seconds;accountText.text=account.ifBlank{strings.accounts};drawGrid();drawSide();updateStatus()}
+    fun menuAnchor(id:String):View=when(id){"accounts"->accountButton;"view"->viewButton;else->toolbarItems.firstOrNull{it.id==id}?.button?:actionAnchors[id]?:cards[id]?:this}
+    fun setBusy(value:Boolean){if(busy==value)return;busy=value;drawSide();updateStatus()}
+    fun setPresentation(options:HomePresentation.Options){
+        if(presentation==options)return
+        presentation=options
+        viewButton.background=if(modern)modernClick(if(options.favoritesOnly)modernSelected else modernElevated,10,edge=if(options.favoritesOnly)DesktopUi.BLUE else modernElevated)else click(if(options.favoritesOnly)BLUE else TOOL)
+        drawGrid()
+    }
+    fun setGroupsExpanded(expanded:Boolean){
+        collapsed.clear()
+        if(!expanded)collapsed.addAll(instances.map{it.group.ifBlank{strings.ungrouped}})
+        drawGrid()
+    }
+    private fun hideSearch(){
+        filterField.setText("");filterField.clearFocus()
+        val manager=context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        filterField.windowToken?.let{manager?.hideSoftInputFromWindow(it,0)}
+        searchBar.visibility=if(modern)VISIBLE else GONE
+        if(modern)requestFocus()
+    }
+    fun showSearch(){
+        if(!modern&&searchBar.visibility==VISIBLE){hideSearch();return}
+        searchBar.visibility=VISIBLE;filterField.requestFocus()
+        filterField.post{if(searchBar.visibility==VISIBLE&&filterField.hasFocus()&&filterField.windowToken!=null)
+            context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showSoftInput(filterField,android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)}
+    }
+    override fun onMeasure(widthMeasureSpec:Int,heightMeasureSpec:Int){
+        val width=View.MeasureSpec.getSize(widthMeasureSpec)
+        if(width>0){
+            val height=View.MeasureSpec.getSize(heightMeasureSpec)
+            if(width!=lastWidth||height!=lastHeight)adaptViewport(width,height)
+            if(modern){
+                // No desktop toolbar compaction in Modern: the nav adapts independently.
+                val accountLabelWidth=max(d(54),min(d(132),modernContentWidth/4))
+                accountText.maxWidth=accountLabelWidth
+                accountText.visibility=if(modernContentWidth>=d(480))VISIBLE else GONE
+                accountButton.getChildAt(2).visibility=if(modernContentWidth>=d(480))VISIBLE else GONE
+                accountButton.contentDescription=accountText.text;accountButton.tooltipText=accountText.text
+                super.onMeasure(widthMeasureSpec,heightMeasureSpec);return
+            }
+            // Measure before layout so the viewport never cuts a label in half.
+            val accountMax=max(d(52),min(d(145),width/3-d(45)))
+            if(accountText.maxWidth!=accountMax)accountText.maxWidth=accountMax
+            if(accountButton.contentDescription!=accountText.text){
+                accountButton.contentDescription=accountText.text
+                accountButton.tooltipText=accountText.text
+            }
+            val accountLabelWidth=min(accountMax,kotlin.math.ceil(accountText.paint.measureText(accountText.text.toString())).toInt())
+            // Include separately rounded fixed-width children and a small rounding margin.
+            var required=toolbarItems.sumOf{it.fullWidth}+d(43)+2*d(1)+d(8)+d(9)+d(22)+d(20)+d(6)+accountLabelWidth+d(2)
+            val compactAccount=required>width
+            if(compactAccount)required-=d(6)+accountLabelWidth
+            val compact=mutableSetOf<String>()
+            for(id in listOf("help","folders","settings","add")){
+                if(required<=width)break
+                val item=toolbarItems.first{it.id==id}
+                compact.add(id)
+                required-=item.fullWidth-item.compactWidth
+            }
+            val visibility=if(compactAccount)GONE else VISIBLE
+            if(accountText.visibility!=visibility)accountText.visibility=visibility
+            toolbarItems.forEach{item->
+                val small=item.id in compact
+                val visible=if(small)GONE else VISIBLE
+                val itemWidth=if(small)item.compactWidth else item.fullWidth
+                if(item.label.visibility!=visible)item.label.visibility=visible
+                if(item.button.layoutParams.width!=itemWidth)item.button.layoutParams.width=itemWidth
+            }
+        }
+        super.onMeasure(widthMeasureSpec,heightMeasureSpec)
+    }
+    /** Reflow before child measurement, including initially unattached/recreated views. */
+    private fun adaptViewport(w:Int,h:Int){
+        lastWidth=w;lastHeight=h
+        if(modern){adaptModernViewport(w,h);return}
+        timeText.maxWidth=(w/2).coerceAtLeast(d(90))
+        val russian=resources.configuration.locales[0].language=="ru"
+        val minSide=if(russian)d(155)else d(122)
+        val maxSide=min(d(184),max(d(100),w/2))
+        val sw=(w*.17456f).roundToInt().coerceIn(min(minSide,maxSide),maxSide)
+        val portrait=w<d(470)&&h>w
+        compactHome=portrait
+        body.orientation=if(portrait)VERTICAL else HORIZONTAL
+        gridArea.layoutParams=if(portrait)LayoutParams(-1,0,1f)else LayoutParams(0,-1,1f)
+        sidebarScroll.layoutParams=LayoutParams(sw,-1)
+        sidebarScroll.visibility=if(portrait)GONE else VISIBLE
+        compactPanel.visibility=if(portrait)VISIBLE else GONE
+        drawGrid();drawSide()
+    }
+    private fun adaptModernViewport(w:Int,h:Int){
+        val rail=w<d(600)
+        modernNavWidth=if(rail)d(58)else if(w<d(760))d(162)else d(180)
+        modernContentWidth=(w-modernNavWidth).coerceAtLeast(d(130))
+        modernNav?.layoutParams=LayoutParams(modernNavWidth,-1)
+        modernBrand?.visibility=if(rail)GONE else VISIBLE
+        modernHomeLabel?.visibility=if(rail)GONE else VISIBLE
+        modernHomeButton?.apply{gravity=if(rail)Gravity.CENTER else Gravity.CENTER_VERTICAL;setPadding(if(rail)0 else d(10),0,if(rail)0 else d(8),0)}
+        toolbarItems.forEach{item->
+            item.label.visibility=if(rail)GONE else VISIBLE
+            if(item.button.childCount>2)item.button.getChildAt(2).visibility=if(rail)GONE else VISIBLE
+            item.button.gravity=if(rail)Gravity.CENTER else Gravity.CENTER_VERTICAL
+            item.button.setPadding(if(rail)0 else d(10),0,if(rail)0 else d(8),0)
+        }
+        timeText.maxWidth=(modernContentWidth/2).coerceAtLeast(d(70))
+        drawGrid();drawSide()
+    }
+    private fun drawGrid(){if(modern){drawModernGrid();return};val currentY=gridScroll.scrollY;groupList.removeAllViews();cards.clear();val filtered=HomePresentation.filtered(instances,presentation,query);val rows=filtered.groupBy{it.group.ifBlank{strings.ungrouped}}.toMutableMap();val names=(listOf(strings.ungrouped)+rows.keys.filter{it!=strings.ungrouped}.sorted()).distinct();val width=(lastWidth.takeIf{it>0}?:resources.displayMetrics.widthPixels)-(if(compactHome)0 else sidebarScroll.layoutParams?.width?:d(140));val tileW=min(d(105),(width-d(12)).coerceAtLeast(1));val columns=max(1,(width-d(12))/tileW)
+        names.forEach{g->val items=rows[g].orEmpty();if(items.isEmpty()&&(g!=strings.ungrouped||filtered.isNotEmpty()||query.isNotBlank()||presentation.favoritesOnly))return@forEach;val groupHeader=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(8),0,d(6),0);background=click(CANVAS);isFocusable=true;setOnClickListener{if(!collapsed.add(g))collapsed.remove(g);drawGrid()}}
+            groupHeader.addView(if(g in collapsed&&query.isBlank())txt("›",19f,MUTED).apply{gravity=Gravity.CENTER} else chevron(18,true,MUTED),LayoutParams(d(18),-1));groupHeader.addView(txt(g,13.5f,MUTED,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;maxWidth=max(d(80),width-d(80))},LayoutParams(-2,-1).apply{leftMargin=d(6)});groupHeader.addView(View(context).apply{setBackgroundColor(RULE)},LayoutParams(0,d(2),1f).apply{leftMargin=d(10)});if(g==strings.ungrouped)groupHeader.translationY=d(5).toFloat();groupList.addView(groupHeader,LayoutParams(-1,d(32)))
+            if((g !in collapsed||query.isNotBlank())&&presentation.mode==HomePresentation.Mode.LIST){items.forEach{item->addListItem(item)}}
+            else if(g !in collapsed||query.isNotBlank())items.chunked(columns).forEach{chunk->val r=row().apply{setPadding(d(6),0,d(6),0)};val rowHeight=if(chunk.all{it.customIcon})96 else 106;groupList.addView(r,LayoutParams(-1,d(rowHeight)));chunk.forEach{v->val card=column().apply{gravity=Gravity.CENTER_HORIZONTAL;setPadding(0,d(if(v.customIcon)2 else 8),d(5),0);isFocusable=true;contentDescription=v.title;setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}};cards[v.id]=card;val box=FrameLayout(context);val icon=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER};if(v.id==selected&&!v.customIcon)icon.setColorFilter(0x503DAEE9,android.graphics.PorterDuff.Mode.SRC_ATOP);box.addView(icon,FrameLayout.LayoutParams(d(48),d(48),Gravity.CENTER));if(v.favorite)box.addView(txt("★",16f,0xFFFFC857.toInt(),true).apply{gravity=Gravity.CENTER},FrameLayout.LayoutParams(d(22),d(22),Gravity.TOP or Gravity.END));card.addView(box,LayoutParams(-1,d(48)));val label=txt(v.title,13f).apply{gravity=Gravity.CENTER;maxLines=2;ellipsize=TextUtils.TruncateAt.END;setBackgroundColor(if(v.id==selected)BLUE else LABEL);setPadding(d(2),d(3),d(2),d(3))};card.addView(label,LayoutParams(-1,-2).apply{topMargin=d(if(v.customIcon)4 else 5)});r.addView(card,LayoutParams(tileW,-1))} }
+        }
+        if(instances.isEmpty()){val empty=column().apply{gravity=Gravity.CENTER;setPadding(d(6),d(33),d(6),0)};empty.addView(icon(R.drawable.dc_prism_new,40));empty.addView(txt(strings.empty,13f,MUTED).apply{gravity=Gravity.CENTER;setPadding(0,d(10),0,d(12))});empty.addView(txt(strings.add,13f).apply{gravity=Gravity.CENTER;setPadding(d(14),d(8),d(14),d(8));background=click(TOOL);setOnClickListener{listener.action("add")}},LayoutParams(-2,-2));groupList.addView(empty,LayoutParams(-1,-2))}else if(filtered.isEmpty()){
+            val empty=column().apply{gravity=Gravity.CENTER;setPadding(d(12),d(32),d(12),d(12))}
+            empty.addView(txt(if(presentation.favoritesOnly)tr("No favorite instances match","Нет избранных сборок по запросу") else tr("No matching instances","Сборки не найдены"),14f,MUTED).apply{gravity=Gravity.CENTER})
+            empty.addView(txt(tr("Clear filters","Сбросить фильтры"),13f,BLUE,true).apply{setPadding(d(10),d(12),d(10),d(12));setOnClickListener{filterField.setText("");listener.action("clear_filters")}},LayoutParams(-2,-2))
+            groupList.addView(empty,LayoutParams(-1,-2))
+        };gridScroll.post{gridScroll.scrollTo(0,currentY)}
+    }
+    /** Grouped resource list and optional grid use the original instance identifiers and selection callbacks. */
+    private fun drawModernGrid(){
+        val currentY=gridScroll.scrollY;groupList.removeAllViews();cards.clear()
+        val filtered=HomePresentation.filtered(instances,presentation,query)
+        modernCount?.text=tr("${filtered.size} of ${instances.size}","${filtered.size} из ${instances.size}")
+        val rows=filtered.groupBy{it.group.ifBlank{strings.ungrouped}}
+        val names=(listOf(strings.ungrouped)+rows.keys.filter{it!=strings.ungrouped}.sorted()).distinct()
+        val width=(modernContentWidth.takeIf{it>0}?:resources.displayMetrics.widthPixels-d(170)).coerceAtLeast(d(130))
+        val columns=max(1,(width-d(20))/d(126))
+        names.forEach{g->
+            val items=rows[g].orEmpty();if(items.isEmpty())return@forEach
+            val closed=g in collapsed&&query.isBlank()
+            val header=row().apply{
+                gravity=Gravity.CENTER_VERTICAL;setPadding(d(5),0,d(7),0);background=modernClick(modernBg,8);isFocusable=true
+                contentDescription=g;setOnClickListener{if(!collapsed.add(g))collapsed.remove(g);drawGrid()}
+            }
+            header.addView(if(closed)txt("›",19f,MUTED).apply{gravity=Gravity.CENTER}else chevron(18,true,MUTED),LayoutParams(d(18),-1))
+            header.addView(txt(g,13.5f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;setPadding(d(6),0,d(5),0)},LayoutParams(0,-1,1f))
+            header.addView(txt("${items.size}",12f,MUTED),LayoutParams(-2,-1))
+            groupList.addView(header,LayoutParams(-1,d(38)).apply{topMargin=d(3)})
+            if(!closed&&presentation.mode==HomePresentation.Mode.LIST){items.forEach{addModernListItem(it,width)}}
+            else if(!closed){items.chunked(columns).forEach{chunk->
+                val r=row()
+                chunk.forEach{v->
+                    val selectedNow=v.id==selected
+                    val card=column().apply{
+                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else modernSurface,12,edge=if(selectedNow)DesktopUi.BLUE else modernSurface)
+                        contentDescription=v.title;isSelected=selectedNow;isFocusable=true
+                        setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
+                    };cards[v.id]=card
+                    val box=FrameLayout(context)
+                    box.addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},FrameLayout.LayoutParams(d(48),d(48),Gravity.CENTER))
+                    if(v.favorite)box.addView(txt("★",16f,0xFFFFC857.toInt(),true).apply{gravity=Gravity.CENTER},FrameLayout.LayoutParams(d(22),d(22),Gravity.TOP or Gravity.END))
+                    card.addView(box,LayoutParams(-1,d(51)))
+                    card.addView(txt(v.title,13f,TEXT,true).apply{gravity=Gravity.CENTER;maxLines=2;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,0,1f))
+                    card.addView(txt(v.status,10.5f,MUTED).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,d(18)))
+                    r.addView(card,LayoutParams(0,d(118),1f).apply{setMargins(d(3),d(3),d(3),d(3))})
+                }
+                repeat(columns-chunk.size){r.addView(View(context),LayoutParams(0,d(118),1f).apply{setMargins(d(3),d(3),d(3),d(3))})}
+                groupList.addView(r,LayoutParams(-1,-2))
+            }}
+        }
+        if(filtered.isEmpty()){
+            val empty=column().apply{gravity=Gravity.CENTER;setPadding(d(13),d(22),d(13),d(22));background=modernBox(modernSurface,14)}
+            if(instances.isEmpty())empty.addView(icon(R.drawable.dc_prism_new,38))
+            val message=if(instances.isEmpty())strings.empty else if(presentation.favoritesOnly)tr("No favorite instances match","Нет избранных сборок по запросу")else tr("No matching instances","Сборки не найдены")
+            empty.addView(txt(message,14f,MUTED).apply{gravity=Gravity.CENTER;setPadding(0,d(9),0,d(12));maxLines=3})
+            val label=if(instances.isEmpty())strings.add else tr("Clear filters","Сбросить фильтры")
+            empty.addView(txt(label,13f,modernInk,true).apply{gravity=Gravity.CENTER;background=modernClick(DesktopUi.BLUE,12);setPadding(d(14),0,d(14),0);minimumHeight=d(48);isFocusable=true;contentDescription=label;setOnClickListener{if(instances.isEmpty())listener.action("add")else{hideSearch();listener.action("clear_filters")}}},LayoutParams(-2,-2))
+            groupList.addView(empty,LayoutParams(-1,-2).apply{setMargins(d(3),d(10),d(3),0)})
+        }
+        gridScroll.post{gridScroll.scrollTo(0,currentY)}
+    }
+
+    private fun addModernListItem(v:Instance,width:Int){
+        val selectedNow=v.id==selected
+        val line=row().apply{
+            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=modernClick(if(selectedNow)modernSelected else modernSurface,12,edge=if(selectedNow)DesktopUi.BLUE else modernSurface)
+            contentDescription=v.title;isSelected=selectedNow;isFocusable=true
+            setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
+        };cards[v.id]=line
+        line.addView(FrameLayout(context).apply{
+            background=modernBox(modernElevated,10)
+            addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},FrameLayout.LayoutParams(d(37),d(37),Gravity.CENTER))
+        },LayoutParams(d(45),d(45)))
+        val details=column().apply{setPadding(d(10),0,d(4),0);gravity=Gravity.CENTER_VERTICAL}
+        details.addView(txt(v.title,14f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        val subtitle=v.status+(if(v.seconds>0&&width<d(500))" · ${formatTime(v.seconds)}" else "")
+        details.addView(txt(subtitle,11.5f,MUTED).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END;setPadding(0,d(2),0,0)})
+        line.addView(details,LayoutParams(0,-2,1f))
+        if(v.favorite)line.addView(txt("★",16f,0xFFFFC857.toInt(),true).apply{gravity=Gravity.CENTER},LayoutParams(d(20),-2))
+        if(v.seconds>0&&width>=d(500))line.addView(txt(formatTime(v.seconds),11f,MUTED).apply{maxLines=1},LayoutParams(-2,-2).apply{marginEnd=d(8)})
+        // Only the actually selected row can directly launch: never launch a stale selected instance after a failed selection.
+        if(selectedNow&&width>=d(450)){
+            val play=txt(strings.launch,12f,if(!busy)modernInk else MUTED,true).apply{
+                gravity=Gravity.CENTER;setPadding(d(12),0,d(12),0);background=modernClick(if(!busy)DesktopUi.BLUE else modernElevated,11,!busy)
+                contentDescription=tr("Launch ${v.title}","Играть: ${v.title}");isEnabled=!busy;isFocusable=!busy
+                if(!busy)setOnClickListener{if(selected==v.id&&!busy)listener.action("launch")}
+            }
+            line.addView(play,LayoutParams(-2,d(44)).apply{marginStart=d(3);marginEnd=d(3)})
+        }
+        val actions=txt("⋮",22f,TEXT,true).apply{
+            gravity=Gravity.CENTER;contentDescription=tr("Actions for ${v.title}","Действия: ${v.title}");tooltipText=contentDescription
+            background=modernClick(if(selectedNow)modernSelected else modernSurface,10,!busy);isEnabled=!busy;isFocusable=!busy
+            if(!busy)setOnClickListener{listener.contextEdit(v.id)}
+        }
+        line.addView(actions,LayoutParams(d(44),d(44)))
+        groupList.addView(line,LayoutParams(-1,d(62)).apply{setMargins(d(3),d(3),d(3),d(3))})
+    }
+
+    private fun addListItem(v:Instance){
+        val selectedNow=v.id==selected
+        val line=row().apply{
+            gravity=Gravity.CENTER_VERTICAL;setPadding(d(10),d(5),d(8),d(5))
+            background=click(if(selectedNow)Color.rgb(33,66,85) else LABEL)
+            contentDescription=v.title;isFocusable=true
+            setOnClickListener{listener.select(v.id)}
+            setOnLongClickListener{listener.contextEdit(v.id);true}
+        }
+        cards[v.id]=line
+        line.addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(d(38),d(38)))
+        val details=column().apply{setPadding(d(9),0,d(6),0)}
+        details.addView(txt(v.title,13f,if(selectedNow)TEXT else TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        details.addView(txt(v.status,11f,MUTED).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        line.addView(details,LayoutParams(0,-2,1f))
+        if(v.favorite)line.addView(txt("★",16f,0xFFFFC857.toInt(),true),LayoutParams(d(22),-2))
+        if(v.seconds>0)line.addView(txt(formatTime(v.seconds),11f,MUTED).apply{maxLines=1},LayoutParams(-2,-2))
+        groupList.addView(line,LayoutParams(-1,d(52)).apply{setMargins(d(6),d(1),d(6),d(1))})
+    }
+    private fun formatTime(value:Long):String {
+        val s=value.coerceAtLeast(0)
+        return if(s>=3600)tr("${s/3600}h ${(s/60)%60}m","${s/3600}ч ${(s/60)%60}м")
+        else if(s>=60)tr("${s/60}m ${s%60}s","${s/60}м ${s%60}с") else tr("${s}s","${s}с")
+    }
+    private fun drawSide(){sidebarContent.removeAllViews();compactPanel.removeAllViews();actionAnchors.clear();val v=instances.find{it.id==selected};if(modern){drawModernSide(v);return};if(compactHome){drawCompactSide(v);return};val img=ImageView(context).apply{setImageDrawable(duplicate(v?.icon));scaleType=ImageView.ScaleType.FIT_CENTER};sidebarContent.addView(img,LayoutParams(d(80),d(80)).apply{gravity=Gravity.CENTER_HORIZONTAL;topMargin=d(11)});sidebarContent.addView(txt(v?.title?:strings.select,13f).apply{gravity=Gravity.CENTER;maxLines=2;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,d(31)).apply{topMargin=d(7);bottomMargin=d(3)});divider(sidebarContent,EDGE)
+        sidebarContent.addView(View(context),LayoutParams(-1,d(3)));sideAction(strings.launch,R.drawable.dc_prism_launch,"launch",true,v!=null&&!busy);sideAction(strings.kill,R.drawable.dc_prism_status_bad,"kill",false,false);sidebarContent.addView(View(context),LayoutParams(-1,d(3)));divider(sidebarContent,EDGE);sidebarContent.addView(View(context),LayoutParams(-1,d(2)))
+        sideAction(strings.edit,R.drawable.dc_prism_instance_settings,"edit",false,v!=null&&!busy);sideAction(strings.group,R.drawable.dc_prism_tag,"group",false,v!=null&&!busy);sideAction(strings.folder,R.drawable.dc_prism_viewfolder,"folder",false,v!=null);sideAction(strings.export,R.drawable.dc_prism_export,"export",true,v!=null&&!busy);sideAction(strings.copy,R.drawable.dc_prism_copy,"copy",false,v!=null&&!busy);sideAction(strings.delete,R.drawable.dc_prism_delete,"delete",false,v!=null&&!busy);sideAction(strings.shortcut,R.drawable.dc_prism_shortcut,"shortcut",false,v!=null)
+    }
+    /** Selection toolbar stays visible, with a scrollable strip of the same real instance commands. */
+    private fun drawModernSide(v:Instance?){
+        val wide=modernContentWidth>=d(500)
+        val tray=if(wide)row()else column()
+        tray.setPadding(d(7),d(5),d(7),d(5));tray.background=modernBox(modernSurface,14)
+        val active=v!=null&&!busy
+        fun command(label:String,res:Int,id:String,enabled:Boolean,primary:Boolean=false):LinearLayout {
+            return row().apply{
+                gravity=Gravity.CENTER;setPadding(d(10),0,d(10),0);isEnabled=enabled;isFocusable=enabled
+                contentDescription=label;tooltipText=label;alpha=if(enabled)1f else .50f
+                background=modernClick(if(primary&&enabled)DesktopUi.BLUE else modernElevated,11,enabled)
+                addView(icon(res,19));addView(txt(label,12f,if(primary&&enabled)modernInk else TEXT,primary).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-2,-2).apply{marginStart=d(6)})
+                if(enabled)setOnClickListener{listener.action(id)}
+                actionAnchors[id]=this
+            }
+        }
+        fun arrow(label:String,id:String):FrameLayout=FrameLayout(context).apply{
+            contentDescription=label;tooltipText=label;isEnabled=active;isFocusable=active;alpha=if(active)1f else .5f
+            background=modernClick(modernElevated,10,active);addView(chevron(16),FrameLayout.LayoutParams(d(16),-1,Gravity.CENTER));if(active)setOnClickListener{listener.action(id)}
+            actionAnchors[id]=this
+        }
+        val top=row().apply{gravity=Gravity.CENTER_VERTICAL}
+        if(v!=null)top.addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},LayoutParams(d(36),d(36)).apply{marginEnd=d(7)})
+        val title=column().apply{gravity=Gravity.CENTER_VERTICAL}
+        title.addView(txt(v?.title?:strings.select,13f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        if(v!=null)title.addView(txt(v.status,10.5f,MUTED).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        top.addView(title,LayoutParams(0,-2,1f))
+        top.addView(command(strings.launch,R.drawable.dc_prism_launch,"launch",active,true),LayoutParams(-2,d(46)).apply{marginStart=d(3)})
+        top.addView(arrow(tr("Launch options","Варианты запуска"),"launch_options"),LayoutParams(d(44),d(46)).apply{marginStart=d(4)})
+        if(wide)tray.addView(top,LayoutParams(min(d(300),max(d(230),modernContentWidth/2)),d(46)))else tray.addView(top,LayoutParams(-1,d(46)))
+        val strip=HorizontalScrollView(context).apply{isHorizontalScrollBarEnabled=true;isFillViewport=false}
+        val actions=row().apply{gravity=Gravity.CENTER_VERTICAL}
+        fun add(text:String,res:Int,id:String,enabled:Boolean){actions.addView(command(text,res,id,enabled),LayoutParams(-2,d(46)).apply{marginEnd=d(4)})}
+        add(strings.edit,R.drawable.dc_prism_instance_settings,"edit",active)
+        add(if(v?.favorite==true)tr("Remove favorite","Убрать из избранного")else tr("Favorite","В избранное"),R.drawable.dc_prism_status_good,"favorite",active)
+        add(strings.group,R.drawable.dc_prism_tag,"group",active)
+        add(strings.folder,R.drawable.dc_prism_viewfolder,"folder",v!=null)
+        add(strings.export,R.drawable.dc_prism_export,"export",active)
+        actions.addView(arrow(tr("Export options","Варианты экспорта"),"export_options"),LayoutParams(d(44),d(46)).apply{marginEnd=d(4)})
+        add(strings.copy,R.drawable.dc_prism_copy,"copy",active)
+        add(strings.delete,R.drawable.dc_prism_delete,"delete",active)
+        add(strings.shortcut,R.drawable.dc_prism_shortcut,"shortcut",v!=null)
+        add(strings.kill,R.drawable.dc_prism_status_bad,"kill",false)
+        strip.addView(actions,FrameLayout.LayoutParams(-2,-2))
+        if(wide)tray.addView(strip,LayoutParams(0,d(49),1f).apply{marginStart=d(8)})else tray.addView(strip,LayoutParams(-1,d(49)).apply{topMargin=d(5)})
+        compactPanel.addView(tray,LayoutParams(-1,-2).apply{setMargins(d(10),d(3),d(10),0)})
+    }
+
+    /** In portrait the instance grid gets the full width; desktop actions move into a touchable horizontal strip. */
+    private fun drawCompactSide(v:Instance?){
+        divider(compactPanel,EDGE)
+        val top=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(8),d(4),d(8),d(4))}
+        if(v!=null)top.addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(d(38),d(38)).apply{marginEnd=d(8)})
+        val title=column().apply{gravity=Gravity.CENTER_VERTICAL}
+        title.addView(txt(v?.title?:strings.select,13f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        if(v!=null)title.addView(txt(v.status,10.5f,MUTED).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        top.addView(title,LayoutParams(0,-2,1f))
+        val active=v!=null&&!busy
+        fun make(text:String,res:Int,id:String,enabled:Boolean,primary:Boolean=false):LinearLayout{
+            return row().apply{
+                gravity=Gravity.CENTER;setPadding(d(7),0,d(7),0);isEnabled=enabled;isFocusable=enabled
+                contentDescription=text;tooltipText=text;alpha=if(enabled)1f else .50f
+                background=click(if(primary)Color.rgb(33,66,85) else LABEL,enabled)
+                addView(icon(res,19))
+                addView(txt(text,12f).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-2,-2).apply{marginStart=d(5)})
+                if(enabled)setOnClickListener{listener.action(id)}
+                actionAnchors[id]=this
+            }
+        }
+        val play=make(strings.launch,R.drawable.dc_prism_launch,"launch",active,true)
+        top.addView(play,LayoutParams(-2,d(44)).apply{marginStart=d(5)})
+        val launchDrop=FrameLayout(context).apply{
+            isEnabled=active;isFocusable=active;contentDescription=tr("Launch options","Варианты запуска")
+            background=click(if(active)Color.rgb(33,66,85)else LABEL,active)
+            addView(chevron(16),FrameLayout.LayoutParams(d(16),-1,Gravity.CENTER))
+            if(active)setOnClickListener{listener.action("launch_options")}
+        }
+        top.addView(launchDrop,LayoutParams(d(36),d(44)).apply{marginStart=d(2)})
+        actionAnchors["launch_options"]=launchDrop
+        compactPanel.addView(top,LayoutParams(-1,-2))
+        val strip=HorizontalScrollView(context).apply{isHorizontalScrollBarEnabled=true;isFillViewport=false}
+        val row=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(6),0,d(6),d(3))}
+        fun add(text:String,res:Int,id:String,enabled:Boolean){
+            row.addView(make(text,res,id,enabled),LayoutParams(-2,d(44)).apply{marginEnd=d(4)})
+        }
+        add(strings.edit,R.drawable.dc_prism_instance_settings,"edit",active)
+        add(strings.group,R.drawable.dc_prism_tag,"group",active)
+        add(strings.folder,R.drawable.dc_prism_viewfolder,"folder",v!=null)
+        add(strings.export,R.drawable.dc_prism_export,"export_options",active)
+        add(strings.copy,R.drawable.dc_prism_copy,"copy",active)
+        add(strings.delete,R.drawable.dc_prism_delete,"delete",active)
+        add(strings.shortcut,R.drawable.dc_prism_shortcut,"shortcut",v!=null)
+        strip.addView(row,FrameLayout.LayoutParams(-2,-2))
+        compactPanel.addView(strip,LayoutParams(-1,-2))
+    }
+    private fun sideAction(label:String,res:Int,id:String,dropdown:Boolean,enabled:Boolean){
+        val b=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(8),0,d(2),0);background=click(PANEL,enabled);isEnabled=enabled;isFocusable=enabled;contentDescription=label;if(enabled)setOnClickListener{listener.action(id)}}
+        b.addView(icon(res,16).apply{if(!enabled){colorFilter=android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply{setSaturation(0f)});alpha=.65f}})
+        val field=txt(label,12.5f,if(enabled)TEXT else Color.GRAY).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END}
+        val available=(sidebarScroll.layoutParams?.width?:d(140))-d(12+8+2+16+5+(if(dropdown)25 else 0))
+        val wrap=field.paint.measureText(label)>available
+        b.addView(field,LayoutParams(0,-1,1f).apply{leftMargin=d(5)})
+        if(dropdown){
+            val arrow=FrameLayout(context).apply{
+                contentDescription=if(id=="launch")tr("Launch options","Варианты запуска")else tr("Export options","Варианты экспорта")
+                isEnabled=enabled;isFocusable=enabled
+                if(enabled){background=click(PANEL);setOnClickListener{listener.action(id+"_options")}}
+                addView(chevron(16,false,if(enabled)TEXT else Color.GRAY),FrameLayout.LayoutParams(-1,-1))
+            }
+            b.addView(arrow,LayoutParams(d(25),-1))
+            actionAnchors[id+"_options"]=arrow
+        }
+        actionAnchors[id]=b
+        sidebarContent.addView(b,LayoutParams(-1,d(if(wrap)37 else 29)))
+    }
+    private fun updateStatus(){status.text=if(busy)tr("Task in progress…","Операция выполняется…")else instances.find{it.id==selected}?.status.orEmpty();val item=instances.find{it.id==selected};val value=formatTime(totalSeconds);timeText.text=if(item!=null&&item.seconds>0)tr("Instance: ${formatTime(item.seconds)} · Total: $value","Сборка: ${formatTime(item.seconds)} · Всего: $value")else "${strings.playtime}: $value"}
+}

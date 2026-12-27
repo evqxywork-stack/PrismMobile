@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dotcraft_replay_title">Instant replay</string>
+    <string name="dotcraft_replay_length">Last %1$d seconds</string>
+    <string name="dotcraft_replay_enable">Enable instant replay</string>
+    <string name="dotcraft_replay_disable">Disable instant replay</string>
+    <string name="dotcraft_replay_save">Save recent gameplay</string>
+    <string name="dotcraft_replay_saving">Saving replay…</string>
+    <string name="dotcraft_replay_active">REPLAY · up to %1$d s · %2$d FPS\nTap to save</string>
+    <string name="dotcraft_replay_hint">Opt in each game session. Keeps recent encoded game frames in memory (up to 32 MB, up to 720p/30 FPS); the saved duration may be shorter while warming up or under memory pressure. Uses the game audio switch above. Tap the replay indicator or Save recent gameplay to create an MP4. Unsaved data is discarded when you leave the game. Regular recording and replay cannot run together.</string>
+    <string name="dotcraft_replay_audio_present">Game audio track included; audibility depends on Minecraft output.</string>
+</resources>

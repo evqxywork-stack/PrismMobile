@@ -1,0 +1,9 @@
+<resources>
+    <string name="prism_browser_top">К началу списка</string>
+    <string name="prism_browser_apply_filters">Применить фильтры</string>
+    <string name="prism_browser_retry">Повторить поиск</string>
+    <string name="prism_browser_change_filters">Изменить фильтры</string>
+    <string name="prism_work_title">Выполнение задачи</string>
+    <string name="prism_work_waiting">Выполняется…</string>
+    <string name="prism_work_percent">%1$d%%</string>
+</resources>

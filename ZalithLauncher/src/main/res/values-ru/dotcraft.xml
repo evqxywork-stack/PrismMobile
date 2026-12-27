@@ -1,0 +1,12 @@
+<resources>
+<string name="dotcraft_instance_name">Название</string>
+<string name="dotcraft_modloaders">Выберите загрузчик и компоненты (необязательно)</string>
+<string name="dotcraft_choose">Выбрать…</string>
+<string name="dotcraft_cancel">Отмена</string>
+<string name="dotcraft_install">Установить</string>
+<string name="dotcraft_setup">Подготовка Java и компонентов лаунчера</string>
+<string name="dotcraft_continue">Продолжить</string>
+    <string name="dotcraft_filter_options">Фильтры</string>
+<string name="dotcraft_update_java_missing_title">Требуется Java</string>
+<string name="dotcraft_update_java_missing">Облегчённое обновление использует ранее установленную Java. Java %1$s отсутствует или не распакована. Установите полный APK поверх приложения, не удаляя его, или продолжите и настройте Java вручную.</string>
+</resources>

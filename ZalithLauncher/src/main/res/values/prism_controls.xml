@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prism_controls_title">Control layouts</string>
+    <string name="prism_controls_pick">Select a control layout</string>
+    <string name="prism_controls_subtitle">Manage touch layouts for Minecraft</string>
+    <string name="prism_controls_default">Default layout</string>
+    <string name="prism_controls_import">Import</string>
+    <string name="prism_controls_new">New layout</string>
+    <string name="prism_controls_info">Details</string>
+    <string name="prism_controls_edit">Edit layout</string>
+    <string name="prism_controls_set_default">Set default</string>
+    <string name="prism_controls_more">File actions</string>
+    <string name="prism_controls_empty">No control layouts found. Import or create one.</string>
+    <string name="prism_controls_search_empty">No layouts match the search.</string>
+    <string name="prism_controls_count">%1$d layouts</string>
+    <string name="prism_controls_search">Search layouts…</string>
+    <string name="prism_controls_help">Select a layout to edit its buttons, see details, or set it as the default. Import and export use JSON control files.</string>
+    <string name="prism_controls_filename_invalid">Enter a file name, not a path.</string>
+    <string name="prism_controls_loading">Loading layouts…</string>
+    <string name="prism_controls_elements">Elements</string>
+    <string name="prism_controls_layout_file">Layout file</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="dotcraft_game_recording">Видеозапись игры</string>
+    <string name="dotcraft_record_start">Начать запись игры</string>
+    <string name="dotcraft_record_stop">Остановить и сохранить запись</string>
+    <string name="dotcraft_record_starting">Подготовка записи…</string>
+    <string name="dotcraft_record_active">● ЗАПИСЬ</string>
+    <string name="dotcraft_record_saving">Сохранение видео…</string>
+    <string name="dotcraft_record_saved">Видео сохранено: %1$s</string>
+    <string name="dotcraft_record_failed">Не удалось записать игру: %1$s</string>
+    <string name="dotcraft_record_info">Записывается только изображение Minecraft, без сенсорных кнопок и экрана системы. Звук игры доступен на Android 10+. Система запросит разрешение; микрофон и звук других приложений не записываются. MP4 до 1080p и 120 FPS, если поддерживается. При необходимости качество или FPS записи снижаются; разрешение игры не меняется. Фактический FPS зависит от игры и телефона. Видео: Movies/DotCraft. Перед закрытием игры остановите запись.</string>
+    <string name="dotcraft_record_stop_first">Сохраняется текущая запись. Дождитесь окончания сохранения перед закрытием игры.</string>
+    <string name="dotcraft_record_fps_title">Максимальный FPS записи</string>
+    <string name="dotcraft_record_fps_value">До %1$d FPS</string>
+    <string name="dotcraft_record_active_mode">● ЗАПИСЬ · цель %1$d FPS · %2$d×%3$d</string>
+    <string name="dotcraft_record_saved_fps">Видео сохранено: %1$s\nФактический средний FPS: %2$d</string>
+    <string name="dotcraft_record_audio">Записывать звук игры</string>
+    <string name="dotcraft_record_audio_short">Звук игры</string>
+    <string name="dotcraft_record_audio_notification">Записывается только внутренний звук этого приложения</string>
+    <string name="dotcraft_record_audio_unsupported">Звук игры доступен с Android 10</string>
+    <string name="dotcraft_record_audio_denied">Нет разрешения для звука игры. Повторите попытку или выключите запись звука.</string>
+    <string name="dotcraft_record_audio_saved">Звук игры записан.</string>
+    <string name="dotcraft_record_audio_silent">Звуковая дорожка тиха; проверьте громкость игры и захват звука Android.</string>
+    <string name="dotcraft_record_audio_partial">Записана только часть звука игры.</string>
+    <string name="dotcraft_record_audio_missing">Не удалось захватить звук игры; видео сохранено без звука.</string>
+</resources>
