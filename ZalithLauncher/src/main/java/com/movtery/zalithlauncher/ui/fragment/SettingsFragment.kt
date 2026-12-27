@@ -14,6 +14,7 @@ import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
 import com.movtery.zalithlauncher.ui.dotcraft.PrismUiScale
 import com.movtery.zalithlauncher.ui.dotcraft.PrismScaleControl
 import com.movtery.zalithlauncher.ui.dotcraft.GameResolutionControl
+import com.movtery.zalithlauncher.ui.dotcraft.GameOverlayControl
 import com.movtery.zalithlauncher.ui.dotcraft.PrismSettingsSearch
 import com.movtery.zalithlauncher.ui.dotcraft.PrismJavaStatus
 import com.movtery.zalithlauncher.launch.GameRuntimeResolver
