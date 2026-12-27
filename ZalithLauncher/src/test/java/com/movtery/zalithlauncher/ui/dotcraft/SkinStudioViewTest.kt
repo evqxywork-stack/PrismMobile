@@ -23,19 +23,46 @@ import kotlin.math.min
 @Config(sdk=[34],application=Application::class,qualifiers="ru-w960dp-h435dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SkinStudioViewTest{
-    private fun callbacks()=object:SkinStudioView.Actions{
-        override fun createNew(){}
-        override fun importPng(){}
-        override fun library(){}
-        override fun save(){}
-        override fun export(){}
-        override fun account(){}
-        override fun help(){}
-        override fun close(){}
+    private fun callbacks(events:MutableList<String> = mutableListOf())=object:SkinStudioView.Actions{
+        override fun createNew(){events.add("createNew")}
+        override fun importPng(){events.add("importPng")}
+        override fun library(){events.add("library")}
+        override fun save(){events.add("save")}
+        override fun export(){events.add("export")}
+        override fun account(){events.add("account")}
+        override fun help(){events.add("help")}
+        override fun close(){events.add("close")}
     }
     private fun touch(v:View,action:Int,x:Float,y:Float){
         val event=MotionEvent.obtain(0,10,action,x,y,0)
         try{assertTrue(v.dispatchTouchEvent(event))}finally{event.recycle()}
+    }
+    @Test fun fileMenuRetainsEveryFileActionAndDirectSaveExport(){
+        val controller=Robolectric.buildActivity(Activity::class.java).setup()
+        val activity=controller.get();activity.setTheme(R.style.AppTheme)
+        try{
+            val state=SkinEditState();val calls=mutableListOf<String>()
+            val view=SkinStudioView(activity,SkinDocument(SkinLayout.blank(state.model)),state,callbacks(calls))
+            activity.setContentView(view);shadowOf(Looper.getMainLooper()).idle()
+            fun find(root:View,desc:String):View?{
+                if(root.contentDescription==desc)return root
+                if(root is android.view.ViewGroup)for(i in 0 until root.childCount)find(root.getChildAt(i),desc)?.let{return it}
+                return null
+            }
+            val file=find(view,"Файл ▾")!!
+            for((label,expected) in listOf("Новый" to "createNew","Импорт PNG" to "importPng","Мои скины" to "library","Скин аккаунта" to "account","Справка" to "help")){
+                assertTrue(file.performClick())
+                val menu=PrismMenu.active(file)!!
+                assertTrue(find(menu.contentView,label)!!.performClick())
+                assertEquals(expected,calls.last())
+            }
+            for((label,expected) in listOf("Сохранить копию" to "save","Экспорт PNG" to "export")){
+                assertTrue(find(view,label)!!.performClick())
+                assertEquals(expected,calls.last())
+            }
+            view.setBusy(true);assertFalse(file.isEnabled)
+            assertEquals(7,calls.size)
+        }finally{controller.pause().stop().destroy()}
     }
     @Test fun realNativeCanvasesPaintPixelsAndRotateAndPaintOnModel(){
         val controller=Robolectric.buildActivity(Activity::class.java).setup()

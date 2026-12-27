@@ -39,8 +39,8 @@ object PrismAppearance {
         fun name(mode:Mode)=if(mode==Mode.CLASSIC)ui.tr("Classic Prism","Классический Prism") else ui.tr("Modern","Современный")
         val picker=ui.button(name(current)+" ▾"){}.apply {contentDescription=label;minimumHeight=ui.dp(44)}
         ui.settingRow(parent,label,picker,230)
-        ui.line(parent,ui.tr("Modern uses a mobile navigation layout and rounded controls. Classic keeps the desktop Prism style. Both contain the same tools.",
-            "Современный — мобильная навигация и скруглённые элементы. Классический — стиль Prism для ПК. В обоих доступны те же функции."))
+        ui.line(parent,ui.tr("Modern uses a compact mobile sidebar. Classic keeps the desktop Prism layout.",
+            "Современный — компактная мобильная навигация. Классический — интерфейс Prism для ПК."))
         picker.setOnClickListener {
             PrismMenu.show(picker,label,Mode.entries.map{mode->
                 PrismMenu.Item(name(mode),selected=mode==get(ui.context)) {

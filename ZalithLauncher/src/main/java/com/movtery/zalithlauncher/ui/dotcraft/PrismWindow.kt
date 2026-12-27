@@ -103,15 +103,15 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     fun nav(label:String,icon:Int,selected:Boolean,enabled:Boolean=true,onClick:()->Unit){
         val row=ui.row().apply{
             gravity=Gravity.CENTER_VERTICAL;setPadding(ui.dp(7),ui.dp(4),ui.dp(6),ui.dp(4))
-            background=if(ui.modern) ui.clickBox(if(selected)DesktopUi.MODERN_SELECTED else DesktopUi.MODERN_SURFACE,if(selected)DesktopUi.MODERN_SELECTED else DesktopUi.MODERN_SURFACE) else ui.clickBox(if(selected)DesktopUi.SELECT else DesktopUi.TABLE,if(selected)DesktopUi.SELECT else DesktopUi.TABLE)
+            background=if(ui.modern) ui.flatRow(selected) else ui.clickBox(if(selected)DesktopUi.SELECT else DesktopUi.TABLE,if(selected)DesktopUi.SELECT else DesktopUi.TABLE)
             isClickable=enabled;isEnabled=enabled;isSelected=selected;contentDescription=label;tooltipText=label
             if(enabled)setOnClickListener{onClick()}
         }
         if(icon!=0)row.addView(ImageView(ctx).apply{setImageResource(icon);scaleType=ImageView.ScaleType.FIT_CENTER;alpha=if(enabled)1f else .45f},LayoutParams(ui.dp(22),ui.dp(22)))
         val t=ui.text(label,13,if(enabled)DesktopUi.TEXT else DesktopUi.MUTED,selected).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END;setPadding(ui.dp(7),0,0,0)}
         row.addView(t,LayoutParams(0,-2,1f))
-        row.minimumHeight=ui.dp(if(ui.modern)46 else if(ui.compact)38 else 40)
-        navigation.addView(row,LayoutParams(-1,-2).apply{setMargins(ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),ui.dp(if(ui.modern)3 else if(ui.compact)0 else 2),ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),0)})
+        row.minimumHeight=ui.dp(if(ui.modern)44 else if(ui.compact)38 else 40)
+        navigation.addView(row,LayoutParams(-1,-2).apply{setMargins(ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),ui.dp(if(ui.modern)0 else if(ui.compact)0 else 2),ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),0)})
     }
     fun action(label:String,enabled:Boolean=true,click:()->Unit){
         val b=ui.button(label,false,click).apply{
@@ -211,8 +211,8 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
     init {
         orientation=VERTICAL
         val frame=ui.col().apply{
-            background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_SURFACE,12,DesktopUi.MODERN_ELEVATED)else ui.box(DesktopUi.TABLE,DesktopUi.EDGE)
-            if(ui.modern)setPadding(ui.dp(5),ui.dp(4),ui.dp(5),ui.dp(3))
+            background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,0,DesktopUi.EDGE)else ui.box(DesktopUi.TABLE,DesktopUi.EDGE)
+            if(ui.modern)setPadding(0,0,0,0)
         }
         header.setBackgroundColor(if(ui.modern)Color.TRANSPARENT else DesktopUi.SETTINGS_TAB)
         frame.addView(header,LayoutParams(-1,ui.dp(if(ui.modern)32 else if(ui.compact)26 else 30)))
@@ -269,10 +269,7 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
     private fun paintSelection(view: View, index: Int) {
         view.isSelected = index == selected
         if(ui.modern){
-            val fill=if(index==selected)DesktopUi.MODERN_SELECTED else Color.TRANSPARENT
-            val shape=ui.modernBox(fill,8,if(index==selected)DesktopUi.BLUE else fill)
-            val mask=ui.modernBox(Color.WHITE,8)
-            view.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x22FFFFFF),shape,mask)
+            view.background=ui.flatRow(index==selected,if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
         }else view.setBackgroundColor(if (index == selected) DesktopUi.SELECT else if (index % 2 == 0) DesktopUi.TABLE else DesktopUi.ALT)
     }
     private fun choose(index: Int) {
@@ -339,7 +336,7 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
                 }
                 val fontScale=context.resources.configuration.fontScale
                 val height=if(ui.modern)maxOf(44,rowHeight,(40*fontScale).roundToInt()) else maxOf(if(ui.compact)30 else 36,rowHeight)
-                list.addView(r,LayoutParams(-1,ui.dp(height)).apply{if(ui.modern)bottomMargin=ui.dp(2)})
+                list.addView(r,LayoutParams(-1,ui.dp(height)).apply{if(ui.modern)bottomMargin=0})
             }
         }
         if(list.childCount==0){

@@ -30,11 +30,11 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     private val marker=ui.text("›",16,DesktopUi.MUTED)
     init{
         orientation=HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;isFocusable=true;isClickable=true
-        minimumHeight=ui.dp(66)
+        minimumHeight=ui.dp(60)
         setPadding(ui.dp(10),ui.dp(7),ui.dp(9),ui.dp(7))
-        layoutParams=RecyclerView.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(5)}
+        layoutParams=RecyclerView.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(1)}
         icon.scaleType=ImageView.ScaleType.FIT_CENTER
-        icon.background=ui.box(DesktopUi.MODERN_ELEVATED,DesktopUi.MODERN_ELEVATED,8)
+        icon.background=null
         icon.clipToOutline=true;icon.setPadding(ui.dp(2),ui.dp(2),ui.dp(2),ui.dp(2))
         addView(icon,LayoutParams(ui.dp(40),ui.dp(40)).apply{marginEnd=ui.dp(10)})
         val labels=ui.col()
@@ -54,8 +54,7 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     }
     fun choose(chosen:Boolean){
         isSelected=chosen
-        background=ui.clickBox(if(chosen)DesktopUi.MODERN_SELECTED else DesktopUi.MODERN_SURFACE,
-            if(chosen)DesktopUi.BLUE else DesktopUi.MODERN_SURFACE)
+        background=ui.flatRow(chosen,DesktopUi.MODERN_SURFACE)
         marker.text=if(chosen)"✓" else "›";marker.setTextColor(if(chosen)DesktopUi.BLUE else DesktopUi.MUTED)
     }
     fun bind(item:InfoItem,shownTitle:String,chosen:Boolean,action:()->Unit){

@@ -35,10 +35,10 @@ class DesktopUi(val context: Context) {
         val MUTED = Color.rgb(170,176,182)
         val BLUE = Color.rgb(61,174,233)
         val GREEN = Color.rgb(74,203,113)
-        val MODERN_BG=Color.rgb(20,23,27)
-        val MODERN_SURFACE=Color.rgb(31,35,41)
-        val MODERN_ELEVATED=Color.rgb(38,43,50)
-        val MODERN_SELECTED=Color.rgb(36,67,86)
+        val MODERN_BG=Color.rgb(23,25,28)
+        val MODERN_SURFACE=Color.rgb(30,33,36)
+        val MODERN_ELEVATED=Color.rgb(41,44,48)
+        val MODERN_SELECTED=Color.rgb(33,63,82)
         val MODERN_INK=Color.rgb(14,32,43)
     }
     val compact = PrismLayoutDensity.compact(context)
@@ -49,23 +49,29 @@ class DesktopUi(val context: Context) {
     fun dp(n: Int) = (n * context.resources.displayMetrics.density).roundToInt()
     fun row() = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     fun col() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    fun modernBox(fill:Int=MODERN_SURFACE,radius:Int=10,edge:Int=fill)=GradientDrawable().apply {
-        setColor(fill);if(edge!=fill)setStroke(dp(1),edge);cornerRadius=dp(radius).toFloat()
+    // Modern keeps a crisp desktop-like geometry instead of rounded cards.
+    fun modernBox(fill:Int=MODERN_SURFACE,radius:Int=4,edge:Int=fill)=GradientDrawable().apply {
+        setColor(fill);if(edge!=fill)setStroke(dp(1),edge);cornerRadius=dp(radius.coerceIn(0,4)).toFloat()
     }
     fun box(fill: Int = PANEL, edge: Int = EDGE, radius: Int = 4) = GradientDrawable().apply {
         val actual=if(modern)when(fill){SELECT->MODERN_SELECTED;PANEL,HEADER,SETTINGS_TAB->MODERN_SURFACE;TABLE,SETTINGS->MODERN_BG;else->fill}else fill
         setColor(actual)
-        if(!modern || edge!=fill && radius==0)setStroke(dp(1),edge)
-        cornerRadius=dp(if(modern&&radius>0)radius.coerceIn(8,12) else radius.coerceIn(0,2)).toFloat()
+        if(!modern || edge!=fill)setStroke(dp(1),edge)
+        cornerRadius=dp(if(modern)radius.coerceIn(0,4) else radius.coerceIn(0,2)).toFloat()
     }
     /** Selection belongs to lists and tabs, not to every affirmative command. */
     fun clickBox(fill:Int=PANEL,edge:Int=EDGE) = RippleDrawable(ColorStateList.valueOf(0x18FFFFFF),box(fill,edge),null)
+    /** Full-width unboxed rows; only selected or pressed rows acquire a fill. */
+    fun flatRow(selected:Boolean=false, base:Int=Color.TRANSPARENT):RippleDrawable {
+        val content=modernBox(if(selected)MODERN_SELECTED else base,0)
+        return RippleDrawable(ColorStateList.valueOf(0x20FFFFFF),content,modernBox(Color.WHITE,0))
+    }
     fun commandBox(primary:Boolean=false)=android.graphics.drawable.StateListDrawable().apply {
         if(modern){
-            addState(intArrayOf(-android.R.attr.state_enabled),modernBox(MODERN_BG,10))
+            addState(intArrayOf(-android.R.attr.state_enabled),modernBox(MODERN_BG,4,MODERN_ELEVATED))
             addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)Color.rgb(45,147,204) else MODERN_SELECTED,10))
             addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)BLUE else MODERN_ELEVATED,10,BLUE))
-            addState(intArrayOf(),modernBox(if(primary)BLUE else MODERN_ELEVATED,10))
+            addState(intArrayOf(),modernBox(if(primary)BLUE else MODERN_ELEVATED,4,if(primary)BLUE else EDGE))
         }else{
             addState(intArrayOf(-android.R.attr.state_enabled),box(TABLE,EDGE,1))
             addState(intArrayOf(android.R.attr.state_pressed),box(SELECT,BLUE,1))
@@ -74,7 +80,7 @@ class DesktopUi(val context: Context) {
         }
     }
     fun tabBox(selected:Boolean):android.graphics.drawable.Drawable = if(modern)
-        modernBox(if(selected)MODERN_SELECTED else MODERN_SURFACE,10)
+        android.graphics.drawable.LayerDrawable(arrayOf(modernBox(if(selected)MODERN_SELECTED else Color.TRANSPARENT,0),GradientDrawable().apply{setColor(if(selected)BLUE else Color.TRANSPARENT)})).apply{setLayerGravity(1,Gravity.BOTTOM);setLayerHeight(1,dp(2))}
     else android.graphics.drawable.LayerDrawable(arrayOf(
         box(if(selected) HEADER else SETTINGS_TAB, EDGE, 1),
         GradientDrawable().apply{setColor(if(selected)BLUE else Color.TRANSPARENT)}
@@ -106,7 +112,7 @@ class DesktopUi(val context: Context) {
             gravity=Gravity.CENTER_VERTICAL;isEnabled=enabled;isSelected=selected;isFocusable=enabled
             contentDescription=label
             androidx.core.view.ViewCompat.setStateDescription(this,description)
-            background=if(modern)modernBox(if(selected)MODERN_SELECTED else MODERN_SURFACE,8) else android.graphics.drawable.ColorDrawable(if(selected)SELECT else groupFill)
+            background=if(modern)flatRow(selected) else android.graphics.drawable.ColorDrawable(if(selected)SELECT else groupFill)
             setPadding(dp(6),dp(5),dp(6),dp(5));minimumHeight=dp(if(PrismLayoutDensity.get(context)==PrismLayoutDensity.Mode.DESKTOP && compact)40 else 44)
             if(enabled)setOnClickListener{action()}
         }
@@ -125,7 +131,7 @@ class DesktopUi(val context: Context) {
     }
     fun tool(parent:LinearLayout,value:String,action:()->Unit):Button{val b=button(value,false,action);parent.addView(b,LinearLayout.LayoutParams(-2,dp(36)).apply{marginEnd=dp(3)});return b}
     fun title(parent:LinearLayout,value:String){parent.addView(text(value,16,TEXT,true).apply{setPadding(dp(5),dp(7),dp(5),dp(6))})}
-    fun line(parent:LinearLayout,value:String){parent.addView(text(value,13,MUTED).apply{setPadding(dp(2),dp(if(compact)3 else 6),dp(2),dp(if(compact)3 else 6))})}
+    fun line(parent:LinearLayout,value:String){if(modern&&value.isBlank())return;parent.addView(text(value,13,MUTED).apply{setPadding(dp(2),dp(if(compact)3 else 6),dp(2),dp(if(compact)3 else 6))})}
     fun scrolling(content:View) = ScrollView(context).apply{isFillViewport=false;addView(content,FrameLayout.LayoutParams(-1,-2))}
     fun toggle(parent:LinearLayout,label:String,unit:BooleanSettingUnit) {
         val field=CheckBox(context).apply{
@@ -145,8 +151,8 @@ class DesktopUi(val context: Context) {
     }
     fun group(parent:LinearLayout,label:String,overrideChecked:Boolean?=null,overrideEnabled:Boolean=false,onOverride:((Boolean)->Unit)?=null):LinearLayout {
         val wrapper=col().apply{
-            background=if(modern)modernBox(MODERN_SURFACE,12)else box(groupFill,EDGE,1)
-            setPadding(dp(if(modern)12 else if(compact)8 else 10),dp(if(modern)9 else if(compact)5 else 7),dp(if(modern)12 else if(compact)8 else 10),dp(if(modern)9 else if(compact)5 else 7))
+            background=if(modern)null else box(groupFill,EDGE,1)
+            setPadding(dp(if(modern)6 else if(compact)8 else 10),dp(if(modern)5 else if(compact)5 else 7),dp(if(modern)6 else if(compact)8 else 10),dp(if(modern)5 else if(compact)5 else 7))
         }
         parent.addView(wrapper,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(if(modern)5 else if(compact)3 else 7);bottomMargin=dp(if(modern)5 else if(compact)3 else 5)})
         if(overrideChecked!=null&&overrideEnabled){
@@ -158,7 +164,7 @@ class DesktopUi(val context: Context) {
             }
             wrapper.addView(check,LinearLayout.LayoutParams(-1,dp(34)))
         }else wrapper.addView(text(label,if(modern)14 else 13,TEXT,modern),LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=dp(if(compact)3 else 6)})
-        if(!modern)wrapper.addView(View(context).apply{setBackgroundColor(EDGE)},LinearLayout.LayoutParams(-1,dp(1)).apply{bottomMargin=dp(3)})
+        wrapper.addView(View(context).apply{setBackgroundColor(EDGE)},LinearLayout.LayoutParams(-1,dp(1)).apply{bottomMargin=dp(3)})
         val g=col()
         wrapper.addView(g,LinearLayout.LayoutParams(-1,-2));return g
     }

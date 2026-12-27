@@ -109,10 +109,10 @@ object PrismGameMenu {
         detach(view)
         format(ui,view,icons)
         if(ui.modern && view is LinearLayout && !view.isClickable) {
-            view.background=ui.modernBox(DesktopUi.MODERN_SURFACE,12)
-            view.setPadding(ui.dp(9),ui.dp(8),ui.dp(9),ui.dp(8))
+            view.background=null
+            view.setPadding(ui.dp(3),ui.dp(4),ui.dp(3),ui.dp(4))
         }
-        target.addView(view,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(if(ui.modern)8 else 5)})
+        target.addView(view,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(if(ui.modern)3 else 5)})
     }
 
     private fun section(ui:DesktopUi,sectionName:String,icon:Int):LinearLayout = ui.col().apply {
@@ -124,17 +124,11 @@ object PrismGameMenu {
             gravity=Gravity.CENTER_VERTICAL;background=null
             setPadding(ui.dp(if(ui.modern)2 else 7),ui.dp(if(ui.modern)9 else 6),ui.dp(6),ui.dp(if(ui.modern)5 else 6))
             val image=ImageView(ui.context).apply{setImageResource(icon);scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO}
-            if(ui.modern) {
-                val badge=FrameLayout(ui.context).apply {
-                    background=ui.box(DesktopUi.SELECT,DesktopUi.SELECT,10)
-                    addView(image,FrameLayout.LayoutParams(ui.dp(19),ui.dp(19),Gravity.CENTER))
-                }
-                addView(badge,LinearLayout.LayoutParams(ui.dp(34),ui.dp(34)).apply{marginEnd=ui.dp(9)})
-            } else addView(image,LinearLayout.LayoutParams(ui.dp(20),ui.dp(20)).apply{marginEnd=ui.dp(7)})
+            addView(image,LinearLayout.LayoutParams(ui.dp(20),ui.dp(20)).apply{marginEnd=ui.dp(7)})
             addView(ui.text(label,if(ui.modern)15 else 13,DesktopUi.TEXT,ui.modern),LinearLayout.LayoutParams(0,-2,1f))
         }
         parent.addView(row,LinearLayout.LayoutParams(-1,-2).apply{topMargin=ui.dp(3);bottomMargin=ui.dp(1)})
-        if(ui.modern)parent.addView(Space(ui.context),LinearLayout.LayoutParams(-1,ui.dp(4)))else ui.rule(parent)
+        ui.rule(parent)
     }
 
     @JvmStatic fun install(b:ViewGameMenuBinding,close:Runnable,appearanceChanged:Consumer<GameOverlayControl.Appearance>) =
@@ -306,7 +300,7 @@ object PrismGameMenu {
                         tab.setPadding(ui.dp(8),ui.dp(4),ui.dp(5),ui.dp(4))
                         tab.setCompoundDrawablesRelative(navIcon(index),null,null,null)
                         tab.compoundDrawablePadding=ui.dp(7)
-                        nav.addView(tab,LayoutParams(-1,ui.dp(52)).apply{bottomMargin=ui.dp(4)})
+                        nav.addView(tab,LayoutParams(-1,ui.dp(48)))
                     }
                 }else {
                     navScroll.layoutParams=LayoutParams(-1,-2).apply{marginStart=ui.dp(6);marginEnd=ui.dp(6)}
@@ -358,7 +352,7 @@ object PrismGameMenu {
                     node.textSize=15f
                     node.setPadding(ui.dp(3),ui.dp(4),0,ui.dp(6))
                     card=ui.col().apply {
-                        background=ui.modernBox(DesktopUi.MODERN_SURFACE,12)
+                        background=null
                         setPadding(ui.dp(9),ui.dp(7),ui.dp(9),ui.dp(9))
                         body.addView(this,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(8)})
                     }

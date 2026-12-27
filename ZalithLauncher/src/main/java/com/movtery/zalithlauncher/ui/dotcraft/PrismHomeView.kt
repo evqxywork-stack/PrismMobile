@@ -93,7 +93,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     }.apply{layoutParams=LayoutParams(d(px),-1)}
     private fun solid(c:Int)=GradientDrawable().apply{setColor(c)}
     private fun click(c:Int,enabled:Boolean=true)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x33FFFFFF else Color.TRANSPARENT),solid(c),null)
-    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius).toFloat();if(edge!=c)setStroke(d(1),edge)}
+    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius.coerceIn(0,3)).toFloat();if(edge!=c)setStroke(d(1),edge)}
     private fun modernClick(c:Int,radius:Int=10,enabled:Boolean=true,edge:Int=c)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x24FFFFFF else Color.TRANSPARENT),modernBox(c,radius,edge),modernBox(Color.WHITE,radius))
     private fun detach(v:View){(v.parent as? ViewGroup)?.removeView(v)}
     private fun icon(res:Int,px:Int)=ImageView(context).apply{setImageResource(res);scaleType=ImageView.ScaleType.FIT_CENTER;layoutParams=LayoutParams(d(px),d(px));importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
@@ -103,7 +103,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         // Desktop title bar (real mobile window actions are supplied through the listener).
         val title=FrameLayout(context).apply{setBackgroundColor(TOOL)}
         title.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},FrameLayout.LayoutParams(d(18),d(18),Gravity.START or Gravity.CENTER_VERTICAL).apply{marginStart=d(6)})
-        title.addView(txt("Prism Mobile 0.10.16",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
+        title.addView(txt("Prism Mobile 0.10.17",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
         val windowActions=row().apply{gravity=Gravity.CENTER_VERTICAL}
         listOf("⌄" to "minimize","⌃" to "maximize","×" to "close").forEach{(glyph,action)->windowActions.addView(txt(glyph,17f).apply{gravity=Gravity.CENTER;background=click(TOOL);contentDescription=action;setOnClickListener{listener.action(action)}},LayoutParams(d(25),-1))}
         title.addView(windowActions,FrameLayout.LayoutParams(-2,-1,Gravity.END or Gravity.CENTER_VERTICAL))
@@ -156,7 +156,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         val brand=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(6),0,d(4),0)}
         brand.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},LayoutParams(d(29),d(29)))
         modernBrand=txt("Prism Mobile",15f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;setPadding(d(8),0,0,0)}
-        brand.addView(modernBrand,LayoutParams(0,-1,1f));nav.addView(brand,LayoutParams(-1,d(48)).apply{bottomMargin=d(9)})
+        brand.addView(modernBrand,LayoutParams(0,-1,1f));nav.addView(brand,LayoutParams(-1,d(44)).apply{bottomMargin=d(5)});divider(nav,EDGE)
         val homeLabel=tr("Instances","Сборки")
         modernHomeButton=row().apply{
             gravity=Gravity.CENTER_VERTICAL;setPadding(d(10),0,d(8),0);background=modernClick(modernSelected,12);isSelected=true;isFocusable=true
@@ -166,26 +166,26 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         }
         modernHomeLabel=txt(homeLabel,13f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END}
         modernHomeButton!!.addView(modernHomeLabel,LayoutParams(0,-1,1f).apply{marginStart=d(8)})
-        nav.addView(modernHomeButton,LayoutParams(-1,d(48)).apply{bottomMargin=d(5)})
+        nav.addView(modernHomeButton,LayoutParams(-1,d(44)).apply{bottomMargin=d(2)})
         toolbarItems.forEach{item->
             detach(item.button);item.button.setPadding(d(10),0,d(8),0)
-            item.button.background=modernClick(if(item.id=="add")modernElevated else modernSurface,10,edge=if(item.id=="add")DesktopUi.BLUE else modernSurface)
+            item.button.background=modernClick(if(item.id=="add")modernElevated else Color.TRANSPARENT,0,edge=if(item.id=="add")DesktopUi.EDGE else Color.TRANSPARENT)
             item.label.setTextSize(TypedValue.COMPLEX_UNIT_SP,13f);item.label.maxLines=2
-            nav.addView(item.button,LayoutParams(-1,d(48)).apply{bottomMargin=d(3)})
+            nav.addView(item.button,LayoutParams(-1,d(44)))
         }
         nav.addView(View(context),LayoutParams(-1,0,1f))
         body.addView(navScroll,LayoutParams(d(170),-1))
         val workspace=column().apply{setBackgroundColor(modernBg)}
         val header=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(13),d(3),d(8),d(3))}
         val titleColumn=column().apply{gravity=Gravity.CENTER_VERTICAL}
-        titleColumn.addView(txt(homeLabel,19f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        titleColumn.addView(txt(homeLabel,16f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
         modernCount=txt("",11f,MUTED).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END};titleColumn.addView(modernCount)
         header.addView(titleColumn,LayoutParams(0,-2,1f))
         detach(accountButton);accountButton.background=modernClick(modernElevated,12);accountButton.setPadding(d(8),0,d(7),0)
         header.addView(accountButton,LayoutParams(-2,d(44)).apply{marginEnd=d(5)})
         detach(windowActions)
         for(i in 0 until windowActions.childCount){val action=windowActions.getChildAt(i);action.background=modernClick(modernBg,8);action.layoutParams=LayoutParams(d(30),d(44))}
-        header.addView(windowActions,LayoutParams(-2,d(44)));workspace.addView(header,LayoutParams(-1,d(57)))
+        header.addView(windowActions,LayoutParams(-2,d(44)));workspace.addView(header,LayoutParams(-1,d(48)))
         // Search is always present in Modern; its close action clears the query rather than hiding it.
         searchBar.visibility=VISIBLE;searchBar.setBackgroundColor(modernBg);searchBar.setPadding(d(12),d(3),d(12),d(5))
         filterField.background=modernBox(modernSurface,12,modernElevated);filterField.setPadding(d(12),0,d(10),0)
@@ -346,7 +346,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         val rows=filtered.groupBy{it.group.ifBlank{strings.ungrouped}}
         val names=(listOf(strings.ungrouped)+rows.keys.filter{it!=strings.ungrouped}.sorted()).distinct()
         val width=(modernContentWidth.takeIf{it>0}?:resources.displayMetrics.widthPixels-d(170)).coerceAtLeast(d(130))
-        val columns=max(1,(width-d(20))/d(126))
+        val columns=max(1,(width-d(20))/d(112))
         names.forEach{g->
             val items=rows[g].orEmpty();if(items.isEmpty())return@forEach
             val closed=g in collapsed&&query.isBlank()
@@ -364,7 +364,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
                 chunk.forEach{v->
                     val selectedNow=v.id==selected
                     val card=column().apply{
-                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else modernSurface,12,edge=if(selectedNow)DesktopUi.BLUE else modernSurface)
+                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else Color.TRANSPARENT,0)
                         contentDescription=v.title;isSelected=selectedNow;isFocusable=true
                         setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
                     };cards[v.id]=card
@@ -374,15 +374,15 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
                     card.addView(box,LayoutParams(-1,d(51)))
                     card.addView(txt(v.title,13f,TEXT,true).apply{gravity=Gravity.CENTER;maxLines=2;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,0,1f))
                     card.addView(txt(v.status,10.5f,MUTED).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,d(18)))
-                    r.addView(card,LayoutParams(0,d(118),1f).apply{setMargins(d(3),d(3),d(3),d(3))})
+                    r.addView(card,LayoutParams(0,d(108),1f).apply{setMargins(d(3),d(3),d(3),d(3))})
                 }
-                repeat(columns-chunk.size){r.addView(View(context),LayoutParams(0,d(118),1f).apply{setMargins(d(3),d(3),d(3),d(3))})}
+                repeat(columns-chunk.size){r.addView(View(context),LayoutParams(0,d(108),1f).apply{setMargins(d(3),d(3),d(3),d(3))})}
                 groupList.addView(r,LayoutParams(-1,-2))
             }}
         }
         if(filtered.isEmpty()){
-            val empty=column().apply{gravity=Gravity.CENTER;setPadding(d(13),d(22),d(13),d(22));background=modernBox(modernSurface,14)}
-            if(instances.isEmpty())empty.addView(icon(R.drawable.dc_prism_new,38))
+            val empty=column().apply{gravity=Gravity.CENTER;setPadding(d(13),d(22),d(13),d(22));background=solid(Color.TRANSPARENT)}
+
             val message=if(instances.isEmpty())strings.empty else if(presentation.favoritesOnly)tr("No favorite instances match","Нет избранных сборок по запросу")else tr("No matching instances","Сборки не найдены")
             empty.addView(txt(message,14f,MUTED).apply{gravity=Gravity.CENTER;setPadding(0,d(9),0,d(12));maxLines=3})
             val label=if(instances.isEmpty())strings.add else tr("Clear filters","Сбросить фильтры")
@@ -395,16 +395,16 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private fun addModernListItem(v:Instance,width:Int){
         val selectedNow=v.id==selected
         val line=row().apply{
-            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=modernClick(if(selectedNow)modernSelected else modernSurface,12,edge=if(selectedNow)DesktopUi.BLUE else modernSurface)
+            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=modernClick(if(selectedNow)modernSelected else Color.TRANSPARENT,0)
             contentDescription=v.title;isSelected=selectedNow;isFocusable=true
             setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
         };cards[v.id]=line
         line.addView(FrameLayout(context).apply{
-            background=modernBox(modernElevated,10)
+            background=solid(Color.TRANSPARENT)
             addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},FrameLayout.LayoutParams(d(37),d(37),Gravity.CENTER))
         },LayoutParams(d(45),d(45)))
         val details=column().apply{setPadding(d(10),0,d(4),0);gravity=Gravity.CENTER_VERTICAL}
-        details.addView(txt(v.title,14f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
+        details.addView(txt(v.title,14f,TEXT,false).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
         val subtitle=v.status+(if(v.seconds>0&&width<d(500))" · ${formatTime(v.seconds)}" else "")
         details.addView(txt(subtitle,11.5f,MUTED).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END;setPadding(0,d(2),0,0)})
         line.addView(details,LayoutParams(0,-2,1f))
@@ -421,11 +421,11 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         }
         val actions=txt("⋮",22f,TEXT,true).apply{
             gravity=Gravity.CENTER;contentDescription=tr("Actions for ${v.title}","Действия: ${v.title}");tooltipText=contentDescription
-            background=modernClick(if(selectedNow)modernSelected else modernSurface,10,!busy);isEnabled=!busy;isFocusable=!busy
+            background=modernClick(Color.TRANSPARENT,0,!busy);isEnabled=!busy;isFocusable=!busy
             if(!busy)setOnClickListener{listener.contextEdit(v.id)}
         }
         line.addView(actions,LayoutParams(d(44),d(44)))
-        groupList.addView(line,LayoutParams(-1,d(62)).apply{setMargins(d(3),d(3),d(3),d(3))})
+        groupList.addView(line,LayoutParams(-1,d(56)));divider(groupList,EDGE)
     }
 
     private fun addListItem(v:Instance){
@@ -460,13 +460,13 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private fun drawModernSide(v:Instance?){
         val wide=modernContentWidth>=d(500)
         val tray=if(wide)row()else column()
-        tray.setPadding(d(7),d(5),d(7),d(5));tray.background=modernBox(modernSurface,14)
+        tray.setPadding(d(7),d(5),d(7),d(5));tray.background=solid(modernSurface)
         val active=v!=null&&!busy
         fun command(label:String,res:Int,id:String,enabled:Boolean,primary:Boolean=false):LinearLayout {
             return row().apply{
                 gravity=Gravity.CENTER;setPadding(d(10),0,d(10),0);isEnabled=enabled;isFocusable=enabled
                 contentDescription=label;tooltipText=label;alpha=if(enabled)1f else .50f
-                background=modernClick(if(primary&&enabled)DesktopUi.BLUE else modernElevated,11,enabled)
+                background=modernClick(if(primary&&enabled)DesktopUi.BLUE else Color.TRANSPARENT,3,enabled)
                 addView(icon(res,19));addView(txt(label,12f,if(primary&&enabled)modernInk else TEXT,primary).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-2,-2).apply{marginStart=d(6)})
                 if(enabled)setOnClickListener{listener.action(id)}
                 actionAnchors[id]=this
@@ -474,7 +474,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         }
         fun arrow(label:String,id:String):FrameLayout=FrameLayout(context).apply{
             contentDescription=label;tooltipText=label;isEnabled=active;isFocusable=active;alpha=if(active)1f else .5f
-            background=modernClick(modernElevated,10,active);addView(chevron(16),FrameLayout.LayoutParams(d(16),-1,Gravity.CENTER));if(active)setOnClickListener{listener.action(id)}
+            background=modernClick(Color.TRANSPARENT,0,active);addView(chevron(16),FrameLayout.LayoutParams(d(16),-1,Gravity.CENTER));if(active)setOnClickListener{listener.action(id)}
             actionAnchors[id]=this
         }
         val top=row().apply{gravity=Gravity.CENTER_VERTICAL}

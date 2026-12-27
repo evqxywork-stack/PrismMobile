@@ -45,7 +45,7 @@ The release APK uses a separate signing identity. Do not expect your self-built 
 
 ## Status
 
-**0.10.16 Beta**: offline Skin Studio with a rotatable 3D player model, 2D/3D pixel painting, saved skins and PNG import/export. Split branding is retained. Classic and modern interfaces remain available. Real-device Minecraft compatibility and recording performance still need more testing.
+**0.10.17 Beta**: a simpler, flatter modern interface with compact tables, settings sections and navigation, plus a File menu in Skin Studio. Both layouts and existing tools remain available. Real-device Minecraft compatibility and recording performance still need more testing.
 
 [Detailed changelog](docs/CHANGELOG-DETAILS.md) · [Russian changelog](docs/CHANGELOG-RU.txt)
 

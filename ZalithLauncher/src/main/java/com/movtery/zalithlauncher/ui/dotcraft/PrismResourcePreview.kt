@@ -57,14 +57,13 @@ class PrismResourcePreview(context:Context):LinearLayout(context){
         item.iconUrl?.let{Glide.with(context).load(it).apply{if(!AllSettings.resourceImageCache.getValue())diskCacheStrategy(DiskCacheStrategy.NONE)}.into(icon)}
         heading.addView(icon,LayoutParams(ui.dp(42),ui.dp(42)).apply{marginEnd=ui.dp(8)})
         heading.addView(ui.text(item.title,16,DesktopUi.TEXT,true).apply{maxLines=3},LayoutParams(0,-2,1f))
-        if(ui.modern)details.addView(ui.text(ui.tr("PROJECT","ПРОЕКТ"),10,DesktopUi.MUTED,true).apply{setPadding(0,0,0,ui.dp(8))})
         details.addView(heading,LayoutParams(-1,-2))
         ui.line(details,item.author?.joinToString(", ").orEmpty())
         ui.rule(details)
         val provider=ui.row().apply{gravity=Gravity.CENTER_VERTICAL}
         provider.addView(ImageView(context).apply{setImageResource(if(item.platform==Platform.MODRINTH)R.drawable.ic_modrinth else R.drawable.ic_curseforge)},LayoutParams(ui.dp(19),ui.dp(19)).apply{marginEnd=ui.dp(6)})
         provider.addView(ui.text(item.platform.pName,13,DesktopUi.BLUE,true))
-        if(ui.modern){provider.background=ui.box(DesktopUi.MODERN_ELEVATED,DesktopUi.MODERN_ELEVATED,6);provider.setPadding(ui.dp(7),ui.dp(5),ui.dp(7),ui.dp(5))}
+        if(ui.modern)provider.setPadding(0,ui.dp(3),0,ui.dp(3))
         details.addView(provider)
         val count=NumberWithUnits.formatNumberWithUnit(item.downloadCount,ZHTools.isEnglish(context))
         ui.line(details,ui.tr("Downloads: $count","Загрузок: $count"))

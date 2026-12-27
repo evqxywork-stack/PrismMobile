@@ -84,6 +84,32 @@ class PrismAppearanceTest {
             assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(activity).modern)
         }finally{PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
     }
+    @Test fun modernSettingsSectionsAndRowsUseFlatGeometry(){
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val previous=PrismAppearance.get(app)
+        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
+        try{
+            val ui=DesktopUi(app)
+            val root=ui.col()
+            val section=ui.group(root,"Graphics")
+            assertNull(root.getChildAt(0).background)
+            val sectionWrapper=root.getChildAt(0) as ViewGroup
+            assertEquals(3,sectionWrapper.childCount)
+            assertEquals(ui.dp(1),sectionWrapper.getChildAt(1).layoutParams.height)
+            assertSame(section,sectionWrapper.getChildAt(2))
+            assertEquals(ui.dp(4).toFloat(),ui.modernBox(radius=50).cornerRadius,0f)
+            fun centerColor(drawable:android.graphics.drawable.Drawable):Int{
+                val image=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888)
+                drawable.setBounds(0,0,100,40);drawable.draw(Canvas(image))
+                return image.getPixel(50,20).also{image.recycle()}
+            }
+            assertEquals(android.graphics.Color.TRANSPARENT,centerColor(ui.flatRow()))
+            assertEquals(DesktopUi.MODERN_SELECTED,centerColor(ui.flatRow(true)))
+            var clicked=false
+            ui.choiceRow(section,"System Vulkan","",false){clicked=true}
+            assertTrue(section.getChildAt(0).performClick());assertTrue(clicked)
+        }finally{PrismAppearance.save(app,previous)}
+    }
     @Test fun realRussianSettingsUseModernNavigationAndDialog(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))

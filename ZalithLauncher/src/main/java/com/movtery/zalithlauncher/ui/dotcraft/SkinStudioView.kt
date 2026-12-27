@@ -89,14 +89,19 @@ class SkinStudioView(
         val close=ui.button(tr("Close","Закрыть")){actions.close()};header.addView(close,LayoutParams(-2,ui.dp(34)));buttons+=close
         addView(header,LayoutParams(-1,ui.dp(36)))
         val file=strip()
-        fun fileAction(name:String,block:()->Unit){fileButtons+=button(file,name,false,block)}
-        fileAction(tr("New","Новый")){actions.createNew()}
-        fileAction(tr("Import PNG","Импорт PNG")){actions.importPng()}
-        fileAction(tr("My skins","Мои скины")){actions.library()}
+        val fileMenu=button(file,tr("File ▾","Файл ▾")){}
+        fileMenu.setOnClickListener {
+            if(!busy)PrismMenu.show(fileMenu,tr("File","Файл"),listOf(
+                PrismMenu.Item(tr("New","Новый"),R.drawable.dc_prism_new){actions.createNew()},
+                PrismMenu.Item(tr("Import PNG","Импорт PNG"),R.drawable.dc_prism_viewfolder){actions.importPng()},
+                PrismMenu.Item(tr("My skins","Мои скины"),R.drawable.dc_prism_viewfolder){actions.library()},
+                PrismMenu.Item(tr("Account skin","Скин аккаунта"),R.drawable.dc_prism_noaccount){actions.account()},
+                PrismMenu.Item(tr("Help","Справка"),R.drawable.dc_prism_help,separator=true){actions.help()}
+            ),280)
+        }
+        fileButtons+=fileMenu
         fileButtons+=button(file,tr("Save copy","Сохранить копию"),true){actions.save()}
-        fileAction(tr("Export PNG","Экспорт PNG")){actions.export()}
-        fileAction(tr("Account skin","Скин аккаунта")){actions.account()}
-        fileAction(tr("Help","Справка")){actions.help()}
+        fileButtons+=button(file,tr("Export PNG","Экспорт PNG")){actions.export()}
 
         val selection=strip()
         modeButton=button(selection,"2D"){showPreview=!showPreview;layoutPanels(wide);refresh()}
@@ -113,9 +118,9 @@ class SkinStudioView(
         atlasButton=button(selection,tr("Atlas","Развёртка")){state.atlas=!state.atlas;showPreview=false;layoutPanels(wide);refresh()}
 
         editPanel.setBackgroundColor(ui.canvas);previewPanel.setBackgroundColor(ui.canvas)
-        editPanel.addView(title(tr("Pixel editor • tap or drag to paint","Пиксельный редактор • нажми или проведи пальцем")),LayoutParams(-1,ui.dp(25)))
+        editPanel.addView(title(tr("Pixel editor","Пиксельный редактор")),LayoutParams(-1,ui.dp(25)))
         editPanel.addView(pixels,LayoutParams(-1,0,1f))
-        previewTitle=title(tr("3D • drag to rotate, pinch to zoom","3D • вращение пальцем, масштаб двумя пальцами"))
+        previewTitle=title(tr("3D preview · Rotate","3D-просмотр · Вращение"))
         previewPanel.addView(previewTitle,LayoutParams(-1,ui.dp(25)))
         previewPanel.addView(preview,LayoutParams(-1,0,1f))
         panels.addView(editPanel,LayoutParams(0,-1,1f))
@@ -208,7 +213,7 @@ class SkinStudioView(
             colorButton.text=hex(state.color);colorButton.contentDescription=tr("Custom color ","Свой цвет ")+hex(state.color)
             colorButton.background=ui.box(state.color,DesktopUi.EDGE,3);colorButton.setTextColor(if(Color.red(state.color)*.299+Color.green(state.color)*.587+Color.blue(state.color)*.114>140)Color.BLACK else Color.WHITE)
         }
-        previewTitle.text=if(state.paint3D)tr("3D • paint by touching model, pinch to zoom","3D • рисование на модели, масштаб двумя пальцами")else tr("3D • drag to rotate, pinch to zoom","3D • вращение пальцем, масштаб двумя пальцами")
+        previewTitle.text=if(state.paint3D)tr("3D preview · Paint","3D-просмотр · Рисование")else tr("3D preview · Rotate","3D-просмотр · Вращение")
         label(paintButton,if(state.paint3D)tr("3D: Paint","3D: Рисование")else tr("3D: Orbit","3D: Вращение"),state.paint3D)
         label(outerButton,tr("Outer visible","Внешний слой виден"),state.outerVisible)
         buttons.forEach{it.isEnabled=!busy};swatchButtons.forEach{it.isEnabled=!busy}

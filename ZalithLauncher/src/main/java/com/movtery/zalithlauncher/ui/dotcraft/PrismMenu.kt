@@ -50,14 +50,14 @@ class PrismMenu private constructor(
             setPadding(ui.dp(8), ui.dp(4), ui.dp(8), ui.dp(4))
         }
         contentView.addView(heading, LinearLayout.LayoutParams(-1, -2))
-        if(!ui.modern)ui.rule(contentView)
+        ui.rule(contentView)
         items.forEach { item ->
             if (item.separator) ui.rule(rows)
             val row = ui.row().apply {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6))
-                minimumHeight = ui.dp(if(ui.modern)48 else if(PrismLayoutDensity.get(anchor.context)==PrismLayoutDensity.Mode.DESKTOP && ui.compact)40 else 44)
-                background = ui.clickBox(if(item.selected) DesktopUi.SELECT else DesktopUi.PANEL,
+                minimumHeight = ui.dp(if(ui.modern)44 else if(PrismLayoutDensity.get(anchor.context)==PrismLayoutDensity.Mode.DESKTOP && ui.compact)40 else 44)
+                background = if(ui.modern)ui.flatRow(item.selected) else ui.clickBox(if(item.selected) DesktopUi.SELECT else DesktopUi.PANEL,
                     if(item.selected) DesktopUi.SELECT else DesktopUi.PANEL)
                 alpha = if(item.enabled) 1f else .50f
                 isFocusable = item.enabled
@@ -97,7 +97,7 @@ class PrismMenu private constructor(
         popup.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         popup.isOutsideTouchable = true
         popup.isFocusable = true
-        popup.elevation = ui.dp(if(ui.modern)6 else 3).toFloat()
+        popup.elevation = ui.dp(3).toFloat()
         popup.inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
         val detachListener=object:View.OnAttachStateChangeListener{
             override fun onViewAttachedToWindow(view:View){}

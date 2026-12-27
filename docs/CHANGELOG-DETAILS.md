@@ -1,3 +1,10 @@
+# Prism Mobile 0.10.17 Beta — Interface refinement
+
+- A flatter Modern layout with square list selection, quiet graphite surfaces, restrained borders, compact rows and underlined tabs.
+- Settings and in-game tools use simple section dividers instead of nested cards. Resource search, download rows and the home action strip are more compact.
+- Skin Studio groups file operations in a File menu, keeping Save copy and Export PNG visible. No skin editor functions removed.
+- Classic remains available; engine, runtime and gameplay functionality are unchanged.
+
 # Prism Mobile 0.10.16 Beta — Skin Studio
 
 - Open Skin Studio from Help and tools or account settings, without requiring an account.
