@@ -14,6 +14,8 @@ import com.movtery.zalithlauncher.feature.skins.*
 import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
 import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
 import com.movtery.zalithlauncher.ui.dotcraft.SkinStudioView
+import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
+import com.movtery.zalithlauncher.ui.dotcraft.NovaWorkspaceNav
 import com.movtery.zalithlauncher.utils.path.PathManager
 import java.io.File
 import java.io.IOException
@@ -73,8 +75,15 @@ class SkinStudioFragment:FragmentWithAnim(),SkinStudioView.Actions{
             pendingExport=b.getIntArray("pending")?.takeIf{it.size==4096}
         }
     }
-    override fun onCreateView(inflater:LayoutInflater,container:ViewGroup?,savedInstanceState:Bundle?):View =
-        SkinStudioView(requireContext(),document,state,this).also{screen=it;it.setBusy(busy)}
+    override fun onCreateView(inflater:LayoutInflater,container:ViewGroup?,savedInstanceState:Bundle?):View {
+        val ui=DesktopUi(requireContext())
+        val editor=SkinStudioView(requireContext(),document,state,this,workspace=ui.nova).also{screen=it;it.setBusy(busy)}
+        if(!ui.nova)return editor
+        return PrismWindow(requireContext(),tr("Skin Studio","Студия скинов"),true,false){close()}.apply{
+            workspace("next_skin"){if(it!="next_skin")NovaWorkspaceNav.navigate(this@SkinStudioFragment,it)}
+            heading(tr("Skin Studio","Студия скинов"));useView(editor);hideFooter()
+        }
+    }
     override fun onSaveInstanceState(outState:Bundle){
         screen?.finishStroke();outState.putIntArray("pixels",document.pixels());outState.putInt("model",state.model.ordinal)
         outState.putInt("part",state.part.ordinal);outState.putInt("face",state.face.ordinal);outState.putInt("layer",state.layer.ordinal)

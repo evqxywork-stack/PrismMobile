@@ -50,7 +50,7 @@ object PrismAppearance {
         fun name(mode:Mode)=when(mode){Mode.CLASSIC->ui.tr("Classic Prism","Классический Prism");Mode.NOVA->"Nova / Split";Mode.NEXT->"Prism Next"}
         val picker=ui.button(name(current)+" ▾"){}.apply {contentDescription=label;minimumHeight=ui.dp(44)}
         ui.settingRow(parent,label,picker,230)
-        ui.line(parent,ui.tr("Nova uses a dark blue-graphite interface with rounded mobile controls. Classic and Next remain available.",
+        if(!ui.nova)ui.line(parent,ui.tr("Nova uses a dark blue-graphite interface with rounded mobile controls. Classic and Next remain available.",
             "Nova — мобильный графитовый интерфейс с мягким голубым акцентом. Classic и Next остаются доступны."))
         if(current==Mode.NEXT)PrismNextPreferences.add(ui,ui.group(parent,"Prism Next"),isBusy,recreate)
         picker.setOnClickListener {

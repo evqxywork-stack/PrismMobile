@@ -58,7 +58,7 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     }
     fun choose(chosen:Boolean){
         isSelected=chosen
-        background=ui.flatRow(chosen,if(ui.nova)DesktopUi.NOVA_SURFACE else DesktopUi.MODERN_SURFACE)
+        background=ui.flatRow(chosen,if(ui.nova)DesktopUi.NOVA_ROW else DesktopUi.MODERN_SURFACE)
         marker.text=if(chosen)"✓" else "›";marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
     }
     fun bind(item:InfoItem,shownTitle:String,chosen:Boolean,action:()->Unit){

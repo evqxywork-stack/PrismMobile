@@ -46,6 +46,11 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     var footerPaddingRight=7
     private var categorySelector:Button?=null
     private var settingsNav=false
+    private var workspaceRail:NovaWorkspaceNav.Rail?=null
+    private var workspaceTabs:HorizontalScrollView?=null
+    private var workspaceMenu:Button?=null
+    private var workspaceRoute=""
+    private var workspaceAction:((String)->Unit)?=null
     private lateinit var footerRule:View
     private var navEnabled=showNav
     private var actsEnabled=showActions
@@ -87,12 +92,36 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     }
     override fun onDetachedFromWindow(){if(ui.next){animate().cancel();alpha=1f};super.onDetachedFromWindow()}
     fun inset(left:Int,right:Int,centerLeft:Int,centerRight:Int,height:Int=36){panes.setPadding(ui.dp(left),0,ui.dp(right),0);center.setPadding(ui.dp(centerLeft),0,ui.dp(centerRight),0);heading.layoutParams=LayoutParams(-1,ui.dp(if(ui.compact)maxOf(38,height-6)else maxOf(44,height)))}
-    fun heading(name:String,icon:Int=0){title.text=name;if(icon!=0)pageIcon.setImageResource(ui.iconRes(icon))else pageIcon.setImageDrawable(null);pageIcon.visibility=if(icon==0)GONE else VISIBLE}
+    fun heading(name:String,icon:Int=0){title.text=name;if(icon!=0)pageIcon.setImageResource(ui.iconRes(icon))else pageIcon.setImageDrawable(null);pageIcon.visibility=if(icon==0||workspaceRail!=null)GONE else VISIBLE}
     /** Settings have many categories: names remain visible on narrow phones via a chooser. */
+    /** Main destinations share the same rail; local categories become a short tab strip,
+     * not a second sidebar. Keep the existing body/scroll and real fragment callbacks. */
+    fun workspace(route:String,action:(String)->Unit){
+        if(!ui.nova||workspaceRail!=null)return
+        workspaceRoute=route;workspaceAction=action
+        getChildAt(0).visibility=GONE;getChildAt(1).visibility=GONE
+        leftScroll.removeView(navigation);leftScroll.visibility=GONE
+        val rail=NovaWorkspaceNav.Rail(ctx,route,action);workspaceRail=rail
+        panes.addView(rail,0,LayoutParams(ui.dp(164),-1))
+        navigation.orientation=HORIZONTAL;navigation.setPadding(0,0,0,0)
+        val strip=HorizontalScrollView(ctx).apply{
+            isHorizontalScrollBarEnabled=false;isFillViewport=false
+            addView(navigation,FrameLayout.LayoutParams(-2,-2))
+        };workspaceTabs=strip;center.addView(strip,1,LayoutParams(-1,-2).apply{bottomMargin=ui.dp(5)})
+        val menuButton=ui.button("≡"){}.apply{contentDescription=ui.tr("Navigation","Навигация");setPadding(0,0,0,0);visibility=GONE}
+        menuButton.setOnClickListener{NovaWorkspaceNav.menu(menuButton,workspaceRoute){action(it)}}
+        workspaceMenu=menuButton;heading.addView(menuButton,0,LayoutParams(ui.dp(44),ui.dp(44)).apply{marginEnd=ui.dp(5)})
+        val account=ui.button(NovaWorkspaceNav.accountLabel(ui)){action("accounts")}.apply{contentDescription=ui.tr("Accounts","Аккаунты");maxLines=1;ellipsize=TextUtils.TruncateAt.END;maxWidth=ui.dp(118)}
+        heading.addView(account,LayoutParams(-2,ui.dp(44)).apply{marginStart=ui.dp(8)})
+        title.textSize=20f;pageIcon.visibility=GONE
+        heading.layoutParams=LayoutParams(-1,ui.dp(52))
+        hideFooter()
+    }
+    fun workspaceSelected(route:String){workspaceRoute=route;workspaceRail?.select(route)}
     fun settingsNavigation(){
         settingsNav=true
         categorySelector=ui.button(""){}.apply{gravity=Gravity.START or Gravity.CENTER_VERTICAL;visibility=GONE;minimumHeight=ui.dp(40)}
-        heading.addView(categorySelector,1,LayoutParams(0,-2,1f))
+        heading.addView(categorySelector,if(workspaceRail!=null)2 else 1,LayoutParams(0,-2,1f))
     }
     fun categoryMenu(label:String,items:List<PrismMenu.Item>){
         categorySelector?.let{button->
@@ -102,7 +131,8 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         }
     }
     fun headingAction(label:String,action:()->Unit){
-        heading.addView(ui.button(label,false,action).apply{minimumHeight=ui.dp(40);contentDescription=label},LayoutParams(-2,-2).apply{marginStart=ui.dp(8)})
+        val b=ui.button(label,false,action).apply{minimumHeight=ui.dp(40);contentDescription=label}
+        if(workspaceRail!=null)heading.addView(b,heading.childCount-1,LayoutParams(-2,-2).apply{marginStart=ui.dp(8)})else heading.addView(b,LayoutParams(-2,-2).apply{marginStart=ui.dp(8)})
     }
     fun hideFooter(){footerRule.visibility=GONE;footerScroll.visibility=GONE}
     fun installHeader(view:View?){
@@ -131,6 +161,12 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     fun tableBody(){bodyScroll.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,0)else ui.box(DesktopUi.TABLE,DesktopUi.EDGE);content.setPadding(0,0,0,0)}
     fun scrollBody(){tableArea.removeAllViews();(bodyScroll.parent as? ViewGroup)?.removeView(bodyScroll);tableArea.addView(bodyScroll,FrameLayout.LayoutParams(-1,-1))}
     fun nav(label:String,icon:Int,selected:Boolean,enabled:Boolean=true,onClick:()->Unit){
+        if(workspaceRail!=null){
+            val tab=ui.tab(label,selected,onClick).apply{contentDescription=label;isEnabled=enabled;maxLines=1;minimumHeight=ui.dp(44)}
+            navigation.addView(tab,LayoutParams(-2,ui.dp(40)).apply{marginEnd=ui.dp(4)})
+            if(selected)tab.post{if(tab.isAttachedToWindow)workspaceTabs?.smoothScrollTo(tab.left.coerceAtLeast(0),0)}
+            return
+        }
         val row=ui.row().apply{
             gravity=Gravity.CENTER_VERTICAL;setPadding(ui.dp(7),ui.dp(4),ui.dp(6),ui.dp(4))
             background=if(ui.modern) ui.flatRow(selected) else ui.clickBox(if(selected)DesktopUi.SELECT else DesktopUi.TABLE,if(selected)DesktopUi.SELECT else DesktopUi.TABLE)
@@ -200,13 +236,24 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         val w=View.MeasureSpec.getSize(wSpec)
         if(w>0){
             val compact=w<ui.dp(if(actsEnabled)530 else 430)
-            if(settingsNav){
+            if(workspaceRail!=null){
+                val narrow=w<ui.dp(590)
+                val railOnly=!narrow&&w<ui.dp(710)
+                workspaceRail?.let{it.visibility=if(narrow)GONE else VISIBLE;it.layoutParams.width=ui.dp(if(railOnly)55 else 164);it.compact(railOnly)}
+                workspaceMenu?.visibility=if(narrow)VISIBLE else GONE
+                leftScroll.visibility=GONE
+                workspaceTabs?.visibility=if(narrow&&settingsNav)GONE else VISIBLE
+                categorySelector?.visibility=if(narrow&&settingsNav)VISIBLE else GONE
+                title.visibility=if(narrow&&settingsNav)GONE else VISIBLE
+                pageIcon.visibility=GONE
+            }else if(settingsNav){
                 val menu=w<ui.dp(590)
                 leftScroll.visibility=if(menu)GONE else VISIBLE
                 categorySelector?.visibility=if(menu)VISIBLE else GONE
                 title.visibility=if(menu)GONE else VISIBLE
                 pageIcon.visibility=if(menu)GONE else VISIBLE
             }
+            if(workspaceRail==null){
             leftScroll.layoutParams.width=if(compact)ui.dp(if(ui.modern)58 else 48) else (w*navRatio).roundToInt().coerceIn(ui.dp(142),ui.dp(210))
             for(i in 0 until navigation.childCount){
                 val row=navigation.getChildAt(i) as? LinearLayout ?: continue
@@ -214,6 +261,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
                 val visible=if(compact)GONE else VISIBLE
                 if(label.visibility!=visible)label.visibility=visible
                 row.gravity=if(compact)Gravity.CENTER else Gravity.CENTER_VERTICAL
+            }
             }
             adaptActions(w<ui.dp(530)&&actsEnabled)
             rightScroll.layoutParams.width=(w*actionsRatio).roundToInt().coerceIn(ui.dp(108),ui.dp(174))

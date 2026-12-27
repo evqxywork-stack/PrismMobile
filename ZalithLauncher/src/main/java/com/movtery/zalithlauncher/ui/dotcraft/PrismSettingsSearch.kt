@@ -139,6 +139,7 @@ object PrismSettingsSearch {
             e.en in setOf("Render resolution","Sustained performance","VSync","Alternative rendering surface")->4 to 0
             e.en=="Close launcher after startup"->0 to 0
             e.en=="Touch controller vibration"->5 to 0
+            e.page==3->1 to 0
             e.en=="Mobile options"||e.en=="Power and thermal settings"->1 to 0
             else->e.page to e.tab
         }
@@ -147,7 +148,7 @@ object PrismSettingsSearch {
         val (pageId,tabId)=destination(e,ui.nova)
         val page=when(pageId){8->ui.tr("Downloads & storage","Загрузки и файлы");9->ui.tr("HUD & overlay","Оверлей");else->pageNames[pageId].let{ui.tr(it.first,it.second)}}
         val tab=when(pageId){
-            0->listOf((if(ui.nova)"General" to "Общие" else "Features" to "Функции"),"User Interface" to "Интерфейс","Console" to "Консоль")
+            0->if(ui.nova)emptyList()else listOf("Features" to "Функции","User Interface" to "Интерфейс","Console" to "Консоль")
             1->if(ui.nova)emptyList()else listOf("General" to "Общие","Tweaks" to "Дополнительно")
             2->listOf("General" to "Общие","Management" to "Управление")
             8->listOf("Downloads" to "Загрузки","Folders" to "Папки")

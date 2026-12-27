@@ -40,7 +40,7 @@ class PrismDownloadRow(context: Context): LinearLayout(context) {
         detail.text=secondary;detail.visibility=if(secondary.isBlank())GONE else VISIBLE
         marker.text=if(chosen)"✓" else "›"
         marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
-        isSelected=chosen;background=if(ui.modern)ui.flatRow(chosen,if(ui.nova)DesktopUi.NOVA_SURFACE else if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
+        isSelected=chosen;background=if(ui.modern)ui.flatRow(chosen,if(ui.nova)DesktopUi.NOVA_ROW else if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
         else ui.clickBox(if(chosen)DesktopUi.SELECT else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT,
             if(chosen)ui.accent else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT)
         contentDescription=listOf(title,metadata,secondary).filter{it.isNotBlank()}.joinToString(", ")

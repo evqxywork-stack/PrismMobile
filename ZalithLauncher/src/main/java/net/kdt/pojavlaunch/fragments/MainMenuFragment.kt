@@ -143,6 +143,13 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
     private fun loadCustom(file:File):android.graphics.drawable.Drawable?=iconCache.get(file)?.let{BitmapDrawable(resources,it)}
 
     override fun select(id:String){if(isTaskRunning()){toast(tr("Wait for the current task","Дождитесь окончания операции"));return};VersionsManager.getVersions().firstOrNull{it.getVersionName()==id&&it.isValid()}?.let{VersionsManager.saveCurrentVersion(id);chosen=it;refresh()}}
+    override fun instanceAction(instance:String,command:String){
+        if(!isAdded||isTaskRunning()||command !in setOf("launch","edit"))return
+        // Explicit row identity is verified before dispatch; never start the old selection.
+        if(VersionsManager.getVersions().none{it.getVersionName()==instance&&it.isValid()})return
+        select(instance)
+        if(chosen?.getVersionName()==instance&&!isTaskRunning())action(command)
+    }
     private fun menu(anchor:String,title:String,options:List<PrismMenu.Item>){
         val view=home?:return
         activeMenu?.dismiss()
@@ -162,7 +169,10 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
                 item(if(HomePresentation.favorite(chosen!!.getVersionPath()))tr("Remove from favorites","Убрать из избранного")else tr("Add to favorites","В избранное"),R.drawable.dc_prism_status_good){action("favorite")},
                 item(tr("Change group","Сменить группу"),R.drawable.dc_prism_tag){action("group")},
                 item(tr("Folder","Папка"),R.drawable.dc_prism_viewfolder){action("folder")},
-                item(tr("Export","Экспорт"),R.drawable.dc_prism_export){action("export")},
+                item(tr("Logs","Логи"),R.drawable.dc_prism_log){action("logs")},
+                item(tr("Launch options","Варианты запуска"),R.drawable.dc_prism_launch){action("launch_options")},
+                item(tr("Export","Экспорт"),R.drawable.dc_prism_export){action("export_options")},
+                item(tr("Create shortcut","Создать ярлык"),R.drawable.dc_prism_shortcut){action("shortcut")},
                 item(tr("Copy","Копировать"),R.drawable.dc_prism_copy){action("copy")},
                 item(tr("Delete","Удалить"),R.drawable.dc_prism_delete,tr("Requires confirmation","Требуется подтверждение"),separator=true){action("delete")}
             )+if(PrismAppearance.supportsCovers(requireContext()))listOf(item(tr("Change cover","Изменить обложку"),R.drawable.dc_prism_screenshots,separator=true){nextCoverMenu()})else emptyList())
@@ -177,6 +187,8 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "accounts"->accountsMenu()
         "help"->helpMenu()
         "catalog"->open(DownloadFragment::class.java,DownloadFragment.TAG)
+        "resourcepacks"->open(DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",2)})
+        "shaders"->open(DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",4)})
         "diagnostics"->if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismReviewTools.show(this,chosen){refresh()}
         "media"->com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager.show(this,v?.getGameDir())
         "logs"->if(v!=null)openFolder(File(v.getGameDir(),"logs"))else openFolder(File(PathManager.DIR_LAUNCHER_LOG))
@@ -190,6 +202,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(tr("Diagnostics","Диагностика"),R.drawable.dc_prism_log){action("diagnostics")},
             item(tr("Recordings","Записи"),R.drawable.dc_prism_screenshots){action("media")},
             item(tr("Files","Файлы"),R.drawable.dc_prism_viewfolder){action("folders")},
+            item(tr("Help & tools","Справка"),R.drawable.dc_prism_help){action("help")},
             item(tr("Source code","Исходный код"),R.drawable.dc_prism_about){action("source")}))
 
         "next_skin"->if(!isTaskRunning())open(SkinStudioFragment::class.java,SkinStudioFragment.TAG)
@@ -348,7 +361,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(label,icons.getOrElse(i){R.drawable.dc_prism_viewfolder},separator=i==3,action=action)
         })
     }
-    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.21 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Interface designs: Nova / Split, Classic and Prism Next. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Дизайны интерфейса: Nova / Split, Classic и Prism Next. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.22 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Interface designs: Nova / Split, Classic and Prism Next. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Дизайны интерфейса: Nova / Split, Classic и Prism Next. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun toast(msg:String)=Toast.makeText(requireContext(),msg,Toast.LENGTH_SHORT).show()
     private fun open(cls:Class<out androidx.fragment.app.Fragment>,tag:String,b:Bundle?=null){ZHTools.swapFragmentWithAnim(this,cls,tag,b)}
 }

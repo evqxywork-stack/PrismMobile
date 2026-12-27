@@ -98,6 +98,27 @@ class PrismResourceBrowserLayout @JvmOverloads constructor(
 
 /** Style only the real, bound browser widgets in Modern mode, never replacing listeners. */
 object PrismResourceBrowserAppearance {
+    fun providers(binding:com.movtery.zalithlauncher.databinding.FragmentDownloadResourceBinding,
+                  selected:()->com.movtery.zalithlauncher.feature.download.enums.Platform,
+                  select:(com.movtery.zalithlauncher.feature.download.enums.Platform)->Unit):()->Unit {
+        val ui=DesktopUi(binding.root.context)
+        if(!ui.nova)return {}
+        val quick=binding.sortLayout.findViewById<android.view.View>(R.id.nova_quick_import)?:return {}
+        val strip=ui.row().apply{id=R.id.nova_provider_strip;gravity=android.view.Gravity.CENTER_VERTICAL}
+        val buttons=com.movtery.zalithlauncher.feature.download.enums.Platform.entries.associateWith{provider->
+            ui.button(provider.pName){select(provider)}.apply{
+                contentDescription=provider.pName;setPadding(ui.dp(7),0,ui.dp(7),0)
+                strip.addView(this,android.widget.LinearLayout.LayoutParams(ui.dp(if(provider.pName=="Modrinth")87 else 98),ui.dp(40)).apply{marginEnd=ui.dp(4)})
+            }
+        }
+        binding.sortLayout.addView(strip,androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(-2,ui.dp(40)).apply{endToStart=quick.id;topToTop=0;bottomToBottom=0;leftMargin=ui.dp(4)})
+        (binding.sortSpinner.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams).let{it.endToStart=strip.id;binding.sortSpinner.layoutParams=it}
+        fun reflow(){val show=binding.sortLayout.width>=ui.dp(590);strip.visibility=if(show)android.view.View.VISIBLE else android.view.View.GONE}
+        binding.sortLayout.addOnLayoutChangeListener{_,_,_,_,_,_,_,_,_->reflow()}
+        strip.visibility=android.view.View.GONE
+        val refresh:()->Unit={buttons.forEach{(provider,button)->button.isSelected=provider==selected();button.background=ui.flatRow(provider==selected(),DesktopUi.NOVA_ELEVATED)}}
+        refresh();return refresh
+    }
     fun apply(binding:com.movtery.zalithlauncher.databinding.FragmentDownloadResourceBinding){
         val ui=DesktopUi(binding.root.context)
         if(!ui.modern)return

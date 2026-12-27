@@ -42,7 +42,7 @@ object PrismLayoutDensity {
         val title = ui.tr("Window spacing", "Плотность окон")
         button.contentDescription = title
         ui.settingRow(group, title, button, 230)
-        ui.line(group, ui.tr(
+        if(!ui.nova)ui.line(group, ui.tr(
             "Desktop spacing keeps more settings visible in wide windows. Portrait windows keep comfortable spacing; interface scale is separate.",
             "Компактные окна показывают больше настроек по горизонтали. В портретной ориентации сохраняются свободные отступы; масштаб интерфейса задаётся отдельно."
         ))

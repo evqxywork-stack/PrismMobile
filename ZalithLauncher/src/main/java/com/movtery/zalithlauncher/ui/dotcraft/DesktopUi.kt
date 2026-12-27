@@ -40,12 +40,13 @@ class DesktopUi(val context: Context) {
         val MODERN_ELEVATED=0xFF272B30.toInt()
         val MODERN_SELECTED=0xFF303841.toInt()
         val MODERN_INK=0xFF202429.toInt()
-        val NOVA_BG=0xFF15161C.toInt()
-        val NOVA_SURFACE=0xFF1E2029.toInt()
-        val NOVA_ELEVATED=0xFF2A2D39.toInt()
-        val NOVA_SELECTED=0xFF353F59.toInt()
-        val NOVA_TEXT=0xFFF0F1F6.toInt()
-        val NOVA_ACCENT=0xFFADBFF5.toInt()
+        val NOVA_ROW=0xFF1D1F25.toInt()
+        val NOVA_BG=0xFF15161B.toInt()
+        val NOVA_SURFACE=0xFF1A1B21.toInt()
+        val NOVA_ELEVATED=0xFF23262E.toInt()
+        val NOVA_SELECTED=0xFF303A50.toInt()
+        val NOVA_TEXT=0xFFF1F2F5.toInt()
+        val NOVA_ACCENT=0xFFA9BAFA.toInt()
         val NOVA_LINK=0xFFADBFED.toInt()
         val NOVA_EDGE=0xFF353847.toInt()
         val NOVA_MUTED=0xFFA7ACBD.toInt()
@@ -94,12 +95,12 @@ class DesktopUi(val context: Context) {
     fun commandBox(primary:Boolean=false):android.graphics.drawable.Drawable {
         if(nova){
             val shape=android.graphics.drawable.StateListDrawable().apply{
-                addState(intArrayOf(-android.R.attr.state_enabled),modernBox(NOVA_SURFACE,22))
-                addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)PrismNextPreferences.blend(accent,Color.BLACK,12)else NOVA_SELECTED,22))
-                addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)accent else NOVA_ELEVATED,22,accent))
-                addState(intArrayOf(),modernBox(if(primary)accent else NOVA_ELEVATED,22))
+                addState(intArrayOf(-android.R.attr.state_enabled),modernBox(NOVA_SURFACE,13))
+                addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)PrismNextPreferences.blend(accent,Color.BLACK,12)else NOVA_SELECTED,13))
+                addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)accent else NOVA_ELEVATED,13,accent))
+                addState(intArrayOf(),modernBox(if(primary)accent else NOVA_ELEVATED,13))
             }
-            return RippleDrawable(ColorStateList.valueOf(if(primary)0x220C1434 else 0x28FFFFFF),shape,modernBox(Color.WHITE,22))
+            return RippleDrawable(ColorStateList.valueOf(if(primary)0x220C1434 else 0x28FFFFFF),shape,modernBox(Color.WHITE,13))
         }
         return android.graphics.drawable.StateListDrawable().apply {
         if(modern){
@@ -258,7 +259,8 @@ class DesktopUi(val context: Context) {
     }
     fun settingRow(parent:LinearLayout,label:String,control:View,fieldWidth:Int=172){
         val title=text(label,13).apply{setPadding(0,dp(if(compact)4 else 7),0,dp(if(compact)4 else 7))}
-        val r=DetailRow(context,title,control,dp(fieldWidth),dp(10),compact && (control is Button || control is EditText) && fieldWidth>=200)
+        val actualWidth=if(nova)fieldWidth.coerceAtMost(176)else fieldWidth
+        val r=DetailRow(context,title,control,dp(actualWidth),dp(10),!nova && compact && (control is Button || control is EditText) && fieldWidth>=200)
         r.setPadding(0,dp(if(compact)1 else 3),0,dp(if(compact)1 else 3))
         parent.addView(r,LinearLayout.LayoutParams(-1,-2))
     }

@@ -64,6 +64,34 @@ class SkinStudioViewTest{
             assertEquals(7,calls.size)
         }finally{controller.pause().stop().destroy()}
     }
+    @Test fun novaEditorDocksToolsAndBodyPartSelectionWithoutLosingNarrowControls(){
+        val controller=Robolectric.buildActivity(Activity::class.java).setup()
+        val activity=controller.get();activity.setTheme(R.style.AppTheme)
+        val old=PrismAppearance.get(activity)
+        PrismAppearance.save(activity,PrismAppearance.Mode.NOVA)
+        try{
+            val state=SkinEditState();val view=SkinStudioView(activity,SkinDocument(SkinLayout.blank(state.model)),state,callbacks())
+            activity.setContentView(view)
+            fun layout(w:Int,h:Int){
+                repeat(3){view.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));view.layout(0,0,w,h);shadowOf(Looper.getMainLooper()).idle()}
+            }
+            fun find(root:View,desc:String):View?{
+                if(root.visibility!=View.VISIBLE)return null
+                if(root.contentDescription==desc)return root
+                if(root is android.view.ViewGroup)for(i in 0 until root.childCount)find(root.getChildAt(i),desc)?.let{return it}
+                return null
+            }
+            layout(960,435)
+            assertTrue(view.pixels.width>100&&view.preview.width>100)
+            val brush=find(view,"Кисть")!!;assertTrue(brush.width>=40)
+            assertTrue(find(view,"Левая рука")!!.performClick());assertEquals(SkinPart.LEFT_ARM,state.part)
+            assertTrue(find(view,"Ластик")!!.performClick());assertEquals(SkinTool.ERASER,state.tool)
+            layout(360,720)
+            assertTrue(view.pixels.width>100)
+            assertTrue(find(view,"Ластик")!!.performClick())
+            assertNotNull(find(view,"Экспорт PNG"))
+        }finally{PrismAppearance.save(activity,old);controller.pause().stop().destroy()}
+    }
     @Test fun realNativeCanvasesPaintPixelsAndRotateAndPaintOnModel(){
         val controller=Robolectric.buildActivity(Activity::class.java).setup()
         val activity=controller.get();activity.setTheme(R.style.AppTheme)

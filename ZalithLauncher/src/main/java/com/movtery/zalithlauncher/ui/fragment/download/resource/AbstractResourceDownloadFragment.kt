@@ -55,6 +55,7 @@ abstract class AbstractResourceDownloadFragment(
     private val recommendedPlatform: Platform = Platform.CURSEFORGE
 ) : FragmentWithAnim(R.layout.fragment_download_resource) {
     private lateinit var binding: FragmentDownloadResourceBinding
+    private var refreshProviderButtons:(()->Unit)?=null
     private var dotcraftPreview:com.movtery.zalithlauncher.ui.dotcraft.PrismResourcePreview?=null
 
     private lateinit var mPlatformAdapter: ObjectSpinnerAdapter<Platform>
@@ -167,6 +168,7 @@ abstract class AbstractResourceDownloadFragment(
             setSpinnerListener<Platform>(platformSpinner) {
                 if (mCurrentPlatform == it) return@setSpinnerListener
                 mCurrentPlatform = it
+                refreshProviderButtons?.invoke()
                 if (it == Platform.CURSEFORGE && !CurseForgeCredentials.isConfigured()) {
                     onCurseForgeError(R.string.cf_not_configured)
                     CurseForgeUi.chooseWithoutKey(requireContext()) { if (isAdded && mCurrentPlatform == Platform.CURSEFORGE) search() }
@@ -221,6 +223,9 @@ abstract class AbstractResourceDownloadFragment(
         binding.operateMainLayout.setBackgroundColor(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TABLE)
         binding.searchView.background=ui.clickBox(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.SELECT,com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.BLUE)
         if(ui.modern)com.movtery.zalithlauncher.ui.dotcraft.PrismResourceBrowserAppearance.apply(binding)
+        if(ui.nova)refreshProviderButtons=com.movtery.zalithlauncher.ui.dotcraft.PrismResourceBrowserAppearance.providers(binding,{mCurrentPlatform}){provider->
+            if(provider!=mCurrentPlatform)mPlatformAdapter.notifyItemSelected(provider.ordinal)
+        }
         mInfoAdapter.onPreview={item,open->
             binding.operateMainLayout.visibility=View.GONE;preview.visibility=View.VISIBLE
             binding.filterToggle.isSelected=false
@@ -263,6 +268,7 @@ abstract class AbstractResourceDownloadFragment(
         mTaskInProgress=null
         mInfoAdapter.onPreview=null
         dotcraftPreview=null
+        refreshProviderButtons=null
         super.onDestroyView()
     }
 
@@ -284,7 +290,7 @@ abstract class AbstractResourceDownloadFragment(
             val change=error != ERROR_INTERNAL
             statusText.text=message+"\n\n"+getString(if(change)R.string.prism_browser_change_filters else R.string.prism_browser_retry)
             statusText.setOnClickListener {
-                if(change){binding.operateMainLayout.visibility=View.VISIBLE;dotcraftPreview?.visibility=View.GONE}
+                if(change){binding.operateMainLayout.visibility=View.VISIBLE;dotcraftPreview?.visibility=View.GONE;if(com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance.isNova(requireContext()))binding.root.setInspectorVisible(true)}
                 else search()
             }
         }

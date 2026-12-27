@@ -12,7 +12,7 @@ import com.movtery.zalithlauncher.feature.skins.*
 /** Compact native editor: both canvases in landscape, tabs on narrow screens. */
 class SkinStudioView(
     context:Context, val document:SkinDocument, val state:SkinEditState,
-    private val actions:Actions
+    private val actions:Actions, private val workspace:Boolean=false
 ):LinearLayout(context){
     interface Actions{
         fun createNew()
@@ -52,6 +52,21 @@ class SkinStudioView(
     private lateinit var previewTitle:TextView
     private val toolButtons=linkedMapOf<SkinTool,Button>()
     private var wide=false
+    private var novaDocked=false
+    private lateinit var fileRow:LinearLayout
+    private lateinit var toolRow:LinearLayout
+    private lateinit var controlRow:LinearLayout
+    private lateinit var resetViewButton:Button
+    private val toolRail=ui.col()
+    private val inspector=ui.col()
+    private val inspectorScroll=ScrollView(context).apply{isVerticalScrollBarEnabled=true;addView(inspector,FrameLayout.LayoutParams(-1,-2))}
+    private val partChoices=linkedMapOf<SkinPart,Button>()
+    private val paletteRows=ArrayList<LinearLayout>()
+    private lateinit var colorGroup:LinearLayout
+    private lateinit var optionGroup:LinearLayout
+    private lateinit var partGroup:LinearLayout
+    private lateinit var paletteGroup:LinearLayout
+    private var dockingInitialized=false
     private var showPreview=false
     private var busy=false
     private var initialized=false
@@ -87,8 +102,8 @@ class SkinStudioView(
         header.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(23),ui.dp(23)))
         header.addView(ui.text(tr("Skin Studio","Студия скинов"),15,DesktopUi.TEXT,true).apply{setPadding(ui.dp(8),0,0,0)},LayoutParams(0,-1,1f))
         val close=ui.button(tr("Close","Закрыть")){actions.close()};header.addView(close,LayoutParams(-2,ui.dp(34)));buttons+=close
-        addView(header,LayoutParams(-1,ui.dp(36)))
-        val file=strip()
+        if(!workspace)addView(header,LayoutParams(-1,ui.dp(36)))
+        val file=strip();fileRow=file
         val fileMenu=button(file,tr("File ▾","Файл ▾")){}
         fileMenu.setOnClickListener {
             if(!busy)PrismMenu.show(fileMenu,tr("File","Файл"),listOf(
@@ -100,8 +115,9 @@ class SkinStudioView(
             ),280)
         }
         fileButtons+=fileMenu
-        fileButtons+=button(file,tr("Save copy","Сохранить копию"),true){actions.save()}
-        fileButtons+=button(file,tr("Export PNG","Экспорт PNG")){actions.export()}
+        fileButtons+=button(file,tr("Save copy","Сохранить копию"),!ui.nova){actions.save()}
+        fileButtons+=button(file,tr("Export PNG","Экспорт PNG"),ui.nova){actions.export()}
+        if(ui.nova)fileButtons+=button(file,tr("Import PNG","Импорт PNG")){actions.importPng()}
 
         val selection=strip()
         modeButton=button(selection,"2D"){showPreview=!showPreview;layoutPanels(wide);refresh()}
@@ -127,21 +143,39 @@ class SkinStudioView(
         panels.addView(previewPanel,LayoutParams(0,-1,1f).apply{marginStart=ui.dp(3)})
         addView(panels,LayoutParams(-1,0,1f))
 
-        val tools=strip()
+        val tools=strip();toolRow=tools
         for(t in SkinTool.entries)toolButtons[t]=button(tools,toolName(t)){state.tool=t;refresh()}
         undoButton=button(tools,tr("Undo","Отменить")){brush.end();document.undo();refresh()}
         redoButton=button(tools,tr("Redo","Повторить")){brush.end();document.redo();refresh()}
         sizeButton=button(tools,""){choose(tr("Brush size","Размер кисти"),(1..5).map{"$it × $it px"},state.size-1){state.size=it+1}}
         mirrorButton=button(tools,tr("Mirror","Зеркало")){state.mirror=!state.mirror;refresh()}
-        val controls=strip()
+        val controls=strip();controlRow=controls
         colorButton=button(controls,""){showColors()}
         paintButton=button(controls,""){state.paint3D=!state.paint3D;if(state.paint3D)showPreview=true;layoutPanels(wide);refresh()}
         outerButton=button(controls,""){state.outerVisible=!state.outerVisible;if(!state.outerVisible)state.layer=SkinLayer.BASE;refresh()}
-        button(controls,tr("Reset view","Сброс вида")){state.yaw=25f;state.pitch=-10f;state.zoom=1f;refresh()}
+        resetViewButton=button(controls,tr("Reset view","Сброс вида")){state.yaw=25f;state.pitch=-10f;state.zoom=1f;refresh()}
         val colors=intArrayOf(0xff000000.toInt(),0xffffffff.toInt(),0xffafbbc0.toInt(),0xff5e6671.toInt(),0xffeac39a.toInt(),0xff894c34.toInt(),0xffdd4343.toInt(),0xffffac41.toInt(),0xffeacb4c.toInt(),0xff62bd64.toInt(),0xff21b8c2.toInt(),0xff367ce1.toInt(),0xff7959d6.toInt(),0xffd4699b.toInt())
         for(color in colors){
             val swatch=View(context).apply{background=ui.box(color,DesktopUi.EDGE,2);isClickable=true;isFocusable=true;contentDescription=hex(color);setOnClickListener{state.color=color;state.tool=SkinTool.BRUSH;refresh()}}
             controls.addView(swatch,LayoutParams(ui.dp(30),-1).apply{setMargins(ui.dp(2),ui.dp(3),ui.dp(2),ui.dp(3))});swatchButtons+=swatch
+        }
+        if(ui.nova){
+            toolRail.setPadding(ui.dp(2),ui.dp(3),ui.dp(2),ui.dp(3));toolRail.background=ui.modernBox(DesktopUi.NOVA_SURFACE,10)
+            inspector.setPadding(ui.dp(5),ui.dp(2),ui.dp(4),ui.dp(7))
+            colorGroup=ui.group(inspector,tr("Color","Цвет"))
+            paletteGroup=ui.col();colorGroup.addView(paletteGroup,LayoutParams(-1,-2))
+            repeat((swatchButtons.size+3)/4){
+                val row=ui.row();paletteRows.add(row);paletteGroup.addView(row,LayoutParams(-1,ui.dp(34)))
+            }
+            partGroup=ui.group(inspector,tr("Body part","Часть тела"))
+            SkinPart.entries.forEach{part->
+                val b=ui.button(partName(part)){brush.end();state.part=part;state.atlas=false;refresh()}.apply{
+                    gravity=Gravity.START or Gravity.CENTER_VERTICAL;contentDescription=partName(part);minimumHeight=ui.dp(40)
+                    setPadding(ui.dp(7),0,ui.dp(6),0)
+                };partChoices[part]=b;partGroup.addView(b,LayoutParams(-1,ui.dp(40)))
+            }
+            optionGroup=ui.group(inspector,tr("Brush & preview","Кисть и просмотр"))
+            dockingInitialized=true
         }
         status=ui.text("",11,DesktopUi.MUTED).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;setPadding(ui.dp(8),0,ui.dp(5),0)}
         addView(status,LayoutParams(-1,ui.dp(21)))
@@ -153,7 +187,8 @@ class SkinStudioView(
             val w=MeasureSpec.getSize(wSpec)/resources.displayMetrics.density
             val h=MeasureSpec.getSize(hSpec)/resources.displayMetrics.density
             val value=w>=560f&&w>=h*1.12f
-            if(value!=wide){wide=value;layoutPanels(wide);refresh()}
+            val dock=ui.nova&&value&&w>=645f
+            if(value!=wide||dock!=novaDocked){wide=value;if(ui.nova)arrangeNova(dock);layoutPanels(wide);refresh()}
         }
         super.onMeasure(wSpec,hSpec)
     }
@@ -161,7 +196,44 @@ class SkinStudioView(
         wide=both;modeButton.visibility=if(both)GONE else VISIBLE
         editPanel.visibility=if(both||!showPreview)VISIBLE else GONE
         previewPanel.visibility=if(both||showPreview)VISIBLE else GONE
-        previewPanel.layoutParams=LayoutParams(0,-1,1f).apply{marginStart=if(both)ui.dp(3)else 0}
+        editPanel.layoutParams=LayoutParams(0,-1,if(novaDocked)1.25f else 1f)
+        previewPanel.layoutParams=LayoutParams(0,-1,if(novaDocked).8f else 1f).apply{marginStart=if(both)ui.dp(7)else 0}
+    }
+    private fun detach(v:View){(v.parent as? android.view.ViewGroup)?.removeView(v)}
+    private fun dockButton(v:Button,target:LinearLayout,height:Int=42){
+        detach(v);target.addView(v,LayoutParams(-1,ui.dp(height)).apply{bottomMargin=ui.dp(3)})
+    }
+    private fun stripButton(v:View,target:LinearLayout,w:Int=-2){
+        detach(v);target.addView(v,LayoutParams(if(w<0)-2 else ui.dp(w),-1).apply{setMargins(ui.dp(2),ui.dp(2),ui.dp(2),ui.dp(2))})
+    }
+    private fun arrangeNova(docked:Boolean){
+        if(!dockingInitialized||novaDocked==docked)return
+        novaDocked=docked
+        fun stripVisibility(row:LinearLayout,show:Boolean){(row.parent as? View)?.visibility=if(show)VISIBLE else GONE}
+        if(docked){
+            panels.addView(toolRail,0,LayoutParams(ui.dp(48),-1).apply{marginEnd=ui.dp(6)})
+            panels.addView(inspectorScroll,LayoutParams(ui.dp(176),-1).apply{marginStart=ui.dp(7)})
+            toolButtons.values.forEach{dockButton(it,toolRail,44)}
+            stripButton(undoButton,fileRow);stripButton(redoButton,fileRow)
+            detach(colorButton);colorGroup.addView(colorButton,0,LayoutParams(-1,ui.dp(40)))
+            swatchButtons.forEachIndexed{i,v->detach(v);paletteRows[i/4].addView(v,LayoutParams(0,-1,1f).apply{setMargins(ui.dp(2),ui.dp(3),ui.dp(2),ui.dp(3))})}
+            listOf(sizeButton,mirrorButton,paintButton,outerButton,resetViewButton).forEach{dockButton(it,optionGroup)}
+            partButton.visibility=GONE
+            stripVisibility(toolRow,false);stripVisibility(controlRow,false)
+        }else{
+            detach(toolRail);detach(inspectorScroll)
+            toolButtons.values.forEach{stripButton(it,toolRow)}
+            listOf(undoButton,redoButton,sizeButton,mirrorButton).forEach{stripButton(it,toolRow)}
+            listOf(colorButton,paintButton,outerButton,resetViewButton).forEach{stripButton(it,controlRow)}
+            swatchButtons.forEach{stripButton(it,controlRow,30)}
+            partButton.visibility=VISIBLE;stripVisibility(toolRow,true);stripVisibility(controlRow,true)
+        }
+    }
+    private fun toolIcon(t:SkinTool):Int=when(t){
+        SkinTool.BRUSH->R.drawable.nova_brush
+        SkinTool.ERASER->R.drawable.nova_eraser
+        SkinTool.FILL->R.drawable.nova_fill
+        SkinTool.PICKER->R.drawable.nova_picker
     }
     private fun partName(p:SkinPart)=when(p){
         SkinPart.HEAD->tr("Head","Голова")
@@ -206,7 +278,20 @@ class SkinStudioView(
         label(faceButton,faceName(state.face))
         label(layerButton,if(state.layer==SkinLayer.BASE)tr("Base layer","Основа")else tr("Outer layer","Внешний слой"),state.layer==SkinLayer.OUTER)
         label(atlasButton,tr("Atlas","Развёртка"),state.atlas)
-        toolButtons.forEach{(tool,b)->label(b,toolName(tool),state.tool==tool)}
+        toolButtons.forEach{(tool,b)->
+            if(novaDocked){
+                if(b.text.isNotEmpty()||b.isSelected!=(state.tool==tool)){
+                    b.isSelected=state.tool==tool;b.background=ui.flatRow(b.isSelected);b.text=""
+                }
+                b.contentDescription=toolName(tool);b.tooltipText=toolName(tool)
+                b.setCompoundDrawablesWithIntrinsicBounds(0,toolIcon(tool),0,0)
+                b.gravity=Gravity.CENTER;b.setPadding(0,ui.dp(8),0,0)
+            }else{
+                label(b,toolName(tool),state.tool==tool)
+                b.setCompoundDrawablesWithIntrinsicBounds(0,0,0,0);b.setPadding(ui.dp(8),0,ui.dp(8),0)
+            }
+        }
+        partChoices.forEach{(part,b)->if(b.isSelected!=(state.part==part)){b.isSelected=state.part==part;b.background=ui.flatRow(b.isSelected)};b.gravity=Gravity.START or Gravity.CENTER_VERTICAL;b.isEnabled=!busy}
         label(sizeButton,"${state.size} px")
         label(mirrorButton,tr("Mirror","Зеркало"),state.mirror)
         if(colorButton.text.toString()!=hex(state.color)){

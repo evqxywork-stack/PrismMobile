@@ -1,3 +1,11 @@
+# Prism Mobile 0.10.22 Beta — Nova workspace
+
+- Rebuilt the primary library into a full-width list with per-instance Play, Edit and context actions. The selected instance is verified before dispatch; grid mode retains a compact action dock rather than a placeholder cover pane.
+- Consistent main navigation across the library, catalog, settings and Skin Studio. Top-level switches return to the real launcher root, and settings categories become horizontal tabs or a compact chooser.
+- Launcher preferences are collected into adaptive columns, with scale and icon editors opened from concise rows. Real Java, graphics, downloads, game and overlay settings remain accessible.
+- Skin Studio uses the real shared pixel document and native 3D preview, with docked tools, swatches, part selection and editor controls on wide screens, and the original functional controls on narrow screens.
+- Direct provider choices, local import and version actions in the catalog; project artwork comes from the actual provider. Existing settings, game engine, worlds and signing identity are preserved.
+
 # Prism Mobile 0.10.21 Beta — Nova mobile design
 
 - A distinct dark blue-graphite mobile workspace: 22dp pill commands, rounded navigation selections, softened modal surfaces, native ripple and short pressed feedback respecting Android animation settings.

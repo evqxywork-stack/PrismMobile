@@ -112,7 +112,13 @@ class PrismWindowsVisualTest {
         val f=SettingsFragment().apply{arguments=Bundle().apply{putInt("dotcraft_settings_page",0);putInt("dotcraft_settings_subtab",1)}}
         val v=attach(a,f)
         assertNotNull(find(v,"Launcher interface scale"))
-        assertNotNull(find(v,"Apply interface scale"))
+        if(PrismAppearance.isNova(a)){
+            assertTrue(find(v,"Launcher interface scale")!!.performClick())
+            shadowOf(Looper.getMainLooper()).idle()
+            val dialog=org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+            assertNotNull(find(dialog.window!!.decorView,"Apply interface scale"))
+            dialog.dismiss()
+        }else assertNotNull(find(v,"Apply interface scale"))
         assertNotNull(find(v,"Window spacing"))
         render("settings-scale-control",v,800,460)
     }
@@ -224,9 +230,16 @@ class PrismWindowsVisualTest {
         render("launcher-folders-menu-ru",folders.contentView,folders.width,folders.height)
         folders.dismiss()
         val help=home.menuAnchor("help")
-        assertTrue(help.performClick())
-        shadowOf(Looper.getMainLooper()).idle()
-        val first=PrismMenu.active(help)!!
+        fun openHelp():PrismMenu{
+            assertTrue(help.performClick());shadowOf(Looper.getMainLooper()).idle()
+            val first=PrismMenu.active(help)!!
+            if(PrismAppearance.isNova(a)&&help===home.menuAnchor("more_tools")){
+                assertTrue(find(first.contentView,"Справка")!!.performClick());shadowOf(Looper.getMainLooper()).idle()
+                return PrismMenu.active(help)!!
+            }
+            return first
+        }
+        val first=openHelp()
         assertTrue(first.isShowing)
         render("launcher-help-menu-ru",first.contentView,first.width,first.height)
         assertTrue(find(first.contentView,"Быстрые инструменты и диагностика")!!.performClick())
@@ -236,9 +249,7 @@ class PrismWindowsVisualTest {
         assertNotNull(find(quick.contentView,"Копировать сведения об устройстве"))
         render("launcher-quick-tools-menu-ru",quick.contentView,quick.width,quick.height)
         quick.dismiss()
-        assertTrue(help.performClick())
-        shadowOf(Looper.getMainLooper()).idle()
-        val portable=PrismMenu.active(help)!!
+        val portable=openHelp()
         assertTrue(find(portable.contentView,"Перенос между устройствами")!!.performClick())
         a.supportFragmentManager.executePendingTransactions()
         shadowOf(Looper.getMainLooper()).idle()
@@ -282,7 +293,11 @@ class PrismWindowsVisualTest {
         val anchor=home.menuAnchor("help")
         assertTrue(anchor.performClick())
         shadowOf(Looper.getMainLooper()).idle()
-        val menu=PrismMenu.active(anchor)!!
+        var menu=PrismMenu.active(anchor)!!
+        if(PrismAppearance.isNova(a)&&anchor===home.menuAnchor("more_tools")){
+            assertTrue(find(menu.contentView,"Справка")!!.performClick());shadowOf(Looper.getMainLooper()).idle()
+            menu=PrismMenu.active(anchor)!!
+        }
         assertTrue(menu.width<560)
         assertTrue(menu.height<360)
         render("launcher-help-menu-ru-narrow",menu.contentView,menu.width,menu.height)
@@ -294,6 +309,29 @@ class PrismWindowsVisualTest {
         assertTrue(settings is SettingsFragment)
         assertEquals(1,settings!!.arguments!!.getInt("dotcraft_settings_subtab"))
         assertFalse(menu.isShowing)
+    }
+
+    @Test fun novaTopLevelNavigationReturnsToRootWithoutSiblingBackStack(){
+        val a=setup(960,435,"ru")
+        val previous=PrismAppearance.get(a);PrismAppearance.save(a,PrismAppearance.Mode.NOVA)
+        try{
+            a.setContentView(FrameLayout(a).apply{id=R.id.container_fragment})
+            val fm=a.supportFragmentManager
+            val main=net.kdt.pojavlaunch.fragments.MainMenuFragment()
+            fm.beginTransaction().add(R.id.container_fragment,main,net.kdt.pojavlaunch.fragments.MainMenuFragment.TAG)
+                .addToBackStack(net.kdt.pojavlaunch.fragments.MainMenuFragment.TAG).commit()
+            fm.executePendingTransactions();shadowOf(Looper.getMainLooper()).idle()
+            val home=main.requireView() as PrismHomeView
+            render("nova-workspace-home-ru",home,960,435)
+            assertTrue(home.menuAnchor("settings").performClick());fm.executePendingTransactions()
+            val settings=fm.findFragmentById(R.id.container_fragment) as SettingsFragment
+            val view=settings.requireView()
+            render("nova-workspace-settings-ru",view,960,435)
+            assertTrue(find(view,"Играть")!!.isShown)
+            assertTrue(find(view,"Играть")!!.performClick());fm.executePendingTransactions()
+            assertSame(main,fm.findFragmentById(R.id.container_fragment))
+            assertEquals(1,fm.backStackEntryCount)
+        }finally{PrismAppearance.save(a,previous)}
     }
 
     @Test fun controlManagerRussianUsesRealLayoutsSearchAndActions() {
