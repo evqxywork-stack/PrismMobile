@@ -17,7 +17,7 @@ Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/Z
 
 | | |
 | --- | --- |
-| **Two interfaces** | Classic Prism-inspired layout and a modern mobile layout; adjustable UI scale, instance search, groups and favorites. |
+| **Nova / Split, Classic and Next** | Default graphite-and-silver Nova, optional Classic and personalized Next workspace; adaptive UI scale, instance search, groups and favorites. |
 | **Instance management** | Separate instances, mod loaders, Modrinth modpack import, mod/resource/shader management and backups. |
 | **Graphics and performance** | Custom resolution and stretch mode, rendering profiles, runtime and GPU driver selection, FPS/RAM monitoring and an optional adaptive GL resolution mode. |
 | **Gameplay capture** | Game-only recording with internal audio on compatible Android devices, selectable codec and bitrate, up to 120 FPS where supported, and short instant replays. |
