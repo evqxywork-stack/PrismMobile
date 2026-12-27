@@ -100,10 +100,23 @@ object PrismSettingsSearch {
 
 
     private fun normalize(text:String)=text.lowercase(Locale.ROOT).replace('ё','е')
-    fun match(query:String):List<Entry> {
+    fun match(query:String,nova:Boolean=false):List<Entry> {
+        val available=if(nova)this.entries.filter{it.en!="Automatic runtime selection"}.map{entry->
+            when(entry.en){
+                "Mobile options"->entry.copy(en="Power and thermal settings",ru="Питание и нагрев",aliases="battery energy thermal fps батарея профиль нагрев")
+                "Java runtime"->entry.copy(aliases=entry.aliases+" autodetect auto автоподбор спрашивать автоматический подбор")
+                else->entry
+            }
+        }+listOf(
+            e(4,0,"Display refresh rate","Частота экрана","60 90 120 Hz герц"),
+            e(2,0,"Memory recommendation","Подбор ОЗУ","heap ram память"),
+            e(5,0,"Advanced sensitivity","Расширенная чувствительность","ось мышь гироскоп"),
+            e(8,1,"Storage health","Состояние хранилища","cache cleanup"),
+            e(8,1,"Settings backup","Резервная копия настроек","export import")
+        )else this.entries
         val terms=normalize(query).trim().split(Regex("\\s+")).filter{it.isNotBlank()}
-        if(terms.isEmpty())return entries
-        return entries.filter { entry -> terms.all{normalize(entry.en+" "+entry.ru+" "+entry.aliases).contains(it)} }
+        if(terms.isEmpty())return available.distinctBy{it.en}
+        return available.distinctBy{it.en}.filter { entry -> terms.all{normalize(entry.en+" "+entry.ru+" "+entry.aliases).contains(it)} }
             .sortedByDescending { entry ->
                 val q=normalize(query).trim()
                 when {normalize(entry.en)==q||normalize(entry.ru)==q->3
@@ -116,14 +129,30 @@ object PrismSettingsSearch {
     private val pageIcons=listOf(R.drawable.prism_mobile_mark,R.drawable.dc_prism_minecraft,R.drawable.dc_prism_java,
         R.drawable.dc_prism_language,R.drawable.dc_prism_settings,R.drawable.dc_prism_instance_settings,
         R.drawable.dc_prism_accounts,R.drawable.dc_prism_about)
+    /** Stable legacy entry IDs; Nova shows the actual new destination. */
+    fun destination(e:Entry,nova:Boolean):Pair<Int,Int> {
+        if(!nova)return e.page to e.tab
+        return when {
+            e.en in setOf("Folders","Instances","Mods","Download cache","Storage health","Settings backup")->8 to 1
+            e.en in setOf("CurseForge","Number of concurrent tasks","Download source","Cache resource images","Verify libraries","Verify version manifest")->8 to 0
+            e.en in setOf("Show FPS overlay","Show memory overlay","Performance monitor","Floating settings button","Overlay refresh rate")->9 to 0
+            e.en in setOf("Render resolution","Sustained performance","VSync","Alternative rendering surface")->4 to 0
+            e.en=="Close launcher after startup"->0 to 0
+            e.en=="Touch controller vibration"->5 to 0
+            e.en=="Mobile options"||e.en=="Power and thermal settings"->1 to 0
+            else->e.page to e.tab
+        }
+    }
     private fun breadcrumb(ui:DesktopUi,e:Entry):String {
-        val page=pageNames[e.page].let{ui.tr(it.first,it.second)}
-        val tab=when(e.page){
-            0->listOf("Features" to "Функции","User Interface" to "Интерфейс","Console" to "Консоль")
-            1->listOf("General" to "Общие","Tweaks" to "Дополнительно")
+        val (pageId,tabId)=destination(e,ui.nova)
+        val page=when(pageId){8->ui.tr("Downloads & storage","Загрузки и файлы");9->ui.tr("HUD & overlay","Оверлей");else->pageNames[pageId].let{ui.tr(it.first,it.second)}}
+        val tab=when(pageId){
+            0->listOf((if(ui.nova)"General" to "Общие" else "Features" to "Функции"),"User Interface" to "Интерфейс","Console" to "Консоль")
+            1->if(ui.nova)emptyList()else listOf("General" to "Общие","Tweaks" to "Дополнительно")
             2->listOf("General" to "Общие","Management" to "Управление")
+            8->listOf("Downloads" to "Загрузки","Folders" to "Папки")
             else-> emptyList()
-        }.getOrNull(e.tab)
+        }.getOrNull(tabId)
         return if(tab==null)page else page+"  ›  "+ui.tr(tab.first,tab.second)
     }
     fun show(ui:DesktopUi, select:(Entry)->Unit):AlertDialog {
@@ -142,7 +171,7 @@ object PrismSettingsSearch {
             .setView(content).setNegativeButton(android.R.string.cancel,null).create()
         fun render(){
             results.removeAllViews()
-            val found=match(input.text.toString())
+            val found=match(input.text.toString(),ui.nova)
             count.text=ui.tr("Results: ","Найдено: ")+found.size
             if(found.isEmpty())results.addView(ui.emptyState(ui.tr("No matching settings","Ничего не найдено")))
             found.forEachIndexed{i,e->
@@ -151,7 +180,7 @@ object PrismSettingsSearch {
                     background=ui.clickBox(if(i%2==0)DesktopUi.TABLE else DesktopUi.ALT,DesktopUi.EDGE)
                     minimumHeight=ui.dp(49);contentDescription=e.title(ui);setOnClickListener{dialog.dismiss();select(e)}
                 }
-                row.addView(ImageView(ui.context).apply{setImageResource(pageIcons[e.page]);scaleType=ImageView.ScaleType.FIT_CENTER},LinearLayout.LayoutParams(ui.dp(24),ui.dp(24)).apply{marginEnd=ui.dp(9)})
+                row.addView(ImageView(ui.context).apply{setImageResource(ui.iconRes(when(destination(e,ui.nova).first){8->R.drawable.nova_folder;9->R.drawable.nova_meter;else->pageIcons[e.page]}));scaleType=ImageView.ScaleType.FIT_CENTER},LinearLayout.LayoutParams(ui.dp(24),ui.dp(24)).apply{marginEnd=ui.dp(9)})
                 val labels=ui.col();labels.addView(ui.text(e.title(ui),13,DesktopUi.TEXT,true));labels.addView(ui.text(breadcrumb(ui,e),11,DesktopUi.MUTED))
                 row.addView(labels,LinearLayout.LayoutParams(0,-2,1f));row.addView(ui.text("›",18,DesktopUi.BLUE),LinearLayout.LayoutParams(ui.dp(16),-2))
                 results.addView(row,LinearLayout.LayoutParams(-1,-2))
@@ -170,7 +199,8 @@ object PrismSettingsSearch {
             if(v is ViewGroup)for(i in 0 until v.childCount)find(v.getChildAt(i),label)?.let{return it}
             return null
         }
-        val target=find(root,entry.title(ui))?:find(root,entry.en)?:entry.fallback(ui).takeIf{it.isNotBlank()}?.let{find(root,it)}?:return false
+        val target=find(root,entry.title(ui))?:find(root,entry.en)?:(if(ui.nova&&entry.en=="Render resolution")find(root,"Custom game resolution")else null)
+            ?:entry.fallback(ui).takeIf{it.isNotBlank()}?.let{find(root,it)}?:return false
         target.doOnLayout {
             target.post{
                 if(!target.isAttachedToWindow)return@post

@@ -88,6 +88,15 @@ class PrismSettingsUpgradeTest {
             render("prism-global-monitor-settings-ru.png",root,800,400)
         } finally {GameMonitorSettings.scale.put(previous).save();ctl.pause().stop().destroy()}
     }
+    @Test fun novaSettingsIndexMatchesLogicalGroups(){
+        fun target(name:String)=PrismSettingsSearch.destination(PrismSettingsSearch.match(name,true).first(),true)
+        assertEquals(9 to 0,target("Мониторинг производительности"))
+        assertEquals(4 to 0,target("Разрешение рендера"))
+        assertEquals(8 to 0,target("Проверка библиотек"))
+        assertEquals(8 to 1,target("Папки"))
+        assertEquals(5 to 0,target("Вибрация контроллера"))
+        assertEquals(0 to 0,target("Закрывать лаунчер после запуска"))
+    }
     @Test fun searchIndexIsBilingualAndJavaInventoryDoesNotInventInstallations(){
         assertEquals("Renderer",PrismSettingsSearch.match("vulkan zink").first().en)
         assertTrue(PrismSettingsSearch.match("мертвая зона").any{it.en=="Gamepad dead zone"})

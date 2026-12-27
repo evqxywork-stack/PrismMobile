@@ -60,7 +60,7 @@ class GameResolutionControlTest {
         ContextExecutor.setActivity(host)
         Tools.currentDisplayMetrics = host.resources.displayMetrics
         val fragment = SettingsFragment().apply {
-            arguments = Bundle().apply { putInt("dotcraft_settings_page", 1) }
+            arguments = Bundle().apply { putInt("dotcraft_settings_page", if(PrismAppearance.isNova(ApplicationProvider.getApplicationContext<Application>())) 4 else 1) }
         }
         host.supportFragmentManager.beginTransaction().replace(9876, fragment).commitNow()
         shadowOf(Looper.getMainLooper()).idle()

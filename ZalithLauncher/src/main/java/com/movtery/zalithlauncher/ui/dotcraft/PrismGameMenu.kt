@@ -172,9 +172,14 @@ object PrismGameMenu {
             section(ui,ui.tr("In-game monitor and button","Мониторинг и кнопка меню"),R.drawable.dc_prism_settings)
         )
         fun put(page:Int,vararg views:View){for(v in views)addExisting(ui,panels[page],v,icons)}
-        put(0,b.reloadResources,b.reloadResourcesHint,b.logOutput,b.sendCustomKey)
+        if(ui.nova){
+            put(0,b.logOutput)
+            ui.settingAction(panels[0],ui.tr("FPS benchmark","Тест производительности FPS")){benchmark.run()}
+            subsection(ui,panels[0],ui.tr("Troubleshooting","Устранение неполадок"),R.drawable.dc_prism_refresh)
+            put(0,b.reloadResources,b.reloadResourcesHint,b.sendCustomKey)
+        }else put(0,b.reloadResources,b.reloadResourcesHint,b.logOutput,b.sendCustomKey)
         b.reloadResourcesHint.textSize=12f;b.reloadResourcesHint.setTextColor(DesktopUi.MUTED)
-        ui.addButton(panels[0],ui.tr("FPS benchmark","Тест производительности FPS")){benchmark.run()}
+        if(!ui.nova)ui.addButton(panels[0],ui.tr("FPS benchmark","Тест производительности FPS")){benchmark.run()}
         subsection(ui,panels[0],ui.tr("Game session","Игровая сессия"),R.drawable.dc_prism_launch)
         put(0,b.forceClose)
         put(1,b.resolutionScalerLayout)
@@ -228,7 +233,7 @@ object PrismGameMenu {
                     tabs[i].background=if(ui.modern) {
                         val fill=if(i==index)DesktopUi.MODERN_SELECTED else Color.TRANSPARENT
                         android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x18FFFFFF),
-                            ui.modernBox(fill,10,if(i==index)ui.accent else fill),null)
+                            ui.modernBox(fill,if(ui.nova)6 else 10,if(i==index&&!ui.nova)ui.accent else fill),null)
                     }else ui.tabBox(i==index)
                     tabs[i].setTextColor(if(i==index)DesktopUi.TEXT else DesktopUi.MUTED)
                     tabs[i].isSelected=i==index

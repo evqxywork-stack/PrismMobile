@@ -90,8 +90,8 @@ class PrismModernHomeTest {
             tap(home,find(home,"Fabric 1.21.11")!!,.12f);assertEquals("fabric",selections.last())
             tap(home,find(home,"Играть: Fabric 1.21.11")!!);assertEquals("launch",actions.last())
             tap(home,find(home,"Действия: Fabric 1.21.11")!!);assertEquals("context:fabric",actions.last())
-            assertFalse(home.menuAnchor("kill").isEnabled)
-            assertNotSame(home,home.menuAnchor("launch_options"));assertNotSame(home,home.menuAnchor("export_options"))
+            tap(home,home.menuAnchor("instance_more"));assertEquals("instance_more",actions.last())
+            assertNotSame(home,home.menuAnchor("launch_options"));assertSame(home,home.menuAnchor("export_options"))
             val search=find(home,"Поиск сборок…") as EditText
             search.setText("Forge");measure(home,960,435)
             assertNull(find(home,"Fabric 1.21.11"));assertNotNull(find(home,"Forge 1.20.1"))

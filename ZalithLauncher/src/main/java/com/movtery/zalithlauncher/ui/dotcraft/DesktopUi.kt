@@ -122,10 +122,20 @@ class DesktopUi(val context: Context) {
     fun button(value:String, primary:Boolean=false, action:()->Unit) = AppCompatButton(context).apply {
         if(modern)setTag(com.movtery.zalithlauncher.R.id.prism_native_widget,true)
         isAllCaps=false; text=value; setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),intArrayOf(MUTED,if(modern&&primary)MODERN_INK else TEXT)));textSize=13f;typeface=regular;includeFontPadding=false;minHeight=0;minimumHeight=0;minWidth=0;minimumWidth=0;
-        gravity=Gravity.CENTER;maxLines=3;ellipsize=TextUtils.TruncateAt.END;setPadding(dp(10),dp(4),dp(10),dp(4));backgroundTintList=null;stateListAnimator=null;elevation=0f;background=commandBox(primary);setOnClickListener{action()}
+        gravity=Gravity.CENTER;maxLines=if(nova)4 else 3;ellipsize=TextUtils.TruncateAt.END;setPadding(dp(10),dp(4),dp(10),dp(4));backgroundTintList=null;stateListAnimator=null;elevation=0f;background=commandBox(primary);setOnClickListener{action()}
     }
     fun rule(parent:LinearLayout){parent.addView(View(context).apply{setBackgroundColor(edge)},LinearLayout.LayoutParams(-1,dp(1)).apply{topMargin=dp(3);bottomMargin=dp(3)})}
     fun addButton(parent:LinearLayout, value:String,primary:Boolean=false,action:()->Unit):Button { val b=button(value,primary,action);b.minimumHeight=dp(if(modern)44 else if(compact)34 else 40);parent.addView(b,LinearLayout.LayoutParams(-2,-2).apply{gravity=Gravity.START;setMargins(0,dp(3),0,dp(3))});return b }
+    fun settingAction(parent:LinearLayout,label:String,action:()->Unit):Button {
+        if(!nova)return addButton(parent,label,action=action)
+        val b=button(label,false,action).apply{
+            background=flatRow();gravity=Gravity.CENTER_VERTICAL or Gravity.START
+            minimumHeight=dp(44);setPadding(dp(3),dp(5),dp(8),dp(5))
+            val arrow=context.getDrawable(com.movtery.zalithlauncher.R.drawable.nova_chevron)?.apply{setBounds(0,0,dp(16),dp(16))}
+            setCompoundDrawablesRelative(null,null,arrow,null);compoundDrawablePadding=dp(10)
+        }
+        parent.addView(b,LinearLayout.LayoutParams(-1,-2));return b
+    }
     /** A radio-style list entry for mutually exclusive choices, with a single touch target. */
     fun choiceRow(parent:LinearLayout,label:String,description:String,selected:Boolean,enabled:Boolean=true,action:()->Unit) {
         val item=row().apply {
@@ -154,6 +164,20 @@ class DesktopUi(val context: Context) {
     fun line(parent:LinearLayout,value:String){if(modern&&value.isBlank())return;parent.addView(text(value,13,MUTED).apply{setPadding(dp(2),dp(if(compact)3 else 6),dp(2),dp(if(compact)3 else 6))})}
     fun scrolling(content:View) = ScrollView(context).apply{isFillViewport=false;addView(content,FrameLayout.LayoutParams(-1,-2))}
     fun toggle(parent:LinearLayout,label:String,unit:BooleanSettingUnit) {
+        if(nova){
+            val field=androidx.appcompat.widget.SwitchCompat(context).apply{
+                setTag(com.movtery.zalithlauncher.R.id.prism_native_widget,true)
+                text=label;setTextColor(NOVA_ACCENT);textSize=13f;typeface=regular
+                includeFontPadding=false;switchPadding=dp(12);minimumHeight=dp(44)
+                setPadding(dp(2),dp(5),dp(2),dp(5));isChecked=unit.getValue()
+                val states=arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf())
+                thumbTintList=ColorStateList(states,intArrayOf(NOVA_ACCENT,NOVA_MUTED))
+                trackTintList=ColorStateList(states,intArrayOf(0xFF536E81.toInt(),0xFF383E45.toInt()))
+                setOnCheckedChangeListener{_,v->unit.put(v).save()}
+            }
+            parent.addView(field,LinearLayout.LayoutParams(-1,-2))
+            return
+        }
         val field=CheckBox(context).apply{
             text=label;setTextColor(TEXT);textSize=13f;typeface=regular;includeFontPadding=false
             buttonDrawable=context.getDrawable(com.movtery.zalithlauncher.R.drawable.dc_qt_check)
@@ -226,9 +250,10 @@ class DesktopUi(val context: Context) {
         val minus=button("−"){unit.put((unit.getValue()-step).coerceIn(min,max)).save();update()}.apply{contentDescription=tr("Decrease","Уменьшить")+" "+label}
         val plus=button("+"){unit.put((unit.getValue()+step).coerceIn(min,max)).save();update()}.apply{contentDescription=tr("Increase","Увеличить")+" "+label}
         value.setOnClickListener{val input=edit(label,unit.getValue().toString()).apply{inputType=android.text.InputType.TYPE_CLASS_NUMBER};com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(context).setTitle(label).setView(input).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->input.text.toString().toIntOrNull()?.let{unit.put(it.coerceIn(min,max)).save();update()}}.show()}
-        control.addView(minus,LinearLayout.LayoutParams(dp(40),dp(38)))
-        control.addView(value,LinearLayout.LayoutParams(0,dp(38),1f).apply{marginStart=dp(3);marginEnd=dp(3)})
-        control.addView(plus,LinearLayout.LayoutParams(dp(40),dp(38)))
+        if(nova){minus.background=flatRow();plus.background=flatRow();value.minimumHeight=dp(44)}
+        control.addView(minus,LinearLayout.LayoutParams(dp(if(nova)44 else 40),dp(if(nova)44 else 38)))
+        control.addView(value,LinearLayout.LayoutParams(0,dp(if(nova)44 else 38),1f).apply{marginStart=dp(3);marginEnd=dp(3)})
+        control.addView(plus,LinearLayout.LayoutParams(dp(if(nova)44 else 40),dp(if(nova)44 else 38)))
         settingRow(parent,label,control,180)
     }
     fun choose(parent:LinearLayout,label:String,unit:StringSettingUnit,ids:List<String>,names:List<String> = ids,currentIndex:Int=ids.indexOf(unit.getValue()),fallbackLabel:String=unit.getValue()) {

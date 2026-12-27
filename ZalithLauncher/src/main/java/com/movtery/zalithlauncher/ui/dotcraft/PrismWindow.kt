@@ -44,6 +44,9 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     var actionsRatio=.15f
     var helpAtRight=!showActions
     var footerPaddingRight=7
+    private var categorySelector:Button?=null
+    private var settingsNav=false
+    private lateinit var footerRule:View
     private var navEnabled=showNav
     private var actsEnabled=showActions
     init {
@@ -68,7 +71,8 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         panes.addView(rightScroll,LayoutParams(ui.dp(145),-1))
         addView(compactActions,LayoutParams(-1,ui.dp(57)))
         footer.gravity=Gravity.CENTER_VERTICAL;footer.setPadding(ui.dp(7),ui.dp(3),ui.dp(7),ui.dp(3));footer.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
-        addView(View(ctx).apply{setBackgroundColor(DesktopUi.EDGE)},LayoutParams(-1,ui.dp(1)))
+        footerRule=View(ctx).apply{setBackgroundColor(DesktopUi.EDGE)}
+        addView(footerRule,LayoutParams(-1,ui.dp(1)))
         footerScroll.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
         footerScroll.addView(footer,FrameLayout.LayoutParams(-2,-1))
         addView(footerScroll,LayoutParams(-1,ui.dp(if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)54 else 48)))
@@ -82,6 +86,23 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     override fun onDetachedFromWindow(){if(ui.next){animate().cancel();alpha=1f};super.onDetachedFromWindow()}
     fun inset(left:Int,right:Int,centerLeft:Int,centerRight:Int,height:Int=36){panes.setPadding(ui.dp(left),0,ui.dp(right),0);center.setPadding(ui.dp(centerLeft),0,ui.dp(centerRight),0);heading.layoutParams=LayoutParams(-1,ui.dp(if(ui.compact)maxOf(38,height-6)else maxOf(44,height)))}
     fun heading(name:String,icon:Int=0){title.text=name;if(icon!=0)pageIcon.setImageResource(ui.iconRes(icon))else pageIcon.setImageDrawable(null);pageIcon.visibility=if(icon==0)GONE else VISIBLE}
+    /** Settings have many categories: names remain visible on narrow phones via a chooser. */
+    fun settingsNavigation(){
+        settingsNav=true
+        categorySelector=ui.button(""){}.apply{gravity=Gravity.START or Gravity.CENTER_VERTICAL;visibility=GONE;minimumHeight=ui.dp(40)}
+        heading.addView(categorySelector,1,LayoutParams(0,-2,1f))
+    }
+    fun categoryMenu(label:String,items:List<PrismMenu.Item>){
+        categorySelector?.let{button->
+            button.text="$label ▾"
+            button.contentDescription=ui.tr("Settings categories","Разделы настроек")
+            button.setOnClickListener{PrismMenu.show(button,ui.tr("Settings","Настройки"),items)}
+        }
+    }
+    fun headingAction(label:String,action:()->Unit){
+        heading.addView(ui.button(label,false,action).apply{minimumHeight=ui.dp(40);contentDescription=label},LayoutParams(-2,-2).apply{marginStart=ui.dp(8)})
+    }
+    fun hideFooter(){footerRule.visibility=GONE;footerScroll.visibility=GONE}
     fun installHeader(view:View?){
         installedHeader?.let{center.removeView(it)};installedHeader=null
         if(view!=null){
@@ -177,6 +198,13 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         val w=View.MeasureSpec.getSize(wSpec)
         if(w>0){
             val compact=w<ui.dp(if(actsEnabled)530 else 430)
+            if(settingsNav){
+                val menu=w<ui.dp(590)
+                leftScroll.visibility=if(menu)GONE else VISIBLE
+                categorySelector?.visibility=if(menu)VISIBLE else GONE
+                title.visibility=if(menu)GONE else VISIBLE
+                pageIcon.visibility=if(menu)GONE else VISIBLE
+            }
             leftScroll.layoutParams.width=if(compact)ui.dp(if(ui.modern)58 else 48) else (w*navRatio).roundToInt().coerceIn(ui.dp(142),ui.dp(210))
             for(i in 0 until navigation.childCount){
                 val row=navigation.getChildAt(i) as? LinearLayout ?: continue

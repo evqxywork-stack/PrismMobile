@@ -1,3 +1,10 @@
+# Prism Mobile 0.10.20 Beta — Navigation and settings
+
+- Nova settings separate graphics, Java, input, HUD and storage/downloads, with searchable actual destinations and contextual links to mobile options.
+- Narrow windows offer a named category chooser; search is next to the page title and a duplicate footer is removed. Persistent boolean settings use native switches. Java selection offers automatic, ask-at-launch and a specific runtime in a single picker.
+- Common instance actions stay visible; occasional file/export/copy/delete actions sit under a single anchored menu. The in-game menu separates diagnostics from other commands.
+- Classic and Next remain selectable. Game engine and existing preference values are unchanged.
+
 # Prism Mobile 0.10.19 Beta — Nova / Split
 
 - New native list/detail library, silver primary actions, graphite surfaces, restrained rounded controls, and custom line navigation glyphs.

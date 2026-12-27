@@ -141,7 +141,7 @@ class PrismWindowsVisualTest {
             val own=if(root is android.widget.TextView&&root.visibility==View.VISIBLE)listOf(root)else emptyList()
             return own+if(root is ViewGroup&&root.visibility==View.VISIBLE)(0 until root.childCount).flatMap{labels(root.getChildAt(it))}else emptyList()
         }
-        listOf("Авто ▾","Автопоиск","Управление Java").forEach{expected->
+        (if(PrismAppearance.isNova(a))listOf("Авто ▾","Управление Java")else listOf("Авто ▾","Автопоиск","Управление Java")).forEach{expected->
             val button=labels(v).first{it.text.toString()==expected}
             assertEquals("compact button does not break words: $expected",1,button.layout.lineCount)
             assertEquals(0,button.layout.getEllipsisCount(0))
@@ -151,9 +151,15 @@ class PrismWindowsVisualTest {
         val setting=com.movtery.zalithlauncher.setting.AllSettings.renderer
         val oldRenderer=setting.getValue()
         setting.put("opengles2").save()
-        val graphics=find(v,"Графика")!!
-        assertTrue(graphics.isShown)
-        assertTrue(graphics.performClick())
+        if(PrismAppearance.isNova(a)){
+            val categories=find(v,"Разделы настроек")!!
+            assertTrue(categories.isShown);assertTrue(categories.performClick());shadowOf(Looper.getMainLooper()).idle()
+            val menu=PrismMenu.active(categories)!!
+            assertTrue(find(menu.contentView,"Графика")!!.performClick())
+        }else{
+            val graphics=find(v,"Графика")!!
+            assertTrue(graphics.isShown);assertTrue(graphics.performClick())
+        }
         render("settings-modern-russian-graphics",v,560,360)
         render("settings-modern-russian-graphics-wide",v,960,435)
         val field=labels(v).first{it.text.toString()=="GL4ES ▾"}

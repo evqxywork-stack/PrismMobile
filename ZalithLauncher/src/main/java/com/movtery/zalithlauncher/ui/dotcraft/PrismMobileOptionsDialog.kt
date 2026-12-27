@@ -24,9 +24,9 @@ import kotlin.math.roundToInt
 class PrismMobileOptionsDialog:DialogFragment(){
     companion object{
         const val TAG="PrismMobileOptions"
-        @JvmStatic fun show(activity:Activity){
+        @JvmStatic @JvmOverloads fun show(activity:Activity,initialPage:Int=0){
             val fm=(activity as? FragmentActivity)?.supportFragmentManager?:return
-            if(!fm.isStateSaved && fm.findFragmentByTag(TAG)==null) PrismMobileOptionsDialog().show(fm,TAG)
+            if(!fm.isStateSaved && fm.findFragmentByTag(TAG)==null) PrismMobileOptionsDialog().apply{arguments=Bundle().apply{putInt("initial_page",initialPage)}}.show(fm,TAG)
         }
     }
     private lateinit var ui:DesktopUi
@@ -66,6 +66,7 @@ class PrismMobileOptionsDialog:DialogFragment(){
         pages=PrismAuxPages(ui,body,scroll,holder,listOf(tr("Display","Экран"),tr("Memory","ОЗУ"),
             tr("Power","Питание"),tr("Input","Управление"),tr("Profiles","Профили")))
         render()
+        pages.select((savedInstanceState?.getInt("initial_page")?:arguments?.getInt("initial_page")?:0).coerceIn(0,4))
         return PrismAlertDialog.Builder(requireContext())
             .setTitle(tr("Mobile and power settings","Мобильные настройки и питание"))
             .setView(holder)

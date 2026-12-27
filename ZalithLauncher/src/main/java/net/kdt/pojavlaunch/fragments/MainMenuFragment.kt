@@ -198,6 +198,16 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "maximize"->{systemBars=!systemBars;val a=requireActivity();if(systemBars){a.window.decorView.setOnSystemUiVisibilityChangeListener(null);a.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);a.window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_VISIBLE}else{Tools.setFullscreen(a)}}
         "close"->com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Quit Prism Mobile?","Закрыть Prism Mobile?" )).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->requireActivity().finish()}.show()
         "launch"->if(v!=null&&!isTaskRunning())EventBus.getDefault().post(LaunchGameEvent())
+        "instance_more"->if(v!=null&&!isTaskRunning())menu("instance_more",v.getVersionName(),listOf(
+            item(tr("Change group","Сменить группу"),R.drawable.dc_prism_tag){action("group")},
+            item(tr("Folder","Папка"),R.drawable.dc_prism_viewfolder){action("folder")},
+            item(tr("Logs","Логи"),R.drawable.dc_prism_log){action("logs")},
+            item(tr("Change cover","Изменить обложку"),R.drawable.dc_prism_screenshots){action("next_cover")},
+            item(tr("Export","Экспорт"),R.drawable.dc_prism_export,separator=true){action("export")},
+            item(tr("Whole folder ZIP","ZIP всей папки"),R.drawable.dc_prism_export){action("export_raw")},
+            item(tr("Copy","Копировать"),R.drawable.dc_prism_copy){action("copy")},
+            item(tr("Create shortcut","Создать ярлык"),R.drawable.dc_prism_shortcut){action("shortcut")},
+            item(tr("Delete","Удалить"),R.drawable.dc_prism_delete,separator=true){action("delete")}))
         "launch_options"->if(v!=null)launchOptions(v)
         "favorite"->if(v!=null&&!isTaskRunning()){
             val target=!HomePresentation.favorite(v.getVersionPath())
@@ -338,7 +348,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(label,icons.getOrElse(i){R.drawable.dc_prism_viewfolder},separator=i==3,action=action)
         })
     }
-    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.19 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Interface designs: Nova / Split, Classic and Prism Next. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Дизайны интерфейса: Nova / Split, Classic и Prism Next. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.20 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Interface designs: Nova / Split, Classic and Prism Next. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Дизайны интерфейса: Nova / Split, Classic и Prism Next. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun toast(msg:String)=Toast.makeText(requireContext(),msg,Toast.LENGTH_SHORT).show()
     private fun open(cls:Class<out androidx.fragment.app.Fragment>,tag:String,b:Bundle?=null){ZHTools.swapFragmentWithAnim(this,cls,tag,b)}
 }

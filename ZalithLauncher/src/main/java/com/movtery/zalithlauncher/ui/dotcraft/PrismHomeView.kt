@@ -139,7 +139,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         // Desktop title bar (real mobile window actions are supplied through the listener).
         val title=FrameLayout(context).apply{setBackgroundColor(TOOL)}
         title.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},FrameLayout.LayoutParams(d(18),d(18),Gravity.START or Gravity.CENTER_VERTICAL).apply{marginStart=d(6)})
-        title.addView(txt("Prism Mobile 0.10.19",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
+        title.addView(txt("Prism Mobile 0.10.20",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
         val windowActions=row().apply{gravity=Gravity.CENTER_VERTICAL}
         listOf("⌄" to "minimize","⌃" to "maximize","×" to "close").forEach{(glyph,action)->windowActions.addView(txt(glyph,17f).apply{gravity=Gravity.CENTER;background=click(TOOL);contentDescription=action;setOnClickListener{listener.action(action)}},LayoutParams(d(25),-1))}
         title.addView(windowActions,FrameLayout.LayoutParams(-2,-1,Gravity.END or Gravity.CENTER_VERTICAL))
@@ -303,7 +303,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             }else {child.visibility=if(rail)GONE else VISIBLE;child.layoutParams=LayoutParams(-1,d(if(h<d(500))16 else 23))}
         }
         novaBottom?.visibility=if(novaPortrait)VISIBLE else GONE
-        novaHeaderHelp?.visibility=if(novaPortrait||h<d(480))VISIBLE else GONE
+        novaHeaderHelp?.visibility=if(novaPortrait)VISIBLE else GONE
         novaAdd?.let{it.layoutParams=LayoutParams(if(novaPortrait)d(42)else -2,d(40)).apply{marginEnd=d(5)};(it as? TextView)?.text=if(novaPortrait)"+" else strings.add}
         val accountParent=if(novaPortrait)novaHeaderAccount!! else novaNavAccount!!
         if(accountButton.parent!==accountParent){detach(accountButton);accountParent.addView(accountButton,LayoutParams(if(novaPortrait)d(42)else -1,-1))}
@@ -317,7 +317,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             compactPanel.visibility=GONE
         }else if(novaPortrait){
             split.orientation=VERTICAL
-            split.addView(detail,LayoutParams(-1,d(if(h>=d(780))244 else 188)));detail.visibility=VISIBLE
+            split.addView(detail,LayoutParams(-1,d(164)));detail.visibility=VISIBLE
             split.addView(gridArea,LayoutParams(-1,0,1f));compactPanel.visibility=GONE
         }else{
             split.orientation=HORIZONTAL;split.addView(gridArea,LayoutParams(-1,-1))
@@ -339,17 +339,17 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         text.addView(txt(v.title,if(novaPortrait)15f else 17f,TEXT,true).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END})
         text.addView(txt(v.status,11f,DesktopUi.NOVA_MUTED).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END})
         title.addView(text,LayoutParams(0,-2,1f))
-        val more=novaUi.button("⋯"){listener.contextEdit(v.id)}.apply{contentDescription=tr("Instance actions","Действия сборки");isEnabled=active}
+        val more=novaUi.button("⋯"){listener.action("instance_more")}.apply{contentDescription=tr("Instance actions","Действия сборки");isEnabled=active;actionAnchors["instance_more"]=this}
         title.addView(more,LayoutParams(d(40),d(40)));detail.addView(title,LayoutParams(-1,-2))
         // Show only a real local cover or screenshot, never a promotional/fabricated game image.
-        if(novaWide||lastHeight>=d(780)){
+        if(novaWide){
             val cover=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;background=novaUi.modernBox(DesktopUi.MODERN_SURFACE,6,DesktopUi.NOVA_EDGE);clipToOutline=true;contentDescription=tr("Change cover","Изменить обложку");isEnabled=active;if(active)setOnClickListener{listener.action("next_cover")}}
             novaCoverView=cover;detail.addView(cover,LayoutParams(-1,d(if(novaPortrait)86 else if(lastHeight<d(420))83 else 104)).apply{topMargin=d(6);bottomMargin=d(5)})
             coverTarget(cover,v)
         }
         val stats=row().apply{gravity=Gravity.CENTER_VERTICAL}
         stats.addView(txt(if(v.seconds>0)strings.playtime+": "+formatTime(v.seconds)else tr("Not played yet","Ещё не запускалась"),11f,MUTED),LayoutParams(0,-2,1f))
-        stats.addView(txt(if(busy)tr("Task running","Выполняется задача")else tr("Selected","Выбрана"),11f,if(busy)MUTED else DesktopUi.NOVA_SUCCESS).apply{gravity=Gravity.END},LayoutParams(-2,-2))
+        stats.addView(txt(if(busy)tr("Task running","Выполняется задача")else "",11f,if(busy)MUTED else DesktopUi.NOVA_SUCCESS).apply{gravity=Gravity.END},LayoutParams(-2,-2))
         detail.addView(stats,LayoutParams(-1,-2).apply{topMargin=d(4);bottomMargin=d(4)})
         fun control(id:String,label:String,primary:Boolean=false,enabled:Boolean=active,desc:String=label):Button=novaUi.button(label,primary){listener.action(id)}.apply{contentDescription=desc;isEnabled=enabled;actionAnchors[id]=this}
         val actions=row().apply{gravity=Gravity.CENTER_VERTICAL}
@@ -362,8 +362,6 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         fun add(id:String,label:String,enabled:Boolean=active){commands.addView(control(id,label,enabled=enabled),LayoutParams(-2,d(40)).apply{marginEnd=d(5)})}
         add("folder",strings.folder,true);add("logs",tr("Logs","Логи"),true)
         add("favorite",if(v.favorite)tr("Unpin","Открепить")else tr("Pin","Закрепить"))
-        add("group",strings.group);add("export",strings.export);add("export_options","▾")
-        add("copy",strings.copy);add("delete",strings.delete);add("shortcut",strings.shortcut,true);add("kill",strings.kill,false)
         strip.addView(commands,FrameLayout.LayoutParams(-2,-2));detail.addView(strip,LayoutParams(-1,-2).apply{topMargin=d(6)})
     }
     /** The same engine actions and menu anchors in a mobile-first shell; Classic keeps its original hierarchy. */
