@@ -21,6 +21,7 @@ Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/Z
 | **Instance management** | Separate instances, mod loaders, Modrinth modpack import, mod/resource/shader management and backups. |
 | **Graphics and performance** | Custom resolution and stretch mode, rendering profiles, runtime and GPU driver selection, FPS/RAM monitoring and an optional adaptive GL resolution mode. |
 | **Gameplay capture** | Game-only recording with internal audio on compatible Android devices, selectable codec and bitrate, up to 120 FPS where supported, and short instant replays. |
+| **Skin Studio** | Rotatable 3D preview, 2D and direct 3D pixel painting, classic/slim models, layers, brush/eraser/fill/picker, undo and local PNG library/import/export. |
 | **Touch and controller** | Editable touch layouts, radial quick actions, physical gamepad mappings and adjustable floating menu button. |
 | **Diagnostics and recovery** | Local log analysis, compatibility guidance, file-integrity checks, 60-second FPS benchmark and reversible performance suggestions. |
 
@@ -44,7 +45,7 @@ The release APK uses a separate signing identity. Do not expect your self-built 
 
 ## Status
 
-**0.10.15 Beta**: the new Split identity across Android, launcher menus, splash screen, and notifications. Classic and modern interfaces remain available. Real-device Minecraft compatibility and recording performance still need more testing.
+**0.10.16 Beta**: offline Skin Studio with a rotatable 3D player model, 2D/3D pixel painting, saved skins and PNG import/export. Split branding is retained. Classic and modern interfaces remain available. Real-device Minecraft compatibility and recording performance still need more testing.
 
 [Detailed changelog](docs/CHANGELOG-DETAILS.md) · [Russian changelog](docs/CHANGELOG-RU.txt)
 

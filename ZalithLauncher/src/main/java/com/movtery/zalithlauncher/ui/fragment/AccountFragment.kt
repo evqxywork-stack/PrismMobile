@@ -94,6 +94,7 @@ class AccountFragment:FragmentWithAnim(){
   val account=accounts.getOrNull(checked);root.actions.removeAllViews()
   root.action(tr("Add Microsoft","Добавить Microsoft")){ZHTools.swapFragmentWithAnim(this,MicrosoftLoginFragment::class.java,MicrosoftLoginFragment.TAG,null)}
   root.action(tr("Add Offline","Добавить локальный")){addLocal()}
+  root.action(tr("Skin Studio","Студия скинов")){ZHTools.swapFragmentWithAnim(this,SkinStudioFragment::class.java,SkinStudioFragment.TAG,Bundle().apply{putString(SkinStudioFragment.ARG_ACCOUNT,account?.uniqueUUID)})}
   root.action(tr("Refresh","Обновить"),account!=null){account?.let{AccountsManager.performLogin(requireContext(),it)}}
   root.action(tr("Remove","Удалить"),account!=null){account?.let{a->if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Remove account?","Удалить аккаунт?")).setMessage(a.username).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->File(PathManager.DIR_ACCOUNT_NEW,a.uniqueUUID).delete();File(PathManager.DIR_USER_SKIN,a.uniqueUUID+".png").delete();AccountsManager.reload();selected=null;render()}.show()}}
   root.action(tr("Set Default","Выбрать основным"),account!=null){account?.let{if(!isTaskRunning())AccountsManager.currentAccount=it}}

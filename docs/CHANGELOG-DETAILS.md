@@ -1,3 +1,10 @@
+# Prism Mobile 0.10.16 Beta — Skin Studio
+
+- Open Skin Studio from Help and tools or account settings, without requiring an account.
+- Actual textured cuboid preview, rotate/pinch, classic/slim arms, base/outer transparency, face and atlas selection. Paint on the enlarged 2D face or directly on the visible 3D texture.
+- Brush, eraser, bounded fill, eyedropper, custom hex colors, adjustable brush, per-face mirror, per-stroke undo/redo and recoverable local drafts.
+- Import 64×64 and mirrored legacy 64×32 PNGs; separate local library and explicit PNG export. Cached account skins are read-only input copies. No upload or claim of altering the live Minecraft account skin.
+
 # Prism Mobile 0.10.15 Beta — Split branding
 
 - New flat monochrome Split mark across launcher, adaptive and legacy Android icons, system theme icon, notifications, game overlay, splash, settings, About, and GitHub branding.
