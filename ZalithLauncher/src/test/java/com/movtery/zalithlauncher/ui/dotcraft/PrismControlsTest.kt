@@ -51,6 +51,10 @@ import java.io.File
 @Config(sdk=[34],application=Application::class,qualifiers="ru-w960dp-h435dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismControlsTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(ApplicationProvider.getApplicationContext<Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     private fun init():Application {
         val app=ApplicationProvider.getApplicationContext<Application>()
         ContextExecutor.setApplication(app)

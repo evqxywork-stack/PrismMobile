@@ -291,6 +291,7 @@ class PrismWindowsVisualTest {
     }
 
     @Test fun controlManagerRussianUsesRealLayoutsSearchAndActions() {
+        assertTrue(PrismAppearance.save(ApplicationProvider.getApplicationContext<Application>(),PrismAppearance.Mode.CLASSIC))
         val a=setup(960,435,"ru")
         val dir=File(PathManager.DIR_CTRLMAP_PATH).apply{mkdirs()}
         val first=File(dir,"alpha.json")

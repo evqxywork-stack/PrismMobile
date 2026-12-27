@@ -276,9 +276,13 @@ object PrismGameMenu {
             addView(nav,FrameLayout.LayoutParams(-1,-2))
         }
         private var wide:Boolean?=null
-        init { addView(navScroll);addView(body) }
-        override fun onMeasure(widthMeasureSpec:Int,heightMeasureSpec:Int) {
-            val width=MeasureSpec.getSize(widthMeasureSpec)
+        init {
+            addView(navScroll);addView(body)
+            // Expose all real page controls immediately, including before the first traversal.
+            // Reflow using measured drawer width on the next measure.
+            layoutNav(ui.dp(ui.context.resources.configuration.screenWidthDp.coerceAtLeast(300)))
+        }
+        private fun layoutNav(width:Int) {
             val useRail=width>=ui.dp(440)
             if(wide!=useRail) {
                 wide=useRail
@@ -320,9 +324,12 @@ object PrismGameMenu {
                     }
                 }
             }
+        }
+        override fun onMeasure(widthMeasureSpec:Int,heightMeasureSpec:Int) {
+            layoutNav(MeasureSpec.getSize(widthMeasureSpec))
             super.onMeasure(widthMeasureSpec,heightMeasureSpec)
         }
-        private fun navIcon(index:Int)=ui.context.getDrawable(icons[index])?.apply {
+        private fun navIcon(index:Int)=ui.context.getDrawable(ui.iconRes(icons[index]))?.apply {
             setBounds(0,0,ui.dp(18),ui.dp(18))
         }
     }

@@ -307,7 +307,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         novaAdd?.let{it.layoutParams=LayoutParams(if(novaPortrait)d(42)else -2,d(40)).apply{marginEnd=d(5)};(it as? TextView)?.text=if(novaPortrait)"+" else strings.add}
         val accountParent=if(novaPortrait)novaHeaderAccount!! else novaNavAccount!!
         if(accountButton.parent!==accountParent){detach(accountButton);accountParent.addView(accountButton,LayoutParams(if(novaPortrait)d(42)else -1,-1))}
-        accountText.visibility=if(rail||novaPortrait)GONE else VISIBLE;accountButton.getChildAt(2).visibility=accountText.visibility
+        accountText.visibility=if(rail||novaPortrait)GONE else VISIBLE;accountText.maxWidth=d(96);accountButton.getChildAt(2).visibility=accountText.visibility;accountButton.contentDescription=accountText.text;accountButton.tooltipText=accountText.text
         val split=novaSplit!!;val detail=novaDetail!!
         split.removeAllViews()
         if(novaWide){
@@ -483,7 +483,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         toolbarItems.add(ToolbarItem(id,b,label,fullWidth,d(start+5+22+(if(dropdown)15 else 0))))
         parent.addView(b,LayoutParams(fullWidth,d(43)))
     }
-    fun update(items:List<Instance>,selectedId:String?,account:String="",seconds:Long=0){instances=items;selected=selectedId;accountName=account;totalSeconds=seconds;accountText.text=account.ifBlank{strings.accounts};drawGrid();drawSide();updateStatus();if(next)nextSkin?.reload()}
+    fun update(items:List<Instance>,selectedId:String?,account:String="",seconds:Long=0){instances=items;selected=selectedId;accountName=account;totalSeconds=seconds;accountText.text=account.ifBlank{strings.accounts};if(nova){accountButton.contentDescription=accountText.text;accountButton.tooltipText=accountText.text};drawGrid();drawSide();updateStatus();if(next)nextSkin?.reload()}
     fun setNextBenchmarkDirectory(dir:java.io.File?){nextMonitor?.setBenchmarkDirectory(dir)}
     fun refreshNextImages(){if(pictureTools){loadWallpaper();drawGrid();drawSide()}}
     private fun useMotion()=nextOptions?.motion==true&&android.animation.ValueAnimator.areAnimatorsEnabled()
