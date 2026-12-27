@@ -3,6 +3,7 @@ name: Android CI
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "README.md", "updates/**"]
   pull_request:
   workflow_dispatch:
 
@@ -61,12 +62,16 @@ jobs:
             ZalithLauncher/build/outputs/apk/debug/*.apk
             ZalithLauncher/build/test-results/testDebugUnitTest/
             ZalithLauncher/build/reports/lint-results-debug.html
+      - name: Collect launcher UI test previews
+        if: always()
+        run: |
+          mkdir -p ui-test-output
+          if [ -d ../visual-qa ]; then find ../visual-qa -maxdepth 1 -name '*.png' -exec cp {} ui-test-output/ \; ; fi
+          if [ -f ../dotcraft-home-qa.png ]; then cp ../dotcraft-home-qa.png ui-test-output/; fi
       - name: Upload launcher UI test previews
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-previews
           if-no-files-found: ignore
-          path: |
-            ../visual-qa/*.png
-            ../dotcraft-home-qa.png
+          path: ui-test-output/*.png

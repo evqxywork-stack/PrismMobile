@@ -24,3 +24,4 @@ local.properties
 **/*.apk
 **/*.aab
 **/*.log
+/ui-test-output/
