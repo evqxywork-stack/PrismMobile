@@ -25,7 +25,7 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     private val icon=ImageView(context)
     private val title=ui.text("",14,DesktopUi.TEXT,true)
     private val summary=ui.text("",12,DesktopUi.MUTED)
-    private val meta=ui.text("",11,DesktopUi.MUTED)
+    private val meta=ui.text("",11,if(ui.nova)ui.link else DesktopUi.MUTED)
     private val source=ImageView(context)
     private val marker=ui.text("›",16,DesktopUi.MUTED)
     init{
@@ -54,7 +54,7 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     }
     fun choose(chosen:Boolean){
         isSelected=chosen
-        background=ui.flatRow(chosen,DesktopUi.MODERN_SURFACE)
+        background=ui.flatRow(chosen,if(ui.nova)Color.TRANSPARENT else DesktopUi.MODERN_SURFACE)
         marker.text=if(chosen)"✓" else "›";marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
     }
     fun bind(item:InfoItem,shownTitle:String,chosen:Boolean,action:()->Unit){

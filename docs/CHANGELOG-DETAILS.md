@@ -1,3 +1,11 @@
+# Prism Mobile 0.10.19 Beta — Nova / Split
+
+- New native list/detail library, silver primary actions, graphite surfaces, restrained rounded controls, and custom line navigation glyphs.
+- Portrait layout uses a bottom navigation bar and compact selected-instance details; landscape uses a split profile inspector, real local cover and existing launch/edit controls.
+- Modern removed from the style picker. Previous Modern and Next settings migrate to Nova on upgrade; Classic choices stay intact. Next remains an optional personalized workspace.
+- Shared native windows, menus, fields, download browsers, game drawers and Android auxiliary screens use the Nova palette; project artwork and gameplay controls are not recolored.
+- Actual instance actions, local covers and existing game/recording functionality are preserved. No promotional screenshots or sample instances are bundled.
+
 # Prism Mobile 0.10.18 Beta — Prism Next
 
 - Third optional home design which keeps Classic and Modern preferences separate. Color accents, background tones, local custom wallpaper, transparency, compact instances, optional monitoring/skin panel and subtle transitions.

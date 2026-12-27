@@ -24,6 +24,10 @@ import java.util.concurrent.TimeUnit
 @Config(sdk=[34], application=Application::class, qualifiers="ru-w800dp-h400dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePresentationTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     private fun find(v:View,f:(View)->Boolean):View?{
         if(f(v))return v
         if(v is ViewGroup)for(i in 0 until v.childCount)find(v.getChildAt(i),f)?.let{return it}

@@ -7,22 +7,32 @@ import java.io.File
 /**
  * Independent global appearance, shared by launcher and separate game process.
  * Atomic small-file storage avoids stale per-process SharedPreferences caches.
- * Existing users retain the Classic interface; invalid settings fail to Classic.
+ * Nova is the fresh-install default. Explicit Classic choices survive; old Modern and Next choices migrate to Nova. Next remains available as an optional workspace.
  */
 object PrismAppearance {
-    enum class Mode { CLASSIC, MODERN, NEXT }
-    private fun file(context:Context)=AtomicFile(File((context.applicationContext?:context).filesDir,"prism-ui-style-v1"))
-    @JvmStatic fun get(context:Context):Mode=runCatching {
-        val content=file(context).openRead().use {
+    enum class Mode { CLASSIC, NOVA, NEXT }
+    private fun file(context:Context,name:String="prism-ui-style-v2")=AtomicFile(File((context.applicationContext?:context).filesDir,name))
+    private fun read(context:Context,name:String):String?=runCatching {
+        file(context,name).openRead().use {
             val bytes=ByteArray(32)
             val n=it.read(bytes)
             require(n in 1 until bytes.size)
             String(bytes,0,n,Charsets.UTF_8).trim()
         }
-        Mode.valueOf(content)
-    }.getOrDefault(Mode.CLASSIC)
+    }.getOrNull()
+    @JvmStatic fun get(context:Context):Mode {
+        val current=read(context,"prism-ui-style-v2")
+        if(current!=null)return runCatching{Mode.valueOf(current)}.getOrDefault(Mode.CLASSIC)
+        return when(read(context,"prism-ui-style-v1")){
+            "CLASSIC"->Mode.CLASSIC
+            "MODERN","NEXT",null->Mode.NOVA
+            else->Mode.CLASSIC
+        }
+    }
     @JvmStatic fun isModern(context:Context)=get(context)!=Mode.CLASSIC
+    @JvmStatic fun isNova(context:Context)=get(context)==Mode.NOVA
     @JvmStatic fun isNext(context:Context)=get(context)==Mode.NEXT
+    @JvmStatic fun supportsCovers(context:Context)=isModern(context)
     @JvmStatic @Synchronized fun save(context:Context,mode:Mode):Boolean = runCatching {
         val dest=file(context);val out=dest.startWrite()
         try {
@@ -37,11 +47,11 @@ object PrismAppearance {
     fun add(ui:DesktopUi,parent:android.widget.LinearLayout,isBusy:()->Boolean,recreate:()->Unit) {
         val current=get(ui.context)
         val label=ui.tr("Interface design","Дизайн интерфейса")
-        fun name(mode:Mode)=when(mode){Mode.CLASSIC->ui.tr("Classic Prism","Классический Prism");Mode.MODERN->ui.tr("Modern","Современный");Mode.NEXT->"Prism Next"}
+        fun name(mode:Mode)=when(mode){Mode.CLASSIC->ui.tr("Classic Prism","Классический Prism");Mode.NOVA->"Nova / Split";Mode.NEXT->"Prism Next"}
         val picker=ui.button(name(current)+" ▾"){}.apply {contentDescription=label;minimumHeight=ui.dp(44)}
         ui.settingRow(parent,label,picker,230)
-        ui.line(parent,ui.tr("Next adds a personalized workspace and dashboard. Modern and Classic remain available.",
-            "Next — персональный рабочий экран с мониторингом. Современный и классический стили остаются доступны."))
+        ui.line(parent,ui.tr("Nova uses a silver, graphite interface. Classic and the optional Next workspace remain available.",
+            "Nova — графитовый интерфейс с серебряным акцентом. Classic и рабочий экран Next остаются доступны."))
         if(current==Mode.NEXT)PrismNextPreferences.add(ui,ui.group(parent,"Prism Next"),isBusy,recreate)
         picker.setOnClickListener {
             PrismMenu.show(picker,label,Mode.entries.map{mode->

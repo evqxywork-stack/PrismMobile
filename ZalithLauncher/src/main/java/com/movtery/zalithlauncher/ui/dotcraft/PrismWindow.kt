@@ -81,7 +81,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     }
     override fun onDetachedFromWindow(){if(ui.next){animate().cancel();alpha=1f};super.onDetachedFromWindow()}
     fun inset(left:Int,right:Int,centerLeft:Int,centerRight:Int,height:Int=36){panes.setPadding(ui.dp(left),0,ui.dp(right),0);center.setPadding(ui.dp(centerLeft),0,ui.dp(centerRight),0);heading.layoutParams=LayoutParams(-1,ui.dp(if(ui.compact)maxOf(38,height-6)else maxOf(44,height)))}
-    fun heading(name:String,icon:Int=0){title.text=name;if(icon!=0)pageIcon.setImageResource(icon)else pageIcon.setImageDrawable(null);pageIcon.visibility=if(icon==0)GONE else VISIBLE}
+    fun heading(name:String,icon:Int=0){title.text=name;if(icon!=0)pageIcon.setImageResource(ui.iconRes(icon))else pageIcon.setImageDrawable(null);pageIcon.visibility=if(icon==0)GONE else VISIBLE}
     fun installHeader(view:View?){
         installedHeader?.let{center.removeView(it)};installedHeader=null
         if(view!=null){
@@ -114,7 +114,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
             isClickable=enabled;isEnabled=enabled;isSelected=selected;contentDescription=label;tooltipText=label
             if(enabled)setOnClickListener{onClick()}
         }
-        if(icon!=0)row.addView(ImageView(ctx).apply{setImageResource(icon);scaleType=ImageView.ScaleType.FIT_CENTER;alpha=if(enabled)1f else .45f},LayoutParams(ui.dp(22),ui.dp(22)))
+        if(icon!=0)row.addView(ImageView(ctx).apply{setImageResource(ui.iconRes(icon));scaleType=ImageView.ScaleType.FIT_CENTER;alpha=if(enabled)1f else .45f},LayoutParams(ui.dp(22),ui.dp(22)))
         val t=ui.text(label,13,if(enabled)DesktopUi.TEXT else DesktopUi.MUTED,selected).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END;setPadding(ui.dp(7),0,0,0)}
         row.addView(t,LayoutParams(0,-2,1f))
         row.minimumHeight=ui.dp(if(ui.modern)44 else if(ui.compact)38 else 40)

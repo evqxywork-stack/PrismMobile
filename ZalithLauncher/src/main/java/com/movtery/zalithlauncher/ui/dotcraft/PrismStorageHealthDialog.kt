@@ -103,7 +103,7 @@ class PrismStorageHealthDialog : DialogFragment() {
             g.addView(ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 1000
                 progress = used
-                progressTintList = ColorStateList.valueOf(DesktopUi.BLUE)
+                progressTintList = ColorStateList.valueOf(ui.accent)
                 progressBackgroundTintList = ColorStateList.valueOf(DesktopUi.EDGE)
                 contentDescription = tr("Occupied volume: ", "Занято на разделе: ") + "${used / 10}%"
             }, LinearLayout.LayoutParams(-1, ui.dp(10)))

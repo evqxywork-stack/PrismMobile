@@ -37,6 +37,10 @@ import java.io.File
 @Config(sdk=[34], application=Application::class, qualifiers="ru-w720dp-h360dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismNativeMobileUiTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     private fun find(view:View,predicate:(View)->Boolean):View?{
         if(predicate(view))return view
         if(view is ViewGroup)for(i in 0 until view.childCount)find(view.getChildAt(i),predicate)?.let{return it}

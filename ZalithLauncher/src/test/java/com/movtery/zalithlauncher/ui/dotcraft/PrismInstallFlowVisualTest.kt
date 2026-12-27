@@ -33,6 +33,10 @@ import java.io.File
 @Config(sdk=[34], application=Application::class, qualifiers="ru-w960dp-h435dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismInstallFlowVisualTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     private fun screenshot(view:View,w:Int,h:Int,name:String){
         repeat(2){
             view.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY))

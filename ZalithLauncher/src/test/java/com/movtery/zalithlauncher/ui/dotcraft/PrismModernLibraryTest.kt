@@ -50,7 +50,7 @@ class PrismModernLibraryTest {
         app.applicationInfo.nativeLibraryDir=app.cacheDir.absolutePath
         PathManager.initContextConstants(app)
         File(PathManager.DIR_ACCOUNT_NEW).mkdirs();File(PathManager.DIR_MULTIRT_HOME).mkdirs()
-        Settings.refreshSettings();assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
+        Settings.refreshSettings();assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
         return app
     }
     private fun host()=Robolectric.buildActivity(FragmentActivity::class.java).apply{

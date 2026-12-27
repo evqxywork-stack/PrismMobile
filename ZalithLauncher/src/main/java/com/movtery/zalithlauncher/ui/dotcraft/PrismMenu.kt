@@ -67,7 +67,7 @@ class PrismMenu private constructor(
                 androidx.core.view.ViewCompat.setStateDescription(this,item.description.takeIf{it.isNotBlank()})
             }
             if(item.icon != 0) row.addView(ImageView(anchor.context).apply {
-                setImageResource(item.icon)
+                setImageResource(ui.iconRes(item.icon))
                 isEnabled=item.enabled
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

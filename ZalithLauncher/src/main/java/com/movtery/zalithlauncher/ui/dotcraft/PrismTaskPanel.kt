@@ -27,7 +27,7 @@ class PrismTaskPanel(context:Context):LinearLayout(context) {
         background=if(ui.modern)ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_SURFACE,0) else ui.box(DesktopUi.WINDOW,DesktopUi.EDGE,0)
         val spinner=ProgressBar(context,null,android.R.attr.progressBarStyleSmall).apply{
             id=R.id.progress_generic_progressbar
-            indeterminateTintList=ColorStateList.valueOf(DesktopUi.BLUE)
+            indeterminateTintList=ColorStateList.valueOf(ui.accent)
             importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         header.addView(spinner,LayoutParams(ui.dp(19),ui.dp(19)).apply{marginEnd=ui.dp(9)})
@@ -116,9 +116,9 @@ class PrismTaskPanel(context:Context):LinearLayout(context) {
         private data class State(val name:String,val icon:Int,val message:String,val progress:Int)
         private var bound:State?=null
         private val bar=ProgressBar(context,null,android.R.attr.progressBarStyleHorizontal).apply{
-            max=100;progressTintList=ColorStateList.valueOf(DesktopUi.BLUE)
+            max=100;progressTintList=ColorStateList.valueOf(ui.accent)
             progressBackgroundTintList=ColorStateList.valueOf(if(ui.modern)DesktopUi.MODERN_ELEVATED else DesktopUi.EDGE)
-            indeterminateTintList=ColorStateList.valueOf(DesktopUi.BLUE)
+            indeterminateTintList=ColorStateList.valueOf(ui.accent)
         }
         init {
             orientation=VERTICAL;background=android.graphics.drawable.ColorDrawable(if(ui.modern)ui.surface else DesktopUi.TABLE)

@@ -26,6 +26,10 @@ import java.io.File
 @Config(sdk=[34], application=Application::class, qualifiers="en-w720dp-h360dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismUiScaleTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     class ScaleHostActivity : AppCompatActivity() {
         override fun attachBaseContext(newBase: Context) {
             super.attachBaseContext(PrismUiScale.wrap(newBase))

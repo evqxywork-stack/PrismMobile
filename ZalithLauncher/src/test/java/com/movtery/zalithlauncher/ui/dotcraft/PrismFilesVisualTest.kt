@@ -32,6 +32,10 @@ import java.io.File
 @Config(sdk=[34], application=Application::class, qualifiers="ru-w960dp-h435dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismFilesVisualTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     private fun find(view:View,predicate:(View)->Boolean):View?{
         if(view.visibility!=View.VISIBLE)return null
         if(predicate(view))return view

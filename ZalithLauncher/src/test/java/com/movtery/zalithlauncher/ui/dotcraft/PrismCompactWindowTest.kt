@@ -21,6 +21,10 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34], application=Application::class, qualifiers="ru-w360dp-h720dp-port-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismCompactWindowTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     @Test fun actionsReflowWithoutLosingCallbacksAndRestoreWide(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val ctx=ContextThemeWrapper(app,R.style.AppTheme)

@@ -45,7 +45,7 @@ The release APK uses a separate signing identity. Do not expect your self-built 
 
 ## Status
 
-**0.10.18 Beta**: Prism Next, a third optional design with personalized accent/background/sidebar, compact mode, image covers and last screenshots, responsive device information panel and an interactive read-only skin preview. Classic and Modern remain available; game compatibility and device-specific recording performance still need real-device testing.
+**0.10.19 Beta**: Nova / Split is the new default interface, replacing Modern with a graphite and silver visual system, original line navigation icons, adaptive library and selected-instance detail, native portrait navigation, consistent settings, catalog, dialogs and game controls. Classic and the optional personalized Next workspace remain available. Existing local covers and last screenshots are reused; no demo screenshots are shipped. Device-specific game and recording behavior still requires physical-device testing.
 
 [Detailed changelog](docs/CHANGELOG-DETAILS.md) · [Russian changelog](docs/CHANGELOG-RU.txt)
 

@@ -48,8 +48,8 @@ class PrismNextHomeTest{
             val bmp=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888)
             val background=ui.commandBox(true);background.state=intArrayOf(android.R.attr.state_enabled);background.setBounds(0,0,100,40);background.draw(Canvas(bmp))
             assertEquals(next.accent.color,bmp.getPixel(50,20));bmp.recycle()
-            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
-            assertFalse(DesktopUi(app).next);assertEquals(DesktopUi.BLUE,DesktopUi(app).accent)
+            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+            assertFalse(DesktopUi(app).next);assertEquals(DesktopUi.NOVA_ACCENT,DesktopUi(app).accent)
             assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(app).modern)
         }finally{PrismNextPreferences.save(app,old);PrismAppearance.save(app,mode)}
     }

@@ -38,7 +38,7 @@ object PrismGameMenu {
             background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,12)else ui.box(DesktopUi.HEADER,DesktopUi.EDGE,0)
             setPadding(ui.dp(if(ui.modern)14 else 8),0,ui.dp(if(ui.modern)8 else 4),0)
         }
-        row.addView(ImageView(ui.context).apply{setImageResource(R.drawable.dc_prism_settings);scaleType=ImageView.ScaleType.CENTER_INSIDE},LinearLayout.LayoutParams(ui.dp(if(ui.modern)26 else 22),ui.dp(30)))
+        row.addView(ImageView(ui.context).apply{setImageResource(ui.iconRes(R.drawable.dc_prism_settings));scaleType=ImageView.ScaleType.CENTER_INSIDE},LinearLayout.LayoutParams(ui.dp(if(ui.modern)26 else 22),ui.dp(30)))
         row.addView(ui.text(name,if(ui.modern)16 else 14,DesktopUi.TEXT,true).apply{setPadding(ui.dp(7),0,0,0)},LinearLayout.LayoutParams(0,-1,1f))
         row.addView(ui.button("×"){close.run()}.apply{
             textSize=19f;contentDescription=ui.tr("Close settings","Закрыть настройки");setPadding(0,0,0,0)
@@ -66,7 +66,7 @@ object PrismGameMenu {
                 v.setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),intArrayOf(DesktopUi.MUTED,DesktopUi.TEXT)))
                 when {
                     icons.containsKey(v.id) -> {
-                        val icon=ui.context.getDrawable(icons.getValue(v.id))?.apply { setBounds(0,0,ui.dp(19),ui.dp(19)) }
+                        val icon=ui.context.getDrawable(ui.iconRes(icons.getValue(v.id)))?.apply { setBounds(0,0,ui.dp(19),ui.dp(19)) }
                         v.setCompoundDrawablesRelative(icon,null,null,null);v.compoundDrawablePadding=ui.dp(8)
                         v.gravity=Gravity.CENTER_VERTICAL or Gravity.START;v.minimumHeight=ui.dp(if(ui.modern)48 else 38)
                         v.setPadding(ui.dp(if(ui.modern)12 else 9),ui.dp(5),ui.dp(7),ui.dp(5));v.setSingleLine(false);v.maxLines=if(ui.modern)3 else 2
@@ -123,7 +123,7 @@ object PrismGameMenu {
         val row=ui.row().apply{
             gravity=Gravity.CENTER_VERTICAL;background=null
             setPadding(ui.dp(if(ui.modern)2 else 7),ui.dp(if(ui.modern)9 else 6),ui.dp(6),ui.dp(if(ui.modern)5 else 6))
-            val image=ImageView(ui.context).apply{setImageResource(icon);scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO}
+            val image=ImageView(ui.context).apply{setImageResource(ui.iconRes(icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO}
             addView(image,LinearLayout.LayoutParams(ui.dp(20),ui.dp(20)).apply{marginEnd=ui.dp(7)})
             addView(ui.text(label,if(ui.modern)15 else 13,DesktopUi.TEXT,ui.modern),LinearLayout.LayoutParams(0,-2,1f))
         }

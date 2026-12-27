@@ -19,7 +19,11 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34],application=Application::class,qualifiers="ru-w960dp-h435dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismDesktopWidgetTest {
-    private val ui=DesktopUi(ContextThemeWrapper(ApplicationProvider.getApplicationContext<Application>(),R.style.AppTheme))
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
+    private val ui by lazy{DesktopUi(ContextThemeWrapper(ApplicationProvider.getApplicationContext<Application>(),R.style.AppTheme))}
     private fun pixel(drawable:Drawable,x:Int,y:Int):Int{
         val bitmap=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888)
         drawable.setBounds(0,0,100,40)

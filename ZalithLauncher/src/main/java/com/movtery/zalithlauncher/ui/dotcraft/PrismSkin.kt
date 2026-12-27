@@ -45,6 +45,7 @@ object PrismSkin {
             val high=max(Color.red(c),max(Color.green(c),Color.blue(c)))
             val low=min(Color.red(c),min(Color.green(c),Color.blue(c)))
             if(Color.alpha(c)>0&&high-low<25&&high<100)v.setTextColor(textColors)
+            else if(ui.nova&&c==DesktopUi.BLUE)v.setTextColor(ui.link)
         }
         fun action(v:TextView,toggle:Boolean=false){
             fontSize(v,14f,11f)
@@ -68,14 +69,16 @@ object PrismSkin {
                 when(color) {
                     DesktopUi.TABLE,DesktopUi.BG,DesktopUi.SETTINGS -> v.setBackgroundColor(DesktopUi.MODERN_BG)
                     DesktopUi.PANEL,DesktopUi.HEADER -> v.setBackgroundColor(DesktopUi.MODERN_SURFACE)
-                    DesktopUi.SELECT -> v.background=ui.modernBox(DesktopUi.MODERN_SELECTED,8)
+                    DesktopUi.SELECT,0xFF1F485E.toInt() -> v.background=ui.modernBox(DesktopUi.MODERN_SELECTED,5)
+                    0xFF1B1E20.toInt() -> if(ui.nova)v.setBackgroundColor(ui.canvas)
+                    0xFF2A2E32.toInt() -> if(ui.nova)v.setBackgroundColor(ui.surface)
                 }
             }
             when(v){
                 is CheckBox -> {fontSize(v,14f);v.buttonDrawable=v.context.getDrawable(R.drawable.dc_qt_check);v.buttonTintList=null;v.setTextColor(textColors);v.isAllCaps=false;v.minimumHeight=ui.dp(32)}
                 is RadioButton -> {fontSize(v,14f);v.buttonTintList=checkedColors;v.setTextColor(textColors);v.isAllCaps=false;v.minimumHeight=ui.dp(32)}
-                is SwitchCompat -> {fontSize(v,14f);v.thumbTintList=checkedColors;v.trackTintList=ColorStateList.valueOf(DesktopUi.HEADER);v.setTextColor(textColors)}
-                is Switch -> {fontSize(v,14f);v.thumbTintList=checkedColors;v.trackTintList=ColorStateList.valueOf(DesktopUi.HEADER);v.setTextColor(textColors)}
+                is SwitchCompat -> {fontSize(v,14f);v.thumbTintList=checkedColors;v.trackTintList=ColorStateList.valueOf(if(ui.nova)ui.edge else DesktopUi.HEADER);v.setTextColor(textColors)}
+                is Switch -> {fontSize(v,14f);v.thumbTintList=checkedColors;v.trackTintList=ColorStateList.valueOf(if(ui.nova)ui.edge else DesktopUi.HEADER);v.setTextColor(textColors)}
                 is EditText -> {
                     fontSize(v,16f,12f);v.setTextColor(DesktopUi.TEXT);v.setHintTextColor(DesktopUi.MUTED)
                     val l=v.paddingLeft;val t=v.paddingTop;val r=v.paddingRight;val b=v.paddingBottom

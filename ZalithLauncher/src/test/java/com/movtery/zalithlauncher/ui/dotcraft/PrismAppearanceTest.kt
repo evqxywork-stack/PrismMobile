@@ -55,11 +55,25 @@ class PrismAppearanceTest {
         ContextExecutor.setActivity(a);Tools.currentDisplayMetrics=a.resources.displayMetrics
         return ctl
     }
+    @Test fun legacyStylesMigrateWithoutRemovingClassicOrNextPreferences(){
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        val old=File(app.filesDir,"prism-ui-style-v1");val current=File(app.filesDir,"prism-ui-style-v2")
+        val previous=PrismAppearance.get(app)
+        try{
+            current.delete();old.writeText("MODERN");assertEquals(PrismAppearance.Mode.NOVA,PrismAppearance.get(app))
+            old.writeText("NEXT");assertEquals(PrismAppearance.Mode.NOVA,PrismAppearance.get(app))
+            old.writeText("CLASSIC");assertEquals(PrismAppearance.Mode.CLASSIC,PrismAppearance.get(app))
+            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NEXT))
+            assertEquals(PrismAppearance.Mode.NEXT,PrismAppearance.get(app))
+            assertTrue(PrismAppearance.Mode.entries.none{it.name=="MODERN"})
+        }finally{old.delete();PrismAppearance.save(app,previous)}
+    }
     @Test fun classicDefaultAndPersistedModernSwitchKeepActualCommands(){
         val a=ApplicationProvider.getApplicationContext<Application>()
         val file=File(a.filesDir,"prism-ui-style-v1")
-        file.delete()
-        assertEquals(PrismAppearance.Mode.CLASSIC,PrismAppearance.get(a))
+        File(a.filesDir,"prism-ui-style-v2").delete();file.delete()
+        assertEquals(PrismAppearance.Mode.NOVA,PrismAppearance.get(a))
+        assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC))
         val ctl=host();val activity=ctl.get()
         try {
             val ui=DesktopUi(activity);assertFalse(ui.modern)
@@ -70,7 +84,7 @@ class PrismAppearanceTest {
             render("prism-classic-appearance-switch.png",root,480,250)
             picker.performClick();shadowOf(Looper.getMainLooper()).idle()
             val menu=PrismMenu.active(picker)!!
-            val option=find(menu.contentView){it.contentDescription=="Современный"}!!
+            val option=find(menu.contentView){it.contentDescription=="Nova / Split"}!!
             assertTrue(option.performClick())
             assertEquals(1,switched);assertTrue(PrismAppearance.isModern(a))
             val modern=DesktopUi(activity);assertTrue(modern.modern)
@@ -79,7 +93,7 @@ class PrismAppearanceTest {
             val drawable=action.background;drawable.state=intArrayOf(android.R.attr.state_enabled)
             drawable.setBounds(0,0,100,40)
             val b=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888);drawable.draw(Canvas(b))
-            assertEquals(DesktopUi.BLUE,b.getPixel(50,20))
+            assertEquals(DesktopUi.NOVA_ACCENT,b.getPixel(50,20))
             assertEquals(0,b.getPixel(0,0) ushr 24)
             assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(activity).modern)
         }finally{PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
@@ -87,7 +101,7 @@ class PrismAppearanceTest {
     @Test fun modernSettingsSectionsAndRowsUseFlatGeometry(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val previous=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
+        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
         try{
             val ui=DesktopUi(app)
             val root=ui.col()
@@ -97,7 +111,7 @@ class PrismAppearanceTest {
             assertEquals(3,sectionWrapper.childCount)
             assertEquals(ui.dp(1),sectionWrapper.getChildAt(1).layoutParams.height)
             assertSame(section,sectionWrapper.getChildAt(2))
-            assertEquals(ui.dp(4).toFloat(),ui.modernBox(radius=50).cornerRadius,0f)
+            assertEquals(ui.dp(10).toFloat(),ui.modernBox(radius=50).cornerRadius,0f)
             fun centerColor(drawable:android.graphics.drawable.Drawable):Int{
                 val image=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888)
                 drawable.setBounds(0,0,100,40);drawable.draw(Canvas(image))
@@ -112,7 +126,7 @@ class PrismAppearanceTest {
     }
     @Test fun realRussianSettingsUseModernNavigationAndDialog(){
         val app=ApplicationProvider.getApplicationContext<Application>()
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
+        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
         val ctl=host();val a=ctl.get()
         try {
             val frame=FrameLayout(a).apply{id=1234};a.setContentView(frame)

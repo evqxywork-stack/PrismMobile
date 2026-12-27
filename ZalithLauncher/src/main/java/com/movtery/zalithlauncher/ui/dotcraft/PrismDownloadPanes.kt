@@ -35,7 +35,7 @@ class PrismDownloadPanes @JvmOverloads constructor(context:Context,attrs:Attribu
         findViewById<RecyclerView>(R.id.recyclerView)?.setPadding(ui.dp(3),ui.dp(3),ui.dp(3),ui.dp(3))
         findViewById<TextView>(R.id.title)?.setTextColor(DesktopUi.TEXT)
         findViewById<TextView>(R.id.description)?.setTextColor(DesktopUi.MUTED)
-        findViewById<TextView>(R.id.select_title)?.setTextColor(DesktopUi.BLUE)
+        findViewById<TextView>(R.id.select_title)?.setTextColor(ui.link)
         listOf(R.id.refresh_button,R.id.return_button,R.id.launch_link).forEach{id->
             findViewById<Button>(id)?.apply{
                 backgroundTintList=null;stateListAnimator=null;background=ui.commandBox(false)

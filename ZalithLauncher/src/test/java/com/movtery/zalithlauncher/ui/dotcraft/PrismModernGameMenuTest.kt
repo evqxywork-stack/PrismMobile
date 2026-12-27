@@ -76,7 +76,7 @@ class PrismModernGameMenuTest {
         app.applicationInfo.nativeLibraryDir=app.cacheDir.absolutePath
         PathManager.initContextConstants(app);Settings.refreshSettings()
         val previous=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
+        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
         val ctl=Robolectric.buildActivity(AppCompatActivity::class.java);val host=ctl.get();host.setTheme(R.style.AppTheme)
         ctl.create().start().resume().visible()
         ContextExecutor.setActivity(host)

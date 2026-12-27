@@ -115,7 +115,7 @@ object GameOverlayControl {
             controls.addView(row,LinearLayout.LayoutParams(-1,-2).apply{topMargin=ui.dp(4)})
             val bar=SeekBar(ui.context).apply{
                 this.max=max-min;progress=value-min;minimumHeight=ui.dp(38)
-                progressTintList=ColorStateList.valueOf(DesktopUi.BLUE);thumbTintList=ColorStateList.valueOf(DesktopUi.BLUE)
+                progressTintList=ColorStateList.valueOf(ui.accent);thumbTintList=ColorStateList.valueOf(ui.accent)
                 progressBackgroundTintList=ColorStateList.valueOf(DesktopUi.EDGE);contentDescription=label
             }
             var tracking=false

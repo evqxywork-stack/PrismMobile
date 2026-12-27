@@ -58,7 +58,7 @@ class PrismModernAuxToolsTest {
         val host=ctl.get();host.setTheme(R.style.AppTheme)
         ctl.create().start().resume().visible()
         val previous=PrismAppearance.get(host)
-        assertTrue(PrismAppearance.save(host,PrismAppearance.Mode.MODERN))
+        assertTrue(PrismAppearance.save(host,PrismAppearance.Mode.NOVA))
         val rootDir=Files.createTempDirectory(host.cacheDir.toPath(),"modern-recovery").toRealPath()
         val selected=rootDir.resolve("versions/Review");Files.createDirectories(selected)
         val version=Version(selected.parent.toString(),selected.toString(),VersionConfig.createIsolation(selected.toFile()),true)
@@ -129,7 +129,7 @@ class PrismModernAuxToolsTest {
         val host=ctl.get();host.setTheme(R.style.AppTheme)
         ctl.create().start().resume().visible()
         val previous=PrismAppearance.get(host)
-        assertTrue(PrismAppearance.save(host,PrismAppearance.Mode.MODERN))
+        assertTrue(PrismAppearance.save(host,PrismAppearance.Mode.NOVA))
         var dialog:AlertDialog?=null
         try{
             val owner=androidx.fragment.app.Fragment()

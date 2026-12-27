@@ -59,7 +59,7 @@ class PrismModernHomeTest {
     @Test fun modernSidebarListSearchAndActionsWorkAcrossLandscapePortrait(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val oldAppearance=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.MODERN))
+        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
         val ctl=Robolectric.buildActivity(Activity::class.java)
         val host=ctl.get();host.setTheme(R.style.AppTheme);ctl.create().start().resume().visible()
         try{
@@ -83,6 +83,8 @@ class PrismModernHomeTest {
             measure(home,960,435);capture(home,"prism-modern-home-ru-landscape.png");assertNull(find(home,"Background cat"));assertNull(find(home,"Другие новости"))
             tap(home,home.menuAnchor("add"));assertEquals("add",actions.last())
             tap(home,home.menuAnchor("settings"));assertEquals("settings",actions.last())
+            tap(home,home.menuAnchor("catalog"));assertEquals("catalog",actions.last())
+            assertNotNull(find(home,"Изменить обложку"))
             tap(home,home.menuAnchor("accounts"));assertEquals("accounts",actions.last())
             tap(home,home.menuAnchor("view"));assertEquals("view",actions.last())
             tap(home,find(home,"Fabric 1.21.11")!!,.12f);assertEquals("fabric",selections.last())
@@ -99,6 +101,7 @@ class PrismModernHomeTest {
             home.setPresentation(HomePresentation.Options(HomePresentation.Mode.LIST));measure(home,360,720)
             capture(home,"prism-modern-home-ru-portrait.png")
             tap(home,home.menuAnchor("help"));assertEquals("help",actions.last())
+            tap(home,home.menuAnchor("more_tools"));assertEquals("more_tools",actions.last())
             tap(home,home.menuAnchor("launch"));assertEquals("launch",actions.last())
             home.setPresentation(HomePresentation.Options(HomePresentation.Mode.GRID));measure(home,960,435)
             capture(home,"prism-modern-home-ru-grid.png")

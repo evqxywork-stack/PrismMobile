@@ -394,7 +394,7 @@ class PrismWindowsVisualTest {
     private fun checkVersionCellTouch(w:Int,h:Int,suffix:String,modern:Boolean=false) {
         val a=setup(w,h,"ru")
         val previousAppearance=PrismAppearance.get(a)
-        assertTrue(PrismAppearance.save(a,if(modern)PrismAppearance.Mode.MODERN else PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.save(a,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC))
         a.findViewById<View>(1234).id=R.id.container_fragment
         val bus=org.greenrobot.eventbus.EventBus.getDefault()
         val previous=bus.getStickyEvent(com.movtery.zalithlauncher.event.sticky.MinecraftVersionValueEvent::class.java)

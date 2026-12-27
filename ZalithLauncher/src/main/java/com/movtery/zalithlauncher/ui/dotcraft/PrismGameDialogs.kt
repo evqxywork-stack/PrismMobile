@@ -58,7 +58,7 @@ object PrismGameDialogs {
             val comparison=android.widget.ProgressBar(ui.context,null,android.R.attr.progressBarStyleHorizontal).apply{
                 max=1000
                 progress=if(allocated>0)((available.toDouble()/allocated)*1000).toInt().coerceIn(0,1000)else 0
-                progressTintList=android.content.res.ColorStateList.valueOf(DesktopUi.BLUE)
+                progressTintList=android.content.res.ColorStateList.valueOf(ui.accent)
                 progressBackgroundTintList=android.content.res.ColorStateList.valueOf(0xFF925052.toInt())
                 contentDescription=ui.tr("Available memory relative to requested","Доступная память относительно запрошенной")
             }

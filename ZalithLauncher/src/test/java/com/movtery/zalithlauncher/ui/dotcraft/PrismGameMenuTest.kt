@@ -40,6 +40,10 @@ import java.util.concurrent.TimeUnit
 @Config(sdk=[34], application=Application::class, qualifiers="ru-w800dp-h400dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismGameMenuTest {
+    @org.junit.Before fun classicFixture(){
+        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+    }
+
     private fun host():org.robolectric.android.controller.ActivityController<AppCompatActivity>{
         val app=ApplicationProvider.getApplicationContext<Application>()
         ContextExecutor.setApplication(app)

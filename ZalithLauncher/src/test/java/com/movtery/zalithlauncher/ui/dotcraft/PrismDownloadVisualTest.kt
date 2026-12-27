@@ -81,7 +81,7 @@ class PrismDownloadVisualTest {
         PathManager.initContextConstants(app)
         File(PathManager.DIR_ACCOUNT_NEW).mkdirs();File(PathManager.DIR_MULTIRT_HOME).mkdirs()
         Settings.refreshSettings()
-        PrismAppearance.save(app,if(modern)PrismAppearance.Mode.MODERN else PrismAppearance.Mode.CLASSIC)
+        PrismAppearance.save(app,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC)
         val ctl=Robolectric.buildActivity(FragmentActivity::class.java)
         val activity=ctl.get();activity.setTheme(R.style.AppTheme)
         ctl.create().start().resume().visible()
