@@ -134,6 +134,29 @@ class PrismTaskAndBrowserTest {
         PrismSkin.apply(binding.root);activity.setContentView(binding.root)
         try{
             lay(binding.root,760,390)
+            if(DesktopUi(activity).nova){
+                assertEquals(View.GONE,binding.operateLayout.visibility)
+                assertTrue(binding.downloadLayout.width>=750)
+                assertTrue(binding.filterToggle.performClick());lay(binding.root,760,390)
+                assertEquals(View.VISIBLE,binding.operateLayout.visibility)
+                assertTrue(binding.operateLayout.left>=binding.downloadLayout.right)
+                lay(binding.root,320,620)
+                assertTrue(binding.operateLayout.top>=binding.downloadLayout.bottom)
+                assertTrue(binding.downloadLayout.width>=300&&binding.operateLayout.width>=300)
+                assertTrue(binding.applyBrowserFilters.isShown)
+                assertTrue(binding.applyBrowserFilters.height>0)
+                capture(binding.root,"prism-browser-filters-portrait-ru.png")
+                // No project was chosen: dismissing filters restores the full-width catalog.
+                assertTrue(binding.filterToggle.performClick());lay(binding.root,320,620)
+                assertEquals(View.GONE,binding.operateLayout.visibility)
+                assertTrue(binding.downloadLayout.height>450)
+                lay(binding.root,760,390)
+                assertTrue(binding.downloadLayout.width>=750)
+                assertTrue(binding.filterToggle.performClick());lay(binding.root,760,390)
+                assertTrue(binding.operateLayout.left>=binding.downloadLayout.right)
+                assertEquals(View.VISIBLE,binding.operateMainLayout.visibility)
+                return
+            }
             assertTrue(binding.operateLayout.left>=binding.downloadLayout.right)
             lay(binding.root,320,620)
             assertTrue("Portrait panel must be below list; root=${binding.root.width}x${binding.root.height}, results=${binding.downloadLayout.top}..${binding.downloadLayout.bottom}, details=${binding.operateLayout.top}..${binding.operateLayout.bottom}",binding.operateLayout.top>=binding.downloadLayout.bottom)
