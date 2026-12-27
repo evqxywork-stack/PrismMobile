@@ -9,10 +9,10 @@ object HomePresentation {
     enum class Mode { GRID, LIST }
     enum class Sort { ORIGINAL, NAME, RECENT, PLAYTIME }
     data class Options(val mode:Mode=Mode.GRID,val sort:Sort=Sort.ORIGINAL,val favoritesOnly:Boolean=false)
-    private fun prefs(c:Context)=c.getSharedPreferences(if(PrismAppearance.isModern(c))"prism_home_presentation_modern" else "prism_home_presentation",Context.MODE_PRIVATE)
+    private fun prefs(c:Context)=c.getSharedPreferences(when(PrismAppearance.get(c)){PrismAppearance.Mode.NEXT->"prism_home_presentation_next";PrismAppearance.Mode.MODERN->"prism_home_presentation_modern";else->"prism_home_presentation"},Context.MODE_PRIVATE)
     fun read(c:Context):Options{
         val p=prefs(c)
-        val defaultMode=if(PrismAppearance.isModern(c))Mode.LIST else Mode.GRID
+        val defaultMode=if(PrismAppearance.get(c)==PrismAppearance.Mode.MODERN)Mode.LIST else Mode.GRID
         return Options(runCatching{Mode.valueOf(p.getString("mode",defaultMode.name)!!)}.getOrDefault(defaultMode),
             runCatching{Sort.valueOf(p.getString("sort","ORIGINAL")!!)}.getOrDefault(Sort.ORIGINAL),p.getBoolean("favorites_only",false))
     }

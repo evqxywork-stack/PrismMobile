@@ -1,3 +1,10 @@
+# Prism Mobile 0.10.18 Beta — Prism Next
+
+- Third optional home design which keeps Classic and Modern preferences separate. Color accents, background tones, local custom wallpaper, transparency, compact instances, optional monitoring/skin panel and subtle transitions.
+- User-selected image covers are stored separately from instance data. A bounded read-only last-screenshot fallback is available; local images are not uploaded.
+- Responsive dashboard with available RAM, battery temperature, thermal status, advertised graphic APIs and selected-instance last measured benchmark (not fabricated live FPS).
+- Interactive 3D preview opens the existing Skin Studio; cached/draft skins are copied read-only.
+
 # Prism Mobile 0.10.17 Beta — Interface refinement
 
 - A flatter Modern layout with square list selection, quiet graphite surfaces, restrained borders, compact rows and underlined tabs.

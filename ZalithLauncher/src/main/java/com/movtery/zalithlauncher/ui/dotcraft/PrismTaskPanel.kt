@@ -121,7 +121,7 @@ class PrismTaskPanel(context:Context):LinearLayout(context) {
             indeterminateTintList=ColorStateList.valueOf(DesktopUi.BLUE)
         }
         init {
-            orientation=VERTICAL;background=android.graphics.drawable.ColorDrawable(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TABLE)
+            orientation=VERTICAL;background=android.graphics.drawable.ColorDrawable(if(ui.modern)ui.surface else DesktopUi.TABLE)
             setPadding(ui.dp(if(ui.modern)10 else 8),ui.dp(if(ui.modern)6 else 4),ui.dp(if(ui.modern)10 else 8),ui.dp(if(ui.modern)8 else 5))
             addView(ui.row().apply{
                 gravity=Gravity.CENTER_VERTICAL

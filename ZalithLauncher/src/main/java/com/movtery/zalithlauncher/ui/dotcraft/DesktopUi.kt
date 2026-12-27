@@ -43,20 +43,25 @@ class DesktopUi(val context: Context) {
     }
     val compact = PrismLayoutDensity.compact(context)
     val modern = PrismAppearance.isModern(context)
-    val surface = if(modern) MODERN_SURFACE else PANEL
-    val canvas = if(modern) MODERN_BG else TABLE
+    val next=PrismAppearance.isNext(context)
+    private val nextOptions=if(next)PrismNextPreferences.get(context)else null
+    val accent=nextOptions?.accent?.color?:BLUE
+    val selectedColor=nextOptions?.selectedColor?:MODERN_SELECTED
+    val surface = nextOptions?.panelColor?:if(modern) MODERN_SURFACE else PANEL
+    val canvas = nextOptions?.backdrop?.color?:if(modern) MODERN_BG else TABLE
     fun tr(en: String, ru: String) = if (context.resources.configuration.locales[0].language == "ru") ru else en
     fun dp(n: Int) = (n * context.resources.displayMetrics.density).roundToInt()
     fun row() = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     fun col() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     // Modern keeps a crisp desktop-like geometry instead of rounded cards.
     fun modernBox(fill:Int=MODERN_SURFACE,radius:Int=4,edge:Int=fill)=GradientDrawable().apply {
-        setColor(fill);if(edge!=fill)setStroke(dp(1),edge);cornerRadius=dp(radius.coerceIn(0,4)).toFloat()
+        val actual=if(next)when(fill){MODERN_BG->canvas;MODERN_SURFACE->surface;MODERN_ELEVATED->nextOptions!!.raisedColor;MODERN_SELECTED->selectedColor;BLUE->accent;else->fill}else fill
+        setColor(actual);if(edge!=fill)setStroke(dp(1),if(edge==BLUE)accent else edge);cornerRadius=dp(radius.coerceIn(0,4)).toFloat()
     }
     fun box(fill: Int = PANEL, edge: Int = EDGE, radius: Int = 4) = GradientDrawable().apply {
-        val actual=if(modern)when(fill){SELECT->MODERN_SELECTED;PANEL,HEADER,SETTINGS_TAB->MODERN_SURFACE;TABLE,SETTINGS->MODERN_BG;else->fill}else fill
+        val actual=if(modern)when(fill){SELECT,MODERN_SELECTED->selectedColor;PANEL,HEADER,SETTINGS_TAB,MODERN_SURFACE->surface;TABLE,SETTINGS,MODERN_BG->canvas;MODERN_ELEVATED->nextOptions?.raisedColor?:MODERN_ELEVATED;else->fill}else fill
         setColor(actual)
-        if(!modern || edge!=fill)setStroke(dp(1),edge)
+        if(!modern || edge!=fill)setStroke(dp(1),if(next&&edge==BLUE)accent else edge)
         cornerRadius=dp(if(modern)radius.coerceIn(0,4) else radius.coerceIn(0,2)).toFloat()
     }
     /** Selection belongs to lists and tabs, not to every affirmative command. */
@@ -69,7 +74,7 @@ class DesktopUi(val context: Context) {
     fun commandBox(primary:Boolean=false)=android.graphics.drawable.StateListDrawable().apply {
         if(modern){
             addState(intArrayOf(-android.R.attr.state_enabled),modernBox(MODERN_BG,4,MODERN_ELEVATED))
-            addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)Color.rgb(45,147,204) else MODERN_SELECTED,10))
+            addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)if(next)PrismNextPreferences.blend(accent,Color.BLACK,15)else Color.rgb(45,147,204) else MODERN_SELECTED,10))
             addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)BLUE else MODERN_ELEVATED,10,BLUE))
             addState(intArrayOf(),modernBox(if(primary)BLUE else MODERN_ELEVATED,4,if(primary)BLUE else EDGE))
         }else{
@@ -80,10 +85,10 @@ class DesktopUi(val context: Context) {
         }
     }
     fun tabBox(selected:Boolean):android.graphics.drawable.Drawable = if(modern)
-        android.graphics.drawable.LayerDrawable(arrayOf(modernBox(if(selected)MODERN_SELECTED else Color.TRANSPARENT,0),GradientDrawable().apply{setColor(if(selected)BLUE else Color.TRANSPARENT)})).apply{setLayerGravity(1,Gravity.BOTTOM);setLayerHeight(1,dp(2))}
+        android.graphics.drawable.LayerDrawable(arrayOf(modernBox(if(selected)MODERN_SELECTED else Color.TRANSPARENT,0),GradientDrawable().apply{setColor(if(selected)accent else Color.TRANSPARENT)})).apply{setLayerGravity(1,Gravity.BOTTOM);setLayerHeight(1,dp(2))}
     else android.graphics.drawable.LayerDrawable(arrayOf(
         box(if(selected) HEADER else SETTINGS_TAB, EDGE, 1),
-        GradientDrawable().apply{setColor(if(selected)BLUE else Color.TRANSPARENT)}
+        GradientDrawable().apply{setColor(if(selected)accent else Color.TRANSPARENT)}
     )).apply {
         setLayerGravity(1,Gravity.BOTTOM)
         setLayerHeight(1,dp(2))

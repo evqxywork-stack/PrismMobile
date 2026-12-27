@@ -10,7 +10,7 @@ import java.io.File
  * Existing users retain the Classic interface; invalid settings fail to Classic.
  */
 object PrismAppearance {
-    enum class Mode { CLASSIC, MODERN }
+    enum class Mode { CLASSIC, MODERN, NEXT }
     private fun file(context:Context)=AtomicFile(File((context.applicationContext?:context).filesDir,"prism-ui-style-v1"))
     @JvmStatic fun get(context:Context):Mode=runCatching {
         val content=file(context).openRead().use {
@@ -21,7 +21,8 @@ object PrismAppearance {
         }
         Mode.valueOf(content)
     }.getOrDefault(Mode.CLASSIC)
-    @JvmStatic fun isModern(context:Context)=get(context)==Mode.MODERN
+    @JvmStatic fun isModern(context:Context)=get(context)!=Mode.CLASSIC
+    @JvmStatic fun isNext(context:Context)=get(context)==Mode.NEXT
     @JvmStatic @Synchronized fun save(context:Context,mode:Mode):Boolean = runCatching {
         val dest=file(context);val out=dest.startWrite()
         try {
@@ -36,11 +37,12 @@ object PrismAppearance {
     fun add(ui:DesktopUi,parent:android.widget.LinearLayout,isBusy:()->Boolean,recreate:()->Unit) {
         val current=get(ui.context)
         val label=ui.tr("Interface design","Дизайн интерфейса")
-        fun name(mode:Mode)=if(mode==Mode.CLASSIC)ui.tr("Classic Prism","Классический Prism") else ui.tr("Modern","Современный")
+        fun name(mode:Mode)=when(mode){Mode.CLASSIC->ui.tr("Classic Prism","Классический Prism");Mode.MODERN->ui.tr("Modern","Современный");Mode.NEXT->"Prism Next"}
         val picker=ui.button(name(current)+" ▾"){}.apply {contentDescription=label;minimumHeight=ui.dp(44)}
         ui.settingRow(parent,label,picker,230)
-        ui.line(parent,ui.tr("Modern uses a compact mobile sidebar. Classic keeps the desktop Prism layout.",
-            "Современный — компактная мобильная навигация. Классический — интерфейс Prism для ПК."))
+        ui.line(parent,ui.tr("Next adds a personalized workspace and dashboard. Modern and Classic remain available.",
+            "Next — персональный рабочий экран с мониторингом. Современный и классический стили остаются доступны."))
+        if(current==Mode.NEXT)PrismNextPreferences.add(ui,ui.group(parent,"Prism Next"),isBusy,recreate)
         picker.setOnClickListener {
             PrismMenu.show(picker,label,Mode.entries.map{mode->
                 PrismMenu.Item(name(mode),selected=mode==get(ui.context)) {

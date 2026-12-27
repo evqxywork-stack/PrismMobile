@@ -26,7 +26,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     private val rightScroll=ScrollView(ctx)
     private val compactActions=HorizontalScrollView(ctx).apply{
         isHorizontalScrollBarEnabled=true;isFillViewport=false
-        setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.PANEL);visibility=GONE
+        setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.PANEL);visibility=GONE
     }
     private var actionsHorizontal=false
     private var wideActionPadding=intArrayOf(0,0,0,0)
@@ -47,8 +47,8 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     private var navEnabled=showNav
     private var actsEnabled=showActions
     init {
-        orientation=VERTICAL;setBackgroundColor(if(ui.modern)DesktopUi.MODERN_BG else DesktopUi.WINDOW)
-        val bar=ui.row().apply{gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TOOL);setPadding(ui.dp(if(ui.modern)14 else 10),0,ui.dp(5),0)}
+        orientation=VERTICAL;setBackgroundColor(if(ui.modern)ui.canvas else DesktopUi.WINDOW)
+        val bar=ui.row().apply{gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL);setPadding(ui.dp(if(ui.modern)14 else 10),0,ui.dp(5),0)}
         bar.addView(ImageView(ctx).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(18),ui.dp(18)))
         bar.addView(ui.text(caption,if(ui.modern)14 else 13,DesktopUi.TEXT,ui.modern).apply{gravity=if(ui.modern)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER;if(ui.modern)setPadding(ui.dp(8),0,0,0);maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(0,-1,1f))
         val x=ui.text("×",19).apply{gravity=Gravity.CENTER;contentDescription=ui.tr("Close window","Закрыть окно");setOnClickListener{close()}}
@@ -56,7 +56,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         addView(View(ctx).apply{setBackgroundColor(DesktopUi.EDGE)},LayoutParams(-1,ui.dp(1)))
         addView(tool,LayoutParams(-1,-2));tool.visibility=GONE
         panes.setPadding(0,0,0,0);addView(panes,LayoutParams(-1,0,1f))
-        leftScroll.apply{setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TABLE);isFillViewport=true;isVerticalScrollBarEnabled=false;addView(navigation,FrameLayout.LayoutParams(-1,-2));visibility=if(showNav)VISIBLE else GONE}
+        leftScroll.apply{setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TABLE);isFillViewport=true;isVerticalScrollBarEnabled=false;addView(navigation,FrameLayout.LayoutParams(-1,-2));visibility=if(showNav)VISIBLE else GONE}
         panes.addView(leftScroll,LayoutParams(ui.dp(142),-1))
         if(ui.modern)navigation.setPadding(ui.dp(5),ui.dp(6),ui.dp(5),ui.dp(6));center.setPadding(ui.dp(if(ui.modern)14 else 12),0,ui.dp(if(ui.modern)14 else 10),0);panes.addView(center,LayoutParams(0,-1,1f))
         heading.gravity=Gravity.CENTER_VERTICAL
@@ -67,12 +67,19 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         rightScroll.apply{if(ui.modern)setBackgroundColor(DesktopUi.MODERN_SURFACE);isFillViewport=true;isVerticalScrollBarEnabled=false;addView(actions,FrameLayout.LayoutParams(-1,-2));visibility=if(showActions)VISIBLE else GONE}
         panes.addView(rightScroll,LayoutParams(ui.dp(145),-1))
         addView(compactActions,LayoutParams(-1,ui.dp(57)))
-        footer.gravity=Gravity.CENTER_VERTICAL;footer.setPadding(ui.dp(7),ui.dp(3),ui.dp(7),ui.dp(3));footer.setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TOOL)
+        footer.gravity=Gravity.CENTER_VERTICAL;footer.setPadding(ui.dp(7),ui.dp(3),ui.dp(7),ui.dp(3));footer.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
         addView(View(ctx).apply{setBackgroundColor(DesktopUi.EDGE)},LayoutParams(-1,ui.dp(1)))
-        footerScroll.setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TOOL)
+        footerScroll.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
         footerScroll.addView(footer,FrameLayout.LayoutParams(-2,-1))
         addView(footerScroll,LayoutParams(-1,ui.dp(if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)54 else 48)))
     }
+    override fun onAttachedToWindow(){
+        super.onAttachedToWindow()
+        if(ui.next&&PrismNextPreferences.get(ctx).motion&&android.animation.ValueAnimator.areAnimatorsEnabled()){
+            alpha=0f;animate().alpha(1f).setDuration(150).start()
+        }
+    }
+    override fun onDetachedFromWindow(){if(ui.next){animate().cancel();alpha=1f};super.onDetachedFromWindow()}
     fun inset(left:Int,right:Int,centerLeft:Int,centerRight:Int,height:Int=36){panes.setPadding(ui.dp(left),0,ui.dp(right),0);center.setPadding(ui.dp(centerLeft),0,ui.dp(centerRight),0);heading.layoutParams=LayoutParams(-1,ui.dp(if(ui.compact)maxOf(38,height-6)else maxOf(44,height)))}
     fun heading(name:String,icon:Int=0){title.text=name;if(icon!=0)pageIcon.setImageResource(icon)else pageIcon.setImageDrawable(null);pageIcon.visibility=if(icon==0)GONE else VISIBLE}
     fun installHeader(view:View?){
@@ -88,7 +95,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     fun toolbar():LinearLayout{tool.visibility=VISIBLE;tool.setPadding(ui.dp(8),ui.dp(4),ui.dp(8),ui.dp(5));return tool}
     fun useView(view:View){tableArea.removeAllViews();tableArea.addView(view,FrameLayout.LayoutParams(-1,-1))}
     fun settingsBody(fill:Int=DesktopUi.SETTINGS){
-        bodyScroll.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,0)else ui.box(fill,DesktopUi.EDGE,1);ui.groupFill=if(ui.modern)DesktopUi.MODERN_SURFACE else fill
+        bodyScroll.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,0)else ui.box(fill,DesktopUi.EDGE,1);ui.groupFill=if(ui.modern)ui.surface else fill
         content.setPadding(ui.dp(if(ui.compact)5 else 8),ui.dp(3),ui.dp(if(ui.compact)5 else 8),ui.dp(12))
         bodyScroll.scrollBarSize=ui.dp(4);bodyScroll.scrollBarStyle=View.SCROLLBARS_INSIDE_OVERLAY
         bodyScroll.isScrollbarFadingEnabled=true
@@ -284,7 +291,7 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
         if(row.checked!=null){
             field.addView(CheckBox(context).apply{
                 isChecked=row.checked;isClickable=false;isLongClickable=false;isFocusable=false
-                buttonTintList=android.content.res.ColorStateList.valueOf(DesktopUi.BLUE);scaleX=if(modern).85f else .72f;scaleY=scaleX
+                buttonTintList=android.content.res.ColorStateList.valueOf(ui.accent);scaleX=if(modern).85f else .72f;scaleY=scaleX
             },LayoutParams(ui.dp(if(modern)28 else 24),ui.dp(if(modern)28 else 24)))
         }
         val iconSize=ui.dp(if(modern)22 else 16)

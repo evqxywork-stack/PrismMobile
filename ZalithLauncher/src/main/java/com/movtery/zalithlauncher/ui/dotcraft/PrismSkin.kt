@@ -29,10 +29,10 @@ object PrismSkin {
         val ui=DesktopUi(root.context)
         val font=runCatching{Typeface.createFromAsset(root.context.assets,"dotcraft-fonts/NotoSans-Regular.ttf")}.getOrElse{Typeface.DEFAULT}
         val textColors=ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),intArrayOf(DesktopUi.MUTED,DesktopUi.TEXT))
-        val checkedColors=ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(DesktopUi.EDGE,DesktopUi.BLUE,DesktopUi.EDGE))
+        val checkedColors=ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(DesktopUi.EDGE,ui.accent,DesktopUi.EDGE))
         fun background(toggle:Boolean=false)=StateListDrawable().apply{
             addState(intArrayOf(-android.R.attr.state_enabled),ui.box(DesktopUi.TABLE,DesktopUi.EDGE))
-            if(toggle)addState(intArrayOf(android.R.attr.state_checked),ui.clickBox(DesktopUi.SELECT,DesktopUi.BLUE))
+            if(toggle)addState(intArrayOf(android.R.attr.state_checked),ui.clickBox(DesktopUi.SELECT,ui.accent))
             addState(intArrayOf(),ui.commandBox())
         }
         fun fontSize(v:TextView,limit:Float=17f,minimum:Float=0f){
@@ -90,12 +90,12 @@ object PrismSkin {
                     if(v.isClickable){action(v);v.stateListAnimator=null} else fontSize(v,15f)
                 }
                 is TextView -> fontSize(v)
-                is SeekBar -> {v.thumbTintList=ColorStateList.valueOf(DesktopUi.BLUE);v.progressTintList=ColorStateList.valueOf(DesktopUi.BLUE);v.progressBackgroundTintList=ColorStateList.valueOf(DesktopUi.HEADER)}
-                is ProgressBar -> {v.progressTintList=ColorStateList.valueOf(DesktopUi.BLUE);v.indeterminateTintList=ColorStateList.valueOf(DesktopUi.BLUE)}
+                is SeekBar -> {v.thumbTintList=ColorStateList.valueOf(ui.accent);v.progressTintList=ColorStateList.valueOf(ui.accent);v.progressBackgroundTintList=ColorStateList.valueOf(DesktopUi.HEADER)}
+                is ProgressBar -> {v.progressTintList=ColorStateList.valueOf(ui.accent);v.indeterminateTintList=ColorStateList.valueOf(ui.accent)}
                 is Spinner -> {v.setPopupBackgroundDrawable(ui.box(DesktopUi.TABLE,DesktopUi.EDGE));v.backgroundTintList=ColorStateList.valueOf(DesktopUi.MUTED)}
-                is ListView -> v.setBackgroundColor(if(ui.modern)DesktopUi.MODERN_BG else DesktopUi.TABLE)
+                is ListView -> v.setBackgroundColor(if(ui.modern)ui.canvas else DesktopUi.TABLE)
                 is RecyclerView -> {
-                    v.setBackgroundColor(if(ui.modern)DesktopUi.MODERN_BG else DesktopUi.TABLE)
+                    v.setBackgroundColor(if(ui.modern)ui.canvas else DesktopUi.TABLE)
                     if(v.getTag(R.id.dotcraft_skin_listener)!=true){
                         v.setTag(R.id.dotcraft_skin_listener,true)
                         v.addOnChildAttachStateChangeListener(object:RecyclerView.OnChildAttachStateChangeListener{

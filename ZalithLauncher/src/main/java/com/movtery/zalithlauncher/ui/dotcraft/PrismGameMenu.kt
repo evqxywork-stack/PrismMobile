@@ -56,8 +56,8 @@ object PrismGameMenu {
                 v.buttonTintList=null;v.minimumWidth=ui.dp(36);v.minimumHeight=ui.dp(if(ui.modern)48 else 36)
             }
             is SeekBar -> {
-                v.thumbTintList=ColorStateList.valueOf(DesktopUi.BLUE)
-                v.progressTintList=ColorStateList.valueOf(DesktopUi.BLUE)
+                v.thumbTintList=ColorStateList.valueOf(ui.accent)
+                v.progressTintList=ColorStateList.valueOf(ui.accent)
                 v.progressBackgroundTintList=ColorStateList.valueOf(DesktopUi.EDGE)
                 v.minimumHeight=ui.dp(if(ui.modern)44 else 34)
             }
@@ -228,7 +228,7 @@ object PrismGameMenu {
                     tabs[i].background=if(ui.modern) {
                         val fill=if(i==index)DesktopUi.MODERN_SELECTED else Color.TRANSPARENT
                         android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x18FFFFFF),
-                            ui.modernBox(fill,10,if(i==index)DesktopUi.BLUE else fill),null)
+                            ui.modernBox(fill,10,if(i==index)ui.accent else fill),null)
                     }else ui.tabBox(i==index)
                     tabs[i].setTextColor(if(i==index)DesktopUi.TEXT else DesktopUi.MUTED)
                     tabs[i].isSelected=i==index

@@ -55,7 +55,7 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     fun choose(chosen:Boolean){
         isSelected=chosen
         background=ui.flatRow(chosen,DesktopUi.MODERN_SURFACE)
-        marker.text=if(chosen)"✓" else "›";marker.setTextColor(if(chosen)DesktopUi.BLUE else DesktopUi.MUTED)
+        marker.text=if(chosen)"✓" else "›";marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
     }
     fun bind(item:InfoItem,shownTitle:String,chosen:Boolean,action:()->Unit){
         title.text=shownTitle;summary.text=item.description

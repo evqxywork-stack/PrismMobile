@@ -28,6 +28,8 @@ import com.movtery.zalithlauncher.ui.dotcraft.HomePresentation
 import com.movtery.zalithlauncher.ui.dotcraft.InstanceIconCache
 import com.movtery.zalithlauncher.ui.dotcraft.PrismHomeView
 import com.movtery.zalithlauncher.ui.dotcraft.PrismMenu
+import com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance
+import com.movtery.zalithlauncher.ui.dotcraft.PrismNextCovers
 import com.movtery.zalithlauncher.ui.fragment.*
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.file.FileDeletionHandler
@@ -69,7 +71,60 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             }.ended(TaskExecutors.getAndroidUI()){if(isAdded)Toast.makeText(requireContext(),tr("Instance exported","Сборка экспортирована"),Toast.LENGTH_SHORT).show()}.onThrowable{e->Tools.showErrorRemote(e)}.finallyTask(TaskExecutors.getAndroidUI()){dialog.dismiss()}.execute()
         }
     }
-    override fun onCreateView(inflater:LayoutInflater,container:ViewGroup?,state:Bundle?):View { ui=DesktopUi(requireContext());return PrismHomeView(requireContext(),this).also{home=it} }
+    private var coverTarget:String?=null
+    private val coverPicker=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri:Uri?->
+        val id=coverTarget;coverTarget=null
+        if(uri!=null&&id!=null&&isAdded&&VersionsManager.getVersions().any{it.getVersionName()==id&&it.isValid()})
+            importNextImage(uri,id)
+    }
+    private val backdropPicker=registerForActivityResult(ActivityResultContracts.OpenDocument()){uri:Uri?->
+        if(uri!=null&&isAdded)importNextImage(uri,null)
+    }
+    override fun onSaveInstanceState(outState:Bundle){
+        super.onSaveInstanceState(outState);outState.putString("nextCoverTarget",coverTarget)
+    }
+    private fun importNextImage(uri:Uri,id:String?){
+        val app=requireContext().applicationContext
+        val dialog=ZHTools.createTaskRunningDialog(requireContext());dialog.show()
+        var success=false
+        Task.runTask{
+            success=runCatching{app.contentResolver.openInputStream(uri)?.use{
+                if(id==null)PrismNextCovers.importBackdrop(app,it)else PrismNextCovers.importCover(app,id,it)
+            }==true}.getOrDefault(false)
+        }.ended(TaskExecutors.getAndroidUI()){
+            if(isAdded){
+                toast(if(success)tr("Image saved","Изображение сохранено")else tr("Invalid or unsupported image","Неверное или неподдерживаемое изображение"))
+                if(success)home?.refreshNextImages()
+            }
+        }.finallyTask(TaskExecutors.getAndroidUI()){dialog.dismiss()}.execute()
+    }
+    private fun nextCoverMenu(){
+        val v=chosen?:return
+        menu(v.getVersionName(),tr("Instance cover","Обложка сборки"),listOf(
+            item(tr("Choose local image","Выбрать изображение"),R.drawable.dc_prism_screenshots){
+                if(!isTaskRunning()){coverTarget=v.getVersionName();coverPicker.launch(arrayOf("image/png","image/jpeg","image/webp"))}
+            },
+            item(tr("Use last game screenshot","Использовать последний скриншот"),R.drawable.dc_prism_refresh){
+                if(PrismNextCovers.remove(requireContext(),v.getVersionName()))home?.refreshNextImages()
+                else toast(tr("Could not remove custom cover","Не удалось удалить обложку"))
+            }
+        ))
+    }
+    private fun nextBackdropMenu(){
+        menu("view",tr("Workspace background","Фон рабочего экрана"),listOf(
+            item(tr("Choose image","Выбрать изображение"),R.drawable.dc_prism_screenshots){
+                if(!isTaskRunning())backdropPicker.launch(arrayOf("image/png","image/jpeg","image/webp"))
+            },
+            item(tr("Use theme background","Фон темы"),R.drawable.dc_prism_refresh){
+                if(PrismNextCovers.removeBackdrop(requireContext()))home?.refreshNextImages()
+                else toast(tr("Could not remove background","Не удалось удалить фон"))
+            },
+            item(tr("Next appearance settings","Настройки Prism Next"),R.drawable.dc_prism_settings){
+                open(SettingsFragment::class.java,SettingsFragment.TAG,Bundle().apply{putInt("dotcraft_settings_page",0);putInt("dotcraft_settings_subtab",1)})
+            }
+        ))
+    }
+    override fun onCreateView(inflater:LayoutInflater,container:ViewGroup?,state:Bundle?):View { ui=DesktopUi(requireContext());if(coverTarget==null)coverTarget=state?.getString("nextCoverTarget");return PrismHomeView(requireContext(),this).also{home=it} }
     override fun onStart(){super.onStart();EventBus.getDefault().register(this)}
     override fun onStop(){EventBus.getDefault().unregister(this);super.onStop()}
     override fun onResume(){super.onResume();refresh()}
@@ -82,7 +137,8 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         chosen=VersionsManager.getCurrentVersion();val groups=runCatching{FavoritesVersionUtils.getFavoritesStructure()}.getOrDefault(emptyMap())
         h.setBusy(isTaskRunning())
         h.setPresentation(HomePresentation.read(requireContext()))
-        h.update(versions.map{v->val info=v.getVersionInfo();val custom=VersionsManager.getVersionIconFile(v);val customDrawable=loadCustom(custom);val loader=info?.loaderInfo?.firstOrNull()?.name.orEmpty().lowercase();val res=when{loader.contains("fabric")->R.drawable.dc_instance_diamond;loader.contains("neoforge")->R.drawable.dc_instance_iron;loader.contains("forge")->R.drawable.dc_instance_tnt;loader.contains("quilt")->R.drawable.dc_instance_gold;v.getVersionName().contains("snapshot",true)||Regex("\\d+w\\d+[a-z]").containsMatchIn(v.getVersionName())->R.drawable.dc_instance_dirt;else->R.drawable.dc_instance_stone};val stats=DotCraftPlaytime.instanceStats(v.getVersionPath());PrismHomeView.Instance(v.getVersionName(),v.getVersionName(),groups.entries.firstOrNull{v.getVersionName() in it.value}?.key.orEmpty(),customDrawable?:requireContext().getDrawable(res),customDrawable!=null,info?.getInfoString()?.let{"Minecraft $it"}?:"Minecraft ${v.getVersionName()}",HomePresentation.favorite(v.getVersionPath()),stats.seconds,stats.lastPlayed)},chosen?.getVersionName(),AccountsManager.currentAccount?.username.orEmpty(),DotCraftPlaytime.totalSeconds(requireContext()))
+        h.update(versions.map{v->val info=v.getVersionInfo();val custom=VersionsManager.getVersionIconFile(v);val customDrawable=loadCustom(custom);val loader=info?.loaderInfo?.firstOrNull()?.name.orEmpty().lowercase();val res=when{loader.contains("fabric")->R.drawable.dc_instance_diamond;loader.contains("neoforge")->R.drawable.dc_instance_iron;loader.contains("forge")->R.drawable.dc_instance_tnt;loader.contains("quilt")->R.drawable.dc_instance_gold;v.getVersionName().contains("snapshot",true)||Regex("\\d+w\\d+[a-z]").containsMatchIn(v.getVersionName())->R.drawable.dc_instance_dirt;else->R.drawable.dc_instance_stone};val stats=DotCraftPlaytime.instanceStats(v.getVersionPath());PrismHomeView.Instance(v.getVersionName(),v.getVersionName(),groups.entries.firstOrNull{v.getVersionName() in it.value}?.key.orEmpty(),customDrawable?:requireContext().getDrawable(res),customDrawable!=null,info?.getInfoString()?.let{"Minecraft $it"}?:"Minecraft ${v.getVersionName()}",HomePresentation.favorite(v.getVersionPath()),stats.seconds,stats.lastPlayed,if(PrismAppearance.isNext(requireContext()))v.getGameDir()else null)},chosen?.getVersionName(),AccountsManager.currentAccount?.username.orEmpty(),DotCraftPlaytime.totalSeconds(requireContext()))
+        h.setNextBenchmarkDirectory(chosen?.let{VersionsManager.getZalithVersionPath(it)})
     }
     private fun loadCustom(file:File):android.graphics.drawable.Drawable?=iconCache.get(file)?.let{BitmapDrawable(resources,it)}
 
@@ -109,7 +165,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
                 item(tr("Export","Экспорт"),R.drawable.dc_prism_export){action("export")},
                 item(tr("Copy","Копировать"),R.drawable.dc_prism_copy){action("copy")},
                 item(tr("Delete","Удалить"),R.drawable.dc_prism_delete,tr("Requires confirmation","Требуется подтверждение"),separator=true){action("delete")}
-            ))
+            )+if(PrismAppearance.isNext(requireContext()))listOf(item(tr("Change cover","Изменить обложку"),R.drawable.dc_prism_screenshots,separator=true){nextCoverMenu()})else emptyList())
         }
     }
     override fun action(id:String){if(!isAdded)return;val v=chosen;when(id){
@@ -120,6 +176,8 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "settings"->open(SettingsFragment::class.java,SettingsFragment.TAG)
         "accounts"->accountsMenu()
         "help"->helpMenu()
+        "next_skin"->if(!isTaskRunning())open(SkinStudioFragment::class.java,SkinStudioFragment.TAG)
+        "next_cover"->if(!isTaskRunning())nextCoverMenu()
         "minimize"->requireActivity().moveTaskToBack(true)
         "maximize"->{systemBars=!systemBars;val a=requireActivity();if(systemBars){a.window.decorView.setOnSystemUiVisibilityChangeListener(null);a.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);a.window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_VISIBLE}else{Tools.setFullscreen(a)}}
         "close"->com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Quit Prism Mobile?","Закрыть Prism Mobile?" )).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->requireActivity().finish()}.show()
@@ -164,7 +222,10 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(tr("Find instances","Поиск сборок"),R.drawable.dc_prism_minecraft){home?.showSearch()},
             item(tr("Expand groups","Развернуть группы"),R.drawable.dc_prism_viewfolder){home?.setGroupsExpanded(true)},
             item(tr("Collapse groups","Свернуть группы"),R.drawable.dc_prism_viewfolder){home?.setGroupsExpanded(false)}
-        ))
+        )+if(PrismAppearance.isNext(requireContext()))listOf(
+            item(tr("Workspace background","Фон рабочего экрана"),R.drawable.dc_prism_screenshots,separator=true){nextBackdropMenu()},
+            item(tr("Change instance cover","Изменить обложку сборки"),R.drawable.dc_prism_screenshots,enabled=chosen!=null&&!isTaskRunning()){nextCoverMenu()}
+        )else emptyList())
     }
     private fun launchOptions(v:Version){
         val current=AccountsManager.currentAccount
@@ -261,7 +322,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(label,icons.getOrElse(i){R.drawable.dc_prism_viewfolder},separator=i==3,action=action)
         })
     }
-    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.17 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Two interface designs: Classic desktop Prism and Modern mobile style. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Два дизайна интерфейса: классический Prism и современный мобильный. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.18 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Three interface designs: Classic, Modern and Prism Next. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Три дизайна интерфейса: Classic, Modern и Prism Next. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun toast(msg:String)=Toast.makeText(requireContext(),msg,Toast.LENGTH_SHORT).show()
     private fun open(cls:Class<out androidx.fragment.app.Fragment>,tag:String,b:Bundle?=null){ZHTools.swapFragmentWithAnim(this,cls,tag,b)}
 }

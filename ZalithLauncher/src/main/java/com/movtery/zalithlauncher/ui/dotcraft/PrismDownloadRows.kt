@@ -16,7 +16,7 @@ class PrismDownloadRow(context: Context): LinearLayout(context) {
     private val name=ui.text("",14,DesktopUi.TEXT,true)
     private val info=ui.text("",12,DesktopUi.MUTED)
     private val detail=ui.text("",12,DesktopUi.MUTED)
-    private val marker=ui.text("",13,DesktopUi.BLUE,true)
+    private val marker=ui.text("",13,ui.accent,true)
     init {
         orientation=HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
         setPadding(ui.dp(if(ui.modern)12 else 9),ui.dp(5),ui.dp(9),ui.dp(5))
@@ -39,10 +39,10 @@ class PrismDownloadRow(context: Context): LinearLayout(context) {
         name.text=title;info.text=metadata;info.visibility=if(metadata.isBlank())GONE else VISIBLE
         detail.text=secondary;detail.visibility=if(secondary.isBlank())GONE else VISIBLE
         marker.text=if(chosen)"✓" else "›"
-        marker.setTextColor(if(chosen)DesktopUi.BLUE else DesktopUi.MUTED)
+        marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
         isSelected=chosen;background=if(ui.modern)ui.flatRow(chosen,if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
         else ui.clickBox(if(chosen)DesktopUi.SELECT else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT,
-            if(chosen)DesktopUi.BLUE else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT)
+            if(chosen)ui.accent else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT)
         contentDescription=listOf(title,metadata,secondary).filter{it.isNotBlank()}.joinToString(", ")
         setOnClickListener{action()}
     }

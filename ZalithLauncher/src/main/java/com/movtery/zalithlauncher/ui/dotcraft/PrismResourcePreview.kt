@@ -62,7 +62,7 @@ class PrismResourcePreview(context:Context):LinearLayout(context){
         ui.rule(details)
         val provider=ui.row().apply{gravity=Gravity.CENTER_VERTICAL}
         provider.addView(ImageView(context).apply{setImageResource(if(item.platform==Platform.MODRINTH)R.drawable.ic_modrinth else R.drawable.ic_curseforge)},LayoutParams(ui.dp(19),ui.dp(19)).apply{marginEnd=ui.dp(6)})
-        provider.addView(ui.text(item.platform.pName,13,DesktopUi.BLUE,true))
+        provider.addView(ui.text(item.platform.pName,13,ui.accent,true))
         if(ui.modern)provider.setPadding(0,ui.dp(3),0,ui.dp(3))
         details.addView(provider)
         val count=NumberWithUnits.formatNumberWithUnit(item.downloadCount,ZHTools.isEnglish(context))

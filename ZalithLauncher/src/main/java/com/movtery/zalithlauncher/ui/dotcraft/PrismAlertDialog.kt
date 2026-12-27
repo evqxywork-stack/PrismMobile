@@ -85,7 +85,7 @@ object PrismAlertDialog {
             }
         }
         dialog.listView?.apply {
-            setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TABLE)
+            setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TABLE)
             divider=ui.box(DesktopUi.EDGE,DesktopUi.EDGE,0)
             dividerHeight=ui.dp(if(ui.modern)0 else 1)
             setPadding(ui.dp(5),ui.dp(4),ui.dp(5),ui.dp(4))

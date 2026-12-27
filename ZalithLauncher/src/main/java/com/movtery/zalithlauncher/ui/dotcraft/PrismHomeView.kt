@@ -23,7 +23,7 @@ import kotlin.math.roundToInt
  * The rendering class is independent of the launcher engine so its exact UI can be tested.
  */
 class PrismHomeView(context: Context, private val listener: Listener, private val strings: Strings = Strings.forContext(context)) : LinearLayout(context) {
-    data class Instance(val id:String,val title:String,val group:String,val icon:Drawable?,val customIcon:Boolean = false,val status:String="",val favorite:Boolean=false,val seconds:Long=0,val lastPlayed:Long=0)
+    data class Instance(val id:String,val title:String,val group:String,val icon:Drawable?,val customIcon:Boolean = false,val status:String="",val favorite:Boolean=false,val seconds:Long=0,val lastPlayed:Long=0,val gameDir:java.io.File?=null)
     data class Strings(
         val add:String,val folders:String,val settings:String,val help:String,val accounts:String,val ungrouped:String,
         val launch:String,val kill:String,val edit:String,val group:String,val folder:String,val export:String,val copy:String,val delete:String,val shortcut:String,
@@ -41,6 +41,25 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private var totalSeconds=0L
     private var query=""
     private val modern=PrismAppearance.isModern(context)
+    private val next=PrismAppearance.isNext(context)
+    private val nextOptions=if(next)PrismNextPreferences.get(context)else null
+    private val nextAccent=nextOptions?.accent?.color?:DesktopUi.BLUE
+    private var nextDashboard:ScrollView?=null
+    private var nextDashboardToggle:View?=null
+    private var nextDashboardButtonText:TextView?=null
+    private var nextMonitor:PrismNextMonitor?=null
+    private var nextSkin:PrismNextSkinPreview?=null
+    private var nextDashboardOpen=false
+    private var nextDashboardWide=false
+    private var nextWallpaper:ImageView?=null
+    private var nextWallpaperGeneration=0
+    @Volatile private var nextCoverGeneration=0
+    private val nextCoverTargets=java.util.WeakHashMap<ImageView,Instance>()
+    private val nextCoverRequested=java.util.WeakHashMap<ImageView,Boolean>()
+    private val coverTask=Runnable{requestVisibleCovers()}
+    private val nextExecutor by lazy{java.util.concurrent.ThreadPoolExecutor(0,1,15,java.util.concurrent.TimeUnit.SECONDS,java.util.concurrent.LinkedBlockingQueue<Runnable>())}
+    private var nextPicturesActive=false
+    private var nextMainWidth=0
     private var presentation=HomePresentation.Options(mode=if(modern)HomePresentation.Mode.LIST else HomePresentation.Mode.GRID)
     private var busy=false
     private fun tr(en:String,ru:String)=if(resources.configuration.locales[0].language=="ru")ru else en
@@ -74,10 +93,10 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private var modernCount:TextView?=null
     private var modernContentWidth=0
     private var modernNavWidth=0
-    private val modernBg=DesktopUi.MODERN_BG
-    private val modernSurface=DesktopUi.MODERN_SURFACE
-    private val modernElevated=DesktopUi.MODERN_ELEVATED
-    private val modernSelected=DesktopUi.MODERN_SELECTED
+    private val modernBg=nextOptions?.backdrop?.color?:DesktopUi.MODERN_BG
+    private val modernSurface=nextOptions?.panelColor?:DesktopUi.MODERN_SURFACE
+    private val modernElevated=nextOptions?.raisedColor?:DesktopUi.MODERN_ELEVATED
+    private val modernSelected=nextOptions?.selectedColor?:DesktopUi.MODERN_SELECTED
     private val modernInk=DesktopUi.MODERN_INK
     fun dp(n:Float)=(n*resources.displayMetrics.density).roundToInt()
     private fun d(n:Int)=dp(n.toFloat())
@@ -93,7 +112,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     }.apply{layoutParams=LayoutParams(d(px),-1)}
     private fun solid(c:Int)=GradientDrawable().apply{setColor(c)}
     private fun click(c:Int,enabled:Boolean=true)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x33FFFFFF else Color.TRANSPARENT),solid(c),null)
-    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius.coerceIn(0,3)).toFloat();if(edge!=c)setStroke(d(1),edge)}
+    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius.coerceIn(0,if(next)6 else 3)).toFloat();if(edge!=c)setStroke(d(1),edge)}
     private fun modernClick(c:Int,radius:Int=10,enabled:Boolean=true,edge:Int=c)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x24FFFFFF else Color.TRANSPARENT),modernBox(c,radius,edge),modernBox(Color.WHITE,radius))
     private fun detach(v:View){(v.parent as? ViewGroup)?.removeView(v)}
     private fun icon(res:Int,px:Int)=ImageView(context).apply{setImageResource(res);scaleType=ImageView.ScaleType.FIT_CENTER;layoutParams=LayoutParams(d(px),d(px));importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
@@ -103,7 +122,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         // Desktop title bar (real mobile window actions are supplied through the listener).
         val title=FrameLayout(context).apply{setBackgroundColor(TOOL)}
         title.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},FrameLayout.LayoutParams(d(18),d(18),Gravity.START or Gravity.CENTER_VERTICAL).apply{marginStart=d(6)})
-        title.addView(txt("Prism Mobile 0.10.17",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
+        title.addView(txt("Prism Mobile 0.10.18",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
         val windowActions=row().apply{gravity=Gravity.CENTER_VERTICAL}
         listOf("⌄" to "minimize","⌃" to "maximize","×" to "close").forEach{(glyph,action)->windowActions.addView(txt(glyph,17f).apply{gravity=Gravity.CENTER;background=click(TOOL);contentDescription=action;setOnClickListener{listener.action(action)}},LayoutParams(d(25),-1))}
         title.addView(windowActions,FrameLayout.LayoutParams(-2,-1,Gravity.END or Gravity.CENTER_VERTICAL))
@@ -155,13 +174,13 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         modernNav=navScroll
         val brand=row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(d(6),0,d(4),0)}
         brand.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},LayoutParams(d(29),d(29)))
-        modernBrand=txt("Prism Mobile",15f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;setPadding(d(8),0,0,0)}
+        modernBrand=txt(if(next)"Prism Next" else "Prism Mobile",15f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END;setPadding(d(8),0,0,0)}
         brand.addView(modernBrand,LayoutParams(0,-1,1f));nav.addView(brand,LayoutParams(-1,d(44)).apply{bottomMargin=d(5)});divider(nav,EDGE)
         val homeLabel=tr("Instances","Сборки")
         modernHomeButton=row().apply{
             gravity=Gravity.CENTER_VERTICAL;setPadding(d(10),0,d(8),0);background=modernClick(modernSelected,12);isSelected=true;isFocusable=true
             contentDescription=homeLabel;tooltipText=homeLabel
-            setOnClickListener{hideSearch();setGroupsExpanded(true);listener.action("clear_filters")}
+            setOnClickListener{if(next&&!nextDashboardWide&&nextDashboardOpen){nextDashboardOpen=false;refreshDashboard()};hideSearch();setGroupsExpanded(true);listener.action("clear_filters")}
             addView(icon(R.drawable.dc_prism_minecraft,23))
         }
         modernHomeLabel=txt(homeLabel,13f,TEXT,true).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END}
@@ -173,6 +192,20 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             item.label.setTextSize(TypedValue.COMPLEX_UNIT_SP,13f);item.label.maxLines=2
             nav.addView(item.button,LayoutParams(-1,d(44)))
         }
+        if(next && (nextOptions!!.monitor||nextOptions.skin)){
+            divider(nav,DesktopUi.EDGE)
+            val label=tr("Dashboard","Мониторинг").takeIf{nextOptions.monitor}?:tr("Skin preview","Скин")
+            val btn=row().apply{
+                gravity=Gravity.CENTER_VERTICAL;setPadding(d(10),0,d(8),0);background=modernClick(Color.TRANSPARENT,0)
+                contentDescription=label;tooltipText=label;isFocusable=true
+                addView(icon(R.drawable.dc_prism_instance_settings,22))
+                setOnClickListener{nextDashboardOpen=!nextDashboardOpen;refreshDashboard(true)}
+            }
+            nextDashboardButtonText=txt(label,13f,TEXT).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END}
+            btn.addView(nextDashboardButtonText,LayoutParams(0,-1,1f).apply{marginStart=d(8)})
+            nav.addView(btn,LayoutParams(-1,d(44)));nextDashboardToggle=btn
+        }
+        // Keep the existing primary navigation; Next adds a separate utility dashboard.
         nav.addView(View(context),LayoutParams(-1,0,1f))
         body.addView(navScroll,LayoutParams(d(170),-1))
         val workspace=column().apply{setBackgroundColor(modernBg)}
@@ -195,7 +228,37 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         detach(viewButton);viewButton.background=modernClick(modernElevated,10)
         searchBar.addView(viewButton,LayoutParams(d(48),d(44)).apply{marginStart=d(5)})
         gridArea.setBackgroundColor(modernBg);gridScroll.setBackgroundColor(modernBg);groupList.setPadding(d(10),0,d(10),d(4))
-        workspace.addView(gridArea,LayoutParams(-1,0,1f))
+        if(next){
+            // Image lies behind the instance rows, not behind editable text or Android windows.
+            val wallpaper=ImageView(context).apply{scaleType=ImageView.ScaleType.CENTER_CROP;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
+            val dim=View(context).apply{setBackgroundColor(Color.argb(255*nextOptions!!.imageDim/100,0,0,0));importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
+            gridArea.addView(wallpaper,0,FrameLayout.LayoutParams(-1,-1));gridArea.addView(dim,1,FrameLayout.LayoutParams(-1,-1))
+            wallpaper.visibility=GONE;dim.visibility=GONE;nextWallpaper=wallpaper
+            wallpaper.setTag(R.id.prism_native_widget,dim)
+            gridScroll.setBackgroundColor(Color.TRANSPARENT)
+            val split=row().apply{gravity=Gravity.TOP}
+            split.addView(gridArea,LayoutParams(0,-1,1f))
+            if(nextOptions!!.monitor||nextOptions.skin){
+                val content=column().apply{setPadding(d(9),d(4),d(9),d(6));setBackgroundColor(modernSurface)}
+                content.addView(txt(tr("Workspace","Рабочая панель"),13f,TEXT,true).apply{setPadding(0,d(7),0,d(7))})
+                divider(content,nextAccent)
+                if(nextOptions.monitor){
+                    nextMonitor=PrismNextMonitor(context).apply{setAccentColor(nextAccent)}
+                    content.addView(nextMonitor,LayoutParams(-1,-2))
+                }
+                if(nextOptions.skin){
+                    divider(content,DesktopUi.EDGE)
+                    nextSkin=PrismNextSkinPreview(context){listener.action("next_skin")}
+                    content.addView(nextSkin,LayoutParams(-1,-2))
+                }
+                val panel=ScrollView(context).apply{
+                    isFillViewport=true;setBackgroundColor(modernSurface);addView(content,FrameLayout.LayoutParams(-1,-2))
+                }
+                split.addView(panel,LayoutParams(d(220),-1));nextDashboard=panel;panel.visibility=GONE
+            }
+            workspace.addView(split,LayoutParams(-1,0,1f))
+            gridScroll.viewTreeObserver.addOnScrollChangedListener{scheduleCoverLoad()}
+        }else workspace.addView(gridArea,LayoutParams(-1,0,1f))
         compactPanel.visibility=VISIBLE;compactPanel.background=solid(modernBg);workspace.addView(compactPanel,LayoutParams(-1,-2))
         statusLine.setBackgroundColor(modernSurface);workspace.addView(statusLine,LayoutParams(-1,d(24)))
         body.addView(workspace,LayoutParams(0,-1,1f));addView(body,LayoutParams(-1,0,1f))
@@ -218,13 +281,77 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         toolbarItems.add(ToolbarItem(id,b,label,fullWidth,d(start+5+22+(if(dropdown)15 else 0))))
         parent.addView(b,LayoutParams(fullWidth,d(43)))
     }
-    fun update(items:List<Instance>,selectedId:String?,account:String="",seconds:Long=0){instances=items;selected=selectedId;accountName=account;totalSeconds=seconds;accountText.text=account.ifBlank{strings.accounts};drawGrid();drawSide();updateStatus()}
+    fun update(items:List<Instance>,selectedId:String?,account:String="",seconds:Long=0){instances=items;selected=selectedId;accountName=account;totalSeconds=seconds;accountText.text=account.ifBlank{strings.accounts};drawGrid();drawSide();updateStatus();if(next)nextSkin?.reload()}
+    fun setNextBenchmarkDirectory(dir:java.io.File?){nextMonitor?.setBenchmarkDirectory(dir)}
+    fun refreshNextImages(){if(next){loadWallpaper();drawGrid()}}
+    private fun useMotion()=nextOptions?.motion==true&&android.animation.ValueAnimator.areAnimatorsEnabled()
+    private fun refreshDashboard(animate:Boolean=false){
+        val panel=nextDashboard?:return
+        val show=if(nextDashboardWide)!nextDashboardOpen else nextDashboardOpen
+        panel.visibility=if(show)VISIBLE else GONE
+        panel.layoutParams=if(nextDashboardWide)LayoutParams(d(220),-1)else LayoutParams(0,-1,1f)
+        gridArea.visibility=if(show&&!nextDashboardWide)GONE else VISIBLE
+        nextDashboardToggle?.apply{isSelected=show;background=modernClick(if(show)modernSelected else Color.TRANSPARENT,0)}
+        if(animate&&show&&useMotion()){panel.alpha=0f;panel.animate().alpha(1f).setDuration(150).start()}
+        else {panel.animate().cancel();panel.alpha=1f}
+        nextMainWidth=(modernContentWidth-if(nextDashboardWide&&show)d(220)else 0).coerceAtLeast(d(130))
+        drawGrid()
+    }
+    private fun loadWallpaper(){
+        val view=nextWallpaper?:return
+        if(!nextPicturesActive)return
+        val generation=++nextWallpaperGeneration
+        val app=context.applicationContext?:context
+        nextExecutor.execute{
+            val bmp=PrismNextCovers.loadBackdrop(app)
+            view.post {
+                if(generation!=nextWallpaperGeneration||!nextPicturesActive)return@post
+                view.setImageBitmap(bmp);view.visibility=if(bmp!=null)VISIBLE else GONE
+                (view.getTag(R.id.prism_native_widget) as? View)?.visibility=view.visibility
+            }
+        }
+    }
+    private fun scheduleCoverLoad(){
+        if(!next||nextOptions?.covers!=true||!nextPicturesActive)return
+        removeCallbacks(coverTask);postDelayed(coverTask,75)
+    }
+    private fun coverTarget(image:ImageView,instance:Instance){
+        if(!next||nextOptions?.covers!=true)return
+        nextCoverTargets[image]=instance;scheduleCoverLoad()
+    }
+    private fun requestVisibleCovers(){
+        if(!nextPicturesActive||gridArea.visibility!=VISIBLE)return
+        val app=context.applicationContext?:context
+        for((image,item) in nextCoverTargets.toMap()){
+            if(nextCoverRequested[image]==true||!image.isAttachedToWindow||!image.getGlobalVisibleRect(android.graphics.Rect()))continue
+            nextCoverRequested[image]=true
+            val target=java.lang.ref.WeakReference(image)
+            val generation=nextCoverGeneration
+            nextExecutor.execute{
+                if(generation!=nextCoverGeneration)return@execute
+                val bitmap=PrismNextCovers.load(app,item.id)?:item.gameDir?.let{PrismNextCovers.recentScreenshot(java.io.File(it,"screenshots"))}
+                post{
+                    val v=target.get()?:return@post
+                    if(generation!=nextCoverGeneration||!nextPicturesActive||!v.isAttachedToWindow||nextCoverTargets[v]?.id!=item.id)return@post
+                    if(bitmap!=null){v.scaleType=ImageView.ScaleType.CENTER_CROP;v.setImageBitmap(bitmap)}
+                }
+            }
+        }
+    }
+    override fun onAttachedToWindow(){super.onAttachedToWindow();if(next){
+        nextPicturesActive=true;loadWallpaper();scheduleCoverLoad()
+        if(useMotion()){alpha=0f;animate().alpha(1f).setDuration(150).start()}
+    }}
+    override fun onDetachedFromWindow(){if(next){
+        nextPicturesActive=false;nextWallpaperGeneration++;nextCoverGeneration++;removeCallbacks(coverTask);animate().cancel();alpha=1f
+        nextCoverRequested.clear()
+    };super.onDetachedFromWindow()}
     fun menuAnchor(id:String):View=when(id){"accounts"->accountButton;"view"->viewButton;else->toolbarItems.firstOrNull{it.id==id}?.button?:actionAnchors[id]?:cards[id]?:this}
     fun setBusy(value:Boolean){if(busy==value)return;busy=value;drawSide();updateStatus()}
     fun setPresentation(options:HomePresentation.Options){
         if(presentation==options)return
         presentation=options
-        viewButton.background=if(modern)modernClick(if(options.favoritesOnly)modernSelected else modernElevated,10,edge=if(options.favoritesOnly)DesktopUi.BLUE else modernElevated)else click(if(options.favoritesOnly)BLUE else TOOL)
+        viewButton.background=if(modern)modernClick(if(options.favoritesOnly)modernSelected else modernElevated,10,edge=if(options.favoritesOnly)nextAccent else modernElevated)else click(if(options.favoritesOnly)BLUE else TOOL)
         drawGrid()
     }
     fun setGroupsExpanded(expanded:Boolean){
@@ -309,7 +436,11 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         drawGrid();drawSide()
     }
     private fun adaptModernViewport(w:Int,h:Int){
-        val rail=w<d(600)
+        val rail=if(next)when(nextOptions!!.navigation){
+            PrismNextPreferences.Navigation.ICONS->true
+            PrismNextPreferences.Navigation.FULL->w<d(520)
+            PrismNextPreferences.Navigation.AUTO->w<d(600)
+        }else w<d(600)
         modernNavWidth=if(rail)d(58)else if(w<d(760))d(162)else d(180)
         modernContentWidth=(w-modernNavWidth).coerceAtLeast(d(130))
         modernNav?.layoutParams=LayoutParams(modernNavWidth,-1)
@@ -323,6 +454,15 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             item.button.setPadding(if(rail)0 else d(10),0,if(rail)0 else d(8),0)
         }
         timeText.maxWidth=(modernContentWidth/2).coerceAtLeast(d(70))
+        if(next){
+            val wasWide=nextDashboardWide
+            nextDashboardWide=modernContentWidth>=d(690)
+            if(wasWide!=nextDashboardWide)nextDashboardOpen=false
+            nextDashboardButtonText?.visibility=if(rail)GONE else VISIBLE
+            (nextDashboardToggle as? LinearLayout)?.apply{gravity=if(rail)Gravity.CENTER else Gravity.CENTER_VERTICAL;setPadding(if(rail)0 else d(10),0,if(rail)0 else d(8),0)}
+            nextMainWidth=modernContentWidth
+            refreshDashboard()
+        }
         drawGrid();drawSide()
     }
     private fun drawGrid(){if(modern){drawModernGrid();return};val currentY=gridScroll.scrollY;groupList.removeAllViews();cards.clear();val filtered=HomePresentation.filtered(instances,presentation,query);val rows=filtered.groupBy{it.group.ifBlank{strings.ungrouped}}.toMutableMap();val names=(listOf(strings.ungrouped)+rows.keys.filter{it!=strings.ungrouped}.sorted()).distinct();val width=(lastWidth.takeIf{it>0}?:resources.displayMetrics.widthPixels)-(if(compactHome)0 else sidebarScroll.layoutParams?.width?:d(140));val tileW=min(d(105),(width-d(12)).coerceAtLeast(1));val columns=max(1,(width-d(12))/tileW)
@@ -340,13 +480,13 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     }
     /** Grouped resource list and optional grid use the original instance identifiers and selection callbacks. */
     private fun drawModernGrid(){
-        val currentY=gridScroll.scrollY;groupList.removeAllViews();cards.clear()
+        val currentY=gridScroll.scrollY;groupList.removeAllViews();cards.clear();if(next){nextCoverGeneration++;nextCoverTargets.clear();nextCoverRequested.clear()}
         val filtered=HomePresentation.filtered(instances,presentation,query)
         modernCount?.text=tr("${filtered.size} of ${instances.size}","${filtered.size} из ${instances.size}")
         val rows=filtered.groupBy{it.group.ifBlank{strings.ungrouped}}
         val names=(listOf(strings.ungrouped)+rows.keys.filter{it!=strings.ungrouped}.sorted()).distinct()
-        val width=(modernContentWidth.takeIf{it>0}?:resources.displayMetrics.widthPixels-d(170)).coerceAtLeast(d(130))
-        val columns=max(1,(width-d(20))/d(112))
+        val width=((if(next)nextMainWidth else modernContentWidth).takeIf{it>0}?:resources.displayMetrics.widthPixels-d(170)).coerceAtLeast(d(130))
+        val columns=max(1,(width-d(20))/d(if(next && nextOptions!!.covers && !nextOptions.compact)166 else 112))
         names.forEach{g->
             val items=rows[g].orEmpty();if(items.isEmpty())return@forEach
             val closed=g in collapsed&&query.isBlank()
@@ -364,19 +504,22 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
                 chunk.forEach{v->
                     val selectedNow=v.id==selected
                     val card=column().apply{
-                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else Color.TRANSPARENT,0)
+                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT,if(next)5 else 0,edge=if(next&&selectedNow)nextAccent else if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT)
                         contentDescription=v.title;isSelected=selectedNow;isFocusable=true
                         setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
                     };cards[v.id]=card
                     val box=FrameLayout(context)
-                    box.addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},FrameLayout.LayoutParams(d(48),d(48),Gravity.CENTER))
+                    val coverView=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
+                    val rich=next && nextOptions!!.covers && !nextOptions.compact
+                    box.addView(coverView,FrameLayout.LayoutParams(if(rich)-1 else d(48),if(rich)-1 else d(48),Gravity.CENTER))
+                    if(rich){coverView.setPadding(0,0,0,0);coverTarget(coverView,v)}
                     if(v.favorite)box.addView(txt("★",16f,0xFFFFC857.toInt(),true).apply{gravity=Gravity.CENTER},FrameLayout.LayoutParams(d(22),d(22),Gravity.TOP or Gravity.END))
-                    card.addView(box,LayoutParams(-1,d(51)))
+                    card.addView(box,LayoutParams(-1,d(if(rich)76 else 51)))
                     card.addView(txt(v.title,13f,TEXT,true).apply{gravity=Gravity.CENTER;maxLines=2;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,0,1f))
                     card.addView(txt(v.status,10.5f,MUTED).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,d(18)))
-                    r.addView(card,LayoutParams(0,d(108),1f).apply{setMargins(d(3),d(3),d(3),d(3))})
+                    r.addView(card,LayoutParams(0,d(if(rich)134 else 108),1f).apply{setMargins(d(3),d(3),d(3),d(3))})
                 }
-                repeat(columns-chunk.size){r.addView(View(context),LayoutParams(0,d(108),1f).apply{setMargins(d(3),d(3),d(3),d(3))})}
+                repeat(columns-chunk.size){r.addView(View(context),LayoutParams(0,d(if(next&&nextOptions!!.covers&&!nextOptions.compact)134 else 108),1f).apply{setMargins(d(3),d(3),d(3),d(3))})}
                 groupList.addView(r,LayoutParams(-1,-2))
             }}
         }
@@ -386,23 +529,26 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             val message=if(instances.isEmpty())strings.empty else if(presentation.favoritesOnly)tr("No favorite instances match","Нет избранных сборок по запросу")else tr("No matching instances","Сборки не найдены")
             empty.addView(txt(message,14f,MUTED).apply{gravity=Gravity.CENTER;setPadding(0,d(9),0,d(12));maxLines=3})
             val label=if(instances.isEmpty())strings.add else tr("Clear filters","Сбросить фильтры")
-            empty.addView(txt(label,13f,modernInk,true).apply{gravity=Gravity.CENTER;background=modernClick(DesktopUi.BLUE,12);setPadding(d(14),0,d(14),0);minimumHeight=d(48);isFocusable=true;contentDescription=label;setOnClickListener{if(instances.isEmpty())listener.action("add")else{hideSearch();listener.action("clear_filters")}}},LayoutParams(-2,-2))
+            empty.addView(txt(label,13f,modernInk,true).apply{gravity=Gravity.CENTER;background=modernClick(nextAccent,12);setPadding(d(14),0,d(14),0);minimumHeight=d(48);isFocusable=true;contentDescription=label;setOnClickListener{if(instances.isEmpty())listener.action("add")else{hideSearch();listener.action("clear_filters")}}},LayoutParams(-2,-2))
             groupList.addView(empty,LayoutParams(-1,-2).apply{setMargins(d(3),d(10),d(3),0)})
         }
-        gridScroll.post{gridScroll.scrollTo(0,currentY)}
+        gridScroll.post{gridScroll.scrollTo(0,currentY);scheduleCoverLoad()}
     }
 
     private fun addModernListItem(v:Instance,width:Int){
         val selectedNow=v.id==selected
         val line=row().apply{
-            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=modernClick(if(selectedNow)modernSelected else Color.TRANSPARENT,0)
+            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=modernClick(if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT,0)
             contentDescription=v.title;isSelected=selectedNow;isFocusable=true
             setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
         };cards[v.id]=line
+        val rich=next&&nextOptions!!.covers&&!nextOptions.compact
         line.addView(FrameLayout(context).apply{
             background=solid(Color.TRANSPARENT)
-            addView(ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO},FrameLayout.LayoutParams(d(37),d(37),Gravity.CENTER))
-        },LayoutParams(d(45),d(45)))
+            val picture=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
+            addView(picture,FrameLayout.LayoutParams(if(rich)-1 else d(37),if(rich)-1 else d(37),Gravity.CENTER))
+            if(rich)coverTarget(picture,v)
+        },LayoutParams(d(if(rich)76 else 45),d(if(rich)45 else 42)))
         val details=column().apply{setPadding(d(10),0,d(4),0);gravity=Gravity.CENTER_VERTICAL}
         details.addView(txt(v.title,14f,TEXT,false).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
         val subtitle=v.status+(if(v.seconds>0&&width<d(500))" · ${formatTime(v.seconds)}" else "")
@@ -413,7 +559,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         // Only the actually selected row can directly launch: never launch a stale selected instance after a failed selection.
         if(selectedNow&&width>=d(450)){
             val play=txt(strings.launch,12f,if(!busy)modernInk else MUTED,true).apply{
-                gravity=Gravity.CENTER;setPadding(d(12),0,d(12),0);background=modernClick(if(!busy)DesktopUi.BLUE else modernElevated,11,!busy)
+                gravity=Gravity.CENTER;setPadding(d(12),0,d(12),0);background=modernClick(if(!busy)nextAccent else modernElevated,11,!busy)
                 contentDescription=tr("Launch ${v.title}","Играть: ${v.title}");isEnabled=!busy;isFocusable=!busy
                 if(!busy)setOnClickListener{if(selected==v.id&&!busy)listener.action("launch")}
             }
@@ -425,7 +571,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             if(!busy)setOnClickListener{listener.contextEdit(v.id)}
         }
         line.addView(actions,LayoutParams(d(44),d(44)))
-        groupList.addView(line,LayoutParams(-1,d(56)));divider(groupList,EDGE)
+        groupList.addView(line,LayoutParams(-1,d(if(nextOptions?.compact==true)52 else 56)));divider(groupList,EDGE)
     }
 
     private fun addListItem(v:Instance){
@@ -466,7 +612,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             return row().apply{
                 gravity=Gravity.CENTER;setPadding(d(10),0,d(10),0);isEnabled=enabled;isFocusable=enabled
                 contentDescription=label;tooltipText=label;alpha=if(enabled)1f else .50f
-                background=modernClick(if(primary&&enabled)DesktopUi.BLUE else Color.TRANSPARENT,3,enabled)
+                background=modernClick(if(primary&&enabled)nextAccent else Color.TRANSPARENT,3,enabled)
                 addView(icon(res,19));addView(txt(label,12f,if(primary&&enabled)modernInk else TEXT,primary).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-2,-2).apply{marginStart=d(6)})
                 if(enabled)setOnClickListener{listener.action(id)}
                 actionAnchors[id]=this

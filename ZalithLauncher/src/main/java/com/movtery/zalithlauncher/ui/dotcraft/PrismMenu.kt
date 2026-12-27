@@ -82,7 +82,7 @@ class PrismMenu private constructor(
                 isEnabled=item.enabled
             }, LinearLayout.LayoutParams(-1, -2))
             row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-            if(item.selected) row.addView(ui.text("✓", 15, DesktopUi.BLUE, true).apply {
+            if(item.selected) row.addView(ui.text("✓", 15, ui.accent, true).apply {
                 importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 isEnabled=item.enabled
                 gravity=Gravity.CENTER

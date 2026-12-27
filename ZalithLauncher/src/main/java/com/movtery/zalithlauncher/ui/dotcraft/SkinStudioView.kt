@@ -82,7 +82,7 @@ class SkinStudioView(
 
     init{
         orientation=VERTICAL
-        setBackgroundColor(if(ui.modern)DesktopUi.MODERN_BG else DesktopUi.WINDOW)
+        setBackgroundColor(if(ui.modern)ui.canvas else DesktopUi.WINDOW)
         val header=ui.row().apply{gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(ui.surface);setPadding(ui.dp(8),0,ui.dp(4),0)}
         header.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(23),ui.dp(23)))
         header.addView(ui.text(tr("Skin Studio","Студия скинов"),15,DesktopUi.TEXT,true).apply{setPadding(ui.dp(8),0,0,0)},LayoutParams(0,-1,1f))
