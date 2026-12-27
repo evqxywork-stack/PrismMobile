@@ -61,3 +61,12 @@ jobs:
             ZalithLauncher/build/outputs/apk/debug/*.apk
             ZalithLauncher/build/test-results/testDebugUnitTest/
             ZalithLauncher/build/reports/lint-results-debug.html
+      - name: Upload launcher UI test previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-previews
+          if-no-files-found: ignore
+          path: |
+            ../visual-qa/*.png
+            ../dotcraft-home-qa.png
