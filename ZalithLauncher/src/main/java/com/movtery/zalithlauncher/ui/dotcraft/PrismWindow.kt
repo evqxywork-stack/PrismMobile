@@ -49,7 +49,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     init {
         orientation=VERTICAL;setBackgroundColor(if(ui.modern)DesktopUi.MODERN_BG else DesktopUi.WINDOW)
         val bar=ui.row().apply{gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(if(ui.modern)DesktopUi.MODERN_SURFACE else DesktopUi.TOOL);setPadding(ui.dp(if(ui.modern)14 else 10),0,ui.dp(5),0)}
-        bar.addView(ImageView(ctx).apply{setImageResource(R.mipmap.ic_launcher);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(18),ui.dp(18)))
+        bar.addView(ImageView(ctx).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(18),ui.dp(18)))
         bar.addView(ui.text(caption,if(ui.modern)14 else 13,DesktopUi.TEXT,ui.modern).apply{gravity=if(ui.modern)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER;if(ui.modern)setPadding(ui.dp(8),0,0,0);maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(0,-1,1f))
         val x=ui.text("×",19).apply{gravity=Gravity.CENTER;contentDescription=ui.tr("Close window","Закрыть окно");setOnClickListener{close()}}
         bar.addView(x,LayoutParams(ui.dp(if(ui.modern)48 else 40),-1));addView(bar,LayoutParams(-1,ui.dp(if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)42 else 36)))

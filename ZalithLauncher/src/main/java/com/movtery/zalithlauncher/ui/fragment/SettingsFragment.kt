@@ -77,7 +77,7 @@ class SettingsFragment:FragmentWithAnim() {
     private fun help(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Settings help","Справка")).setMessage(tr("Settings are saved immediately. Mobile-only graphics, controls and Java runtime options use the Zalith engine.","Настройки сохраняются сразу. Мобильные параметры графики, управления и Java используют движок Zalith.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun render(){val n=nav?:return;val base=body?:return;val root=window?:return;n.removeAllViews();base.removeAllViews()
         val labels=listOf(tr("Launcher","Лаунчер"),"Minecraft", "Java",tr("Language","Язык"),tr("Video","Графика"),tr("Controls","Управление"),tr("Accounts","Аккаунты"),tr("Experimental","Экспериментальные"))
-        val icons=listOf(R.mipmap.ic_launcher,R.drawable.dc_prism_minecraft,R.drawable.dc_prism_java,R.drawable.dc_prism_language,R.drawable.dc_prism_settings,R.drawable.dc_prism_instance_settings,R.drawable.dc_prism_accounts,R.drawable.dc_prism_about)
+        val icons=listOf(R.drawable.prism_mobile_mark,R.drawable.dc_prism_minecraft,R.drawable.dc_prism_java,R.drawable.dc_prism_language,R.drawable.dc_prism_settings,R.drawable.dc_prism_instance_settings,R.drawable.dc_prism_accounts,R.drawable.dc_prism_about)
         for(i in labels.indices){
             root.nav(labels[i],icons[i],active==i){
                 if(i==6)ZHTools.swapFragmentWithAnim(this,AccountFragment::class.java,AccountFragment.TAG,null)

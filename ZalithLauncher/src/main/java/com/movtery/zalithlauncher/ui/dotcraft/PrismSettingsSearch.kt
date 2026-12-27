@@ -113,7 +113,7 @@ object PrismSettingsSearch {
     }
     private val pageNames=listOf("Launcher" to "Лаунчер","Minecraft" to "Minecraft","Java" to "Java",
         "Language" to "Язык","Video" to "Графика","Controls" to "Управление","Accounts" to "Аккаунты","Experimental" to "Экспериментальные")
-    private val pageIcons=listOf(R.mipmap.ic_launcher,R.drawable.dc_prism_minecraft,R.drawable.dc_prism_java,
+    private val pageIcons=listOf(R.drawable.prism_mobile_mark,R.drawable.dc_prism_minecraft,R.drawable.dc_prism_java,
         R.drawable.dc_prism_language,R.drawable.dc_prism_settings,R.drawable.dc_prism_instance_settings,
         R.drawable.dc_prism_accounts,R.drawable.dc_prism_about)
     private fun breadcrumb(ui:DesktopUi,e:Entry):String {

@@ -1,5 +1,7 @@
 # Source provenance
 
+The independently designed [Split identity](branding/README.md) is shipped as Prism Mobile artwork from 0.10.15 onward.
+
 Prism Mobile 0.10.14 Beta (formerly DotCraft) derives from the exact [Zalith Launcher 1 source revision ed8a5c873b25f19d08aef5bdfc1084fd9aff836c](https://github.com/ZalithLauncher/ZalithLauncher/tree/ed8a5c873b25f19d08aef5bdfc1084fd9aff836c), GNU GPL v3.
 
 The public repository starts with a clean snapshot of that revision plus Prism Mobile's changes. Original upstream commit history remains available in the linked repository. The public snapshot deliberately excludes inherited keystore files and all private beta signing material; no upstream history containing those files is copied to this repository. Historical upstream acknowledgements are preserved in [original README](upstream/README.en.md).

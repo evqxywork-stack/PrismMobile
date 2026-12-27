@@ -18,7 +18,7 @@ object LauncherIconControl {
         Mode.MINIMAL -> ui.tr("Minimal cube", "Минималистичный куб")
     }
     private fun subtitle(ui: DesktopUi, mode: Mode) = when(mode) {
-        Mode.MOBILE -> ui.tr("Default · independent Android launcher", "По умолчанию · собственная иконка")
+        Mode.MOBILE -> ui.tr("Default · Split monochrome mark", "По умолчанию · монохромный знак Split")
         Mode.CLASSIC -> ui.tr("Prism Launcher artwork · CC BY-SA 4.0", "Иконка Prism Launcher · CC BY-SA 4.0")
         Mode.GRASS -> ui.tr("Original geometric voxel art", "Оригинальный рисунок в стиле блоков")
         Mode.MINIMAL -> ui.tr("Blue outline on dark background", "Голубой контур на тёмном фоне")

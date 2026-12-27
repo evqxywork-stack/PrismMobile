@@ -54,7 +54,7 @@ class GamePlaybackCaptureService : Service() {
             manager.createNotificationChannel(NotificationChannel(CHANNEL,
                 getString(R.string.dotcraft_record_audio), NotificationManager.IMPORTANCE_LOW))
             val notification = Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.prism_mobile_notification)
                 .setContentTitle(getString(R.string.dotcraft_record_audio))
                 .setContentText(getString(R.string.dotcraft_record_audio_notification))
                 .setOngoing(true).setOnlyAlertOnce(true).build()

@@ -1,3 +1,9 @@
+# Prism Mobile 0.10.15 Beta — Split branding
+
+- New flat monochrome Split mark across launcher, adaptive and legacy Android icons, system theme icon, notifications, game overlay, splash, settings, About, and GitHub branding.
+- Original Prism, grass block and minimized cube remain optional launcher icon aliases.
+- No changes to saved worlds, game runtimes, recording, performance or controls.
+
 # Prism Mobile 0.10.14 beta
 Independent unofficial GPL-3.0 Android Minecraft Java launcher based on Zalith Launcher 1 at commit ed8a5c873b25f19d08aef5bdfc1084fd9aff836c; not an official Prism Launcher product.
 

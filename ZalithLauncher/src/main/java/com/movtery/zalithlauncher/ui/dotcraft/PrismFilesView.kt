@@ -83,7 +83,7 @@ class PrismFilesView(context: Context, private val folderPicker: Boolean,
         orientation = VERTICAL
         setBackgroundColor(if(modern)DesktopUi.MODERN_BG else DesktopUi.WINDOW)
         val top = ui.row().apply { gravity = Gravity.CENTER_VERTICAL; setBackgroundColor(if(modern)DesktopUi.MODERN_SURFACE else DesktopUi.TOOL); setPadding(ui.dp(if(modern)16 else 10), 0, ui.dp(6), 0) }
-        top.addView(ImageView(context).apply { setImageResource(R.mipmap.ic_launcher) }, LayoutParams(ui.dp(21), ui.dp(21)))
+        top.addView(ImageView(context).apply { setImageResource(R.drawable.prism_mobile_mark) }, LayoutParams(ui.dp(21), ui.dp(21)))
         top.addView(ui.text(if (folderPicker) tr("Choose folder — Prism Mobile", "Выбор папки — Prism Mobile")
             else tr("File manager — Prism Mobile", "Менеджер файлов — Prism Mobile"), if(modern)18 else 14, DesktopUi.TEXT, true).apply {
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END; gravity = if(modern)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER

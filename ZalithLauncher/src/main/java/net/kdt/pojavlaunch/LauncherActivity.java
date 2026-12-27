@@ -464,7 +464,7 @@ public class LauncherActivity extends BaseActivity {
                 Tools.backToMainMenu(this);
             }
         });
-        binding.appTitleText.setText("Prism Mobile 0.10.14");
+        binding.appTitleText.setText("Prism Mobile 0.10.15");
 
 
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);

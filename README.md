@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="ZalithLauncher/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="104" alt="Prism Mobile icon">
+  <img src="docs/branding/split-repository.png" width="104" alt="Prism Mobile icon">
   <h1>Prism Mobile</h1>
   <p>An unofficial open-source Minecraft: Java Edition launcher for Android.</p>
   <p>
@@ -46,7 +46,7 @@ The release APK uses a separate signing identity. Do not expect your self-built 
 
 ## Status
 
-**0.10.14 Beta**: classic and modern interfaces, no home news ticker or decorative cat. The distributed ARM64 build was checked with 294 automated tests across 95 suites, Android lint, APK alignment and signing checks. Real-device Minecraft compatibility and recording performance still need more testing.
+**0.10.15 Beta**: the new Split identity across Android, launcher menus, splash screen, and notifications. Classic and modern interfaces remain available. Real-device Minecraft compatibility and recording performance still need more testing.
 
 [Detailed changelog](docs/CHANGELOG-DETAILS.md) · [Russian changelog](docs/CHANGELOG-RU.txt)
 

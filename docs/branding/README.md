@@ -1,0 +1,2 @@
+# Prism Mobile — Split
+The selected independent Prism Mobile logo is defined by two simple vector paths. Silver and graphite are the default palette. The original, black, white, and silver forms are provided as SVG and PNG; Android uses an adaptive foreground with extra safe-zone padding and a monochrome variant for system-themed icons. The original Prism Launcher logo remains available only as an explicitly selectable alternate icon, with its existing artwork credit and license.
