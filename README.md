@@ -24,11 +24,9 @@ Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/Z
 | **Touch and controller** | Editable touch layouts, radial quick actions, physical gamepad mappings and adjustable floating menu button. |
 | **Diagnostics and recovery** | Local log analysis, compatibility guidance, file-integrity checks, 60-second FPS benchmark and reversible performance suggestions. |
 
-## Screenshots
+## Interface
 
-![Prism Mobile modern interface — eight screens rendered by Android UI tests with sample data](docs/screenshots/modern-overview.png)
-
-Switch between layouts in **Settings → Launcher → Interface → Interface design**. The classic design is available by default. The screenshots use demo fixtures, not a physical phone.
+Switch between layouts in **Settings → Launcher → Interface → Interface design**. The classic design is available by default.
 
 ## Download and install
 

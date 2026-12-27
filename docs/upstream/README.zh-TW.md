@@ -31,9 +31,6 @@
 
 <h2 align="center">截圖</h2>
 
-![Screenshot1](/.github/images/Screenshot_Launcher_Light_ZH_TW.jpg)
-![Screenshot2](/.github/images/Screenshot_Launcher_Dark_ZH_TW.jpg)
-![Screenshot3](/.github/images/Screenshot_Game_ZH_TW.jpg)
 
 <h2 align="center">協議</h2>
 
