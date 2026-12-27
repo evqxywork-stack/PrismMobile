@@ -673,7 +673,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
                     val coverView=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
                     val rich=next && nextOptions!!.covers && !nextOptions.compact
                     box.addView(coverView,FrameLayout.LayoutParams(if(rich)-1 else d(48),if(rich)-1 else d(48),Gravity.CENTER))
-                    if(rich){coverView.setPadding(0,0,0,0);coverTarget(coverView,v)}
+                    if(rich||nova){coverView.setPadding(0,0,0,0);coverTarget(coverView,v)}
                     if(v.favorite)box.addView(txt("★",16f,0xFFFFC857.toInt(),true).apply{gravity=Gravity.CENTER},FrameLayout.LayoutParams(d(22),d(22),Gravity.TOP or Gravity.END))
                     card.addView(box,LayoutParams(-1,d(if(rich)76 else 51)))
                     card.addView(txt(v.title,13f,TEXT,true).apply{gravity=Gravity.CENTER;maxLines=2;ellipsize=TextUtils.TruncateAt.END},LayoutParams(-1,0,1f))
@@ -709,7 +709,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             background=solid(Color.TRANSPARENT)
             val picture=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
             addView(picture,FrameLayout.LayoutParams(if(rich)-1 else d(37),if(rich)-1 else d(37),Gravity.CENTER))
-            if(rich)coverTarget(picture,v)
+            if(rich||nova)coverTarget(picture,v)
         },LayoutParams(d(if(rich)76 else 45),d(if(rich)45 else 42)))
         val details=column().apply{setPadding(d(10),0,d(4),0);gravity=Gravity.CENTER_VERTICAL}
         details.addView(txt(v.title,14f,TEXT,false).apply{maxLines=1;ellipsize=TextUtils.TruncateAt.END})
@@ -721,13 +721,13 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         if(nova){
             if(width>=d(570)){
                 val edit=novaUi.button(strings.edit){listener.instanceAction(v.id,"edit")}.apply{isEnabled=!busy;contentDescription=tr("Edit ${v.title}","Редактировать: ${v.title}")}
-                line.addView(edit,LayoutParams(-2,d(44)).apply{marginEnd=d(5)})
+                line.addView(edit,LayoutParams(-2,d(48)).apply{marginEnd=d(5)})
                 if(selectedNow)actionAnchors["edit"]=edit
             }
             val play=novaUi.button(if(width<d(340))"▶" else strings.launch,true){listener.instanceAction(v.id,"launch")}.apply{
                 isEnabled=!busy;contentDescription=tr("Launch ${v.title}","Играть: ${v.title}");setPadding(d(9),0,d(9),0);minimumWidth=d(48)
             }
-            line.addView(play,LayoutParams(-2,d(44)).apply{marginEnd=d(4)})
+            line.addView(play,LayoutParams(-2,d(48)).apply{marginEnd=d(4)})
             if(selectedNow)actionAnchors["launch"]=play
         }
         // Only the actually selected row can directly launch: never launch a stale selected instance after a failed selection.
@@ -744,8 +744,8 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             background=modernClick(Color.TRANSPARENT,0,!busy);isEnabled=!busy;isFocusable=!busy
             if(!busy)setOnClickListener{listener.contextEdit(v.id)}
         }
-        line.addView(actions,LayoutParams(d(44),d(44)));if(nova&&selectedNow)actionAnchors["instance_more"]=actions
-        groupList.addView(line,LayoutParams(-1,d(if(nova)58 else if(nextOptions?.compact==true)52 else 56)).apply{if(nova)bottomMargin=d(5)});if(!nova)divider(groupList,EDGE)
+        line.addView(actions,LayoutParams(d(if(nova)48 else 44),d(if(nova)48 else 44)));if(nova&&selectedNow)actionAnchors["instance_more"]=actions
+        groupList.addView(line,LayoutParams(-1,d(if(nova)62 else if(nextOptions?.compact==true)52 else 56)).apply{if(nova)bottomMargin=d(5)});if(!nova)divider(groupList,EDGE)
     }
 
     private fun addListItem(v:Instance){

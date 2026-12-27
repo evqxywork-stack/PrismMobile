@@ -16,11 +16,11 @@ object NovaWorkspaceNav {
     fun routes(ui:DesktopUi)=listOf(
         Route("library",ui.tr("Play","Играть"),R.drawable.nova_play),
         Route("catalog",ui.tr("Mods","Моды"),R.drawable.nova_mods),
-        Route("resourcepacks",ui.tr("Resource packs","Ресурспаки"),R.drawable.dc_prism_resourcepacks),
-        Route("shaders",ui.tr("Shaders","Шейдеры"),R.drawable.dc_prism_shaderpacks),
+        Route("resourcepacks",ui.tr("Resource packs","Ресурспаки"),R.drawable.nova_layers),
+        Route("shaders",ui.tr("Shaders","Шейдеры"),R.drawable.nova_sun),
         Route("next_skin",ui.tr("Skins","Скины"),R.drawable.nova_person),
         Route("folders",ui.tr("Files","Файлы"),R.drawable.nova_folder),
-        Route("diagnostics",ui.tr("Tools","Инструменты"),R.drawable.nova_meter),
+        Route("diagnostics",ui.tr("Tools","Инструменты"),R.drawable.nova_tools),
         Route("settings",ui.tr("Settings","Настройки"),R.drawable.nova_gear)
     )
     fun accountLabel(ui:DesktopUi)=runCatching{AccountsManager.currentAccount?.username}.getOrNull()?.takeIf{it.isNotBlank()}?:ui.tr("Accounts","Аккаунты")
