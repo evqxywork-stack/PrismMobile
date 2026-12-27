@@ -56,7 +56,7 @@ object PrismSkin {
             v.minimumHeight=ui.dp(if(ui.modern)44 else if(ui.compact)32 else 40)
             v.setPadding(ui.dp(7),ui.dp(4),ui.dp(7),ui.dp(4))
             v.backgroundTintList=null
-            v.background=background(toggle)
+            v.background=if(ui.nova&&!toggle)ui.commandBox()else background(toggle)
         }
         fun style(v:View){
             if(v is android.webkit.WebView)return
@@ -67,9 +67,9 @@ object PrismSkin {
             if(ui.modern && v is ViewGroup && v.background is android.graphics.drawable.ColorDrawable) {
                 val color=(v.background as android.graphics.drawable.ColorDrawable).color
                 when(color) {
-                    DesktopUi.TABLE,DesktopUi.BG,DesktopUi.SETTINGS -> v.setBackgroundColor(DesktopUi.MODERN_BG)
-                    DesktopUi.PANEL,DesktopUi.HEADER -> v.setBackgroundColor(DesktopUi.MODERN_SURFACE)
-                    DesktopUi.SELECT,0xFF1F485E.toInt() -> v.background=ui.modernBox(DesktopUi.MODERN_SELECTED,5)
+                    DesktopUi.TABLE,DesktopUi.BG,DesktopUi.SETTINGS -> v.setBackgroundColor(ui.canvas)
+                    DesktopUi.PANEL,DesktopUi.HEADER -> v.setBackgroundColor(ui.surface)
+                    DesktopUi.SELECT,0xFF1F485E.toInt() -> v.background=ui.modernBox(DesktopUi.MODERN_SELECTED,if(ui.nova)14 else 5)
                     0xFF1B1E20.toInt() -> if(ui.nova)v.setBackgroundColor(ui.canvas)
                     0xFF2A2E32.toInt() -> if(ui.nova)v.setBackgroundColor(ui.surface)
                 }

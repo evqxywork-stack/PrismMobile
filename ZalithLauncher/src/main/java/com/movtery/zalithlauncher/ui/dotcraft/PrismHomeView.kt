@@ -110,10 +110,10 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private var modernCount:TextView?=null
     private var modernContentWidth=0
     private var modernNavWidth=0
-    private val modernBg=nextOptions?.backdrop?.color?:DesktopUi.MODERN_BG
-    private val modernSurface=nextOptions?.panelColor?:DesktopUi.MODERN_SURFACE
-    private val modernElevated=nextOptions?.raisedColor?:DesktopUi.MODERN_ELEVATED
-    private val modernSelected=nextOptions?.selectedColor?:DesktopUi.MODERN_SELECTED
+    private val modernBg=nextOptions?.backdrop?.color?:if(nova)DesktopUi.NOVA_BG else DesktopUi.MODERN_BG
+    private val modernSurface=nextOptions?.panelColor?:if(nova)DesktopUi.NOVA_SURFACE else DesktopUi.MODERN_SURFACE
+    private val modernElevated=nextOptions?.raisedColor?:if(nova)DesktopUi.NOVA_ELEVATED else DesktopUi.MODERN_ELEVATED
+    private val modernSelected=nextOptions?.selectedColor?:if(nova)DesktopUi.NOVA_SELECTED else DesktopUi.MODERN_SELECTED
     private val modernInk=DesktopUi.MODERN_INK
     fun dp(n:Float)=(n*resources.displayMetrics.density).roundToInt()
     private fun d(n:Int)=dp(n.toFloat())
@@ -129,7 +129,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     }.apply{layoutParams=LayoutParams(d(px),-1)}
     private fun solid(c:Int)=GradientDrawable().apply{setColor(c)}
     private fun click(c:Int,enabled:Boolean=true)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x33FFFFFF else Color.TRANSPARENT),solid(c),null)
-    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius.coerceIn(0,if(nova)7 else if(next)6 else 3)).toFloat();if(edge!=c)setStroke(d(1),edge)}
+    private fun modernBox(c:Int,radius:Int=10,edge:Int=c)=GradientDrawable().apply{setColor(c);cornerRadius=d(radius.coerceIn(0,if(nova)24 else if(next)6 else 3)).toFloat();if(edge!=c)setStroke(d(1),edge)}
     private fun modernClick(c:Int,radius:Int=10,enabled:Boolean=true,edge:Int=c)=RippleDrawable(ColorStateList.valueOf(if(enabled)0x24FFFFFF else Color.TRANSPARENT),modernBox(c,radius,edge),modernBox(Color.WHITE,radius))
     private fun detach(v:View){(v.parent as? ViewGroup)?.removeView(v)}
     private fun icon(res:Int,px:Int)=ImageView(context).apply{setImageResource(if(nova)PrismNovaIcons.resolve(res)else res);scaleType=ImageView.ScaleType.FIT_CENTER;layoutParams=LayoutParams(d(px),d(px));importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
@@ -139,7 +139,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         // Desktop title bar (real mobile window actions are supplied through the listener).
         val title=FrameLayout(context).apply{setBackgroundColor(TOOL)}
         title.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},FrameLayout.LayoutParams(d(18),d(18),Gravity.START or Gravity.CENTER_VERTICAL).apply{marginStart=d(6)})
-        title.addView(txt("Prism Mobile 0.10.20",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
+        title.addView(txt("Prism Mobile 0.10.21",13f).apply{gravity=Gravity.CENTER;maxLines=1;ellipsize=TextUtils.TruncateAt.END},FrameLayout.LayoutParams(-1,-1,Gravity.CENTER).apply{leftMargin=d(84);rightMargin=d(84)})
         val windowActions=row().apply{gravity=Gravity.CENTER_VERTICAL}
         listOf("⌄" to "minimize","⌃" to "maximize","×" to "close").forEach{(glyph,action)->windowActions.addView(txt(glyph,17f).apply{gravity=Gravity.CENTER;background=click(TOOL);contentDescription=action;setOnClickListener{listener.action(action)}},LayoutParams(d(25),-1))}
         title.addView(windowActions,FrameLayout.LayoutParams(-2,-1,Gravity.END or Gravity.CENTER_VERTICAL))
@@ -193,7 +193,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         brandText.addView(txt("Prism Mobile",14f,TEXT,true))
         brandText.addView(txt("Java Edition · Android",10f,MUTED))
         brand.addView(brandText,LayoutParams(0,-2,1f));nav.addView(brand,LayoutParams(-1,d(43)))
-        divider(nav,DesktopUi.NOVA_EDGE)
+        divider(nav,DesktopUi.NOVA_BG)
         val navItems=column()
         val navScroll=ScrollView(context).apply{isVerticalScrollBarEnabled=false;isFillViewport=false;addView(navItems,FrameLayout.LayoutParams(-1,-2))}
         nav.addView(navScroll,LayoutParams(-1,0,1f))
@@ -219,7 +219,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         navAction(strings.settings,R.drawable.nova_gear,"settings")
         navAction(tr("Help & tools","Справка"),R.drawable.nova_info,"help")
         navAction(tr("Source code","Исходный код"),R.drawable.nova_code,"source")
-        divider(nav,DesktopUi.NOVA_EDGE)
+        divider(nav,DesktopUi.NOVA_BG)
         novaNavAccount=row().apply{gravity=Gravity.CENTER_VERTICAL}
         nav.addView(novaNavAccount,LayoutParams(-1,d(43)))
         body.addView(nav,LayoutParams(d(180),-1))
@@ -236,7 +236,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         header.addView(novaHeaderHelp,LayoutParams(d(40),d(40)).apply{marginEnd=d(3)})
         novaHeaderAccount=row().apply{gravity=Gravity.CENTER_VERTICAL}
         header.addView(novaHeaderAccount,LayoutParams(-2,d(43)))
-        detach(accountButton);accountButton.background=modernClick(Color.TRANSPARENT,5);novaNavAccount!!.addView(accountButton,LayoutParams(-1,-1))
+        detach(accountButton);accountButton.background=modernClick(modernElevated,18);novaNavAccount!!.addView(accountButton,LayoutParams(-1,-1))
         detach(windowActions)
         // Android back and system gestures remain usable; keep desktop window operations in one menu.
         val window=novaUi.button("⋯"){listener.action("window_options")}.apply{contentDescription=tr("Window actions","Действия окна")}
@@ -249,7 +249,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         searchBar.getChildAt(1).apply{background=novaUi.commandBox();contentDescription=tr("Clear search","Очистить поиск");layoutParams=LayoutParams(d(40),d(40)).apply{marginStart=d(5)}}
         detach(viewButton);viewButton.background=novaUi.commandBox()
         searchBar.addView(viewButton,LayoutParams(d(44),d(40)).apply{marginStart=d(5)})
-        detach(searchBar);workspace.addView(searchBar,LayoutParams(-1,d(45)));divider(workspace,DesktopUi.NOVA_EDGE,9)
+        detach(searchBar);workspace.addView(searchBar,LayoutParams(-1,d(45)));divider(workspace,modernBg,9)
         gridArea.setBackgroundColor(modernBg);gridScroll.setBackgroundColor(Color.TRANSPARENT)
         groupList.setPadding(d(8),0,d(8),d(4))
         val wallpaper=ImageView(context).apply{scaleType=ImageView.ScaleType.CENTER_CROP;importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_NO}
@@ -261,7 +261,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         novaDetailContent=detail
         val detailScroll=ScrollView(context).apply{isFillViewport=false;isVerticalScrollBarEnabled=true;setBackgroundColor(modernBg);addView(detail,FrameLayout.LayoutParams(-1,-2))}
         novaDetail=detailScroll
-        split.addView(gridArea,LayoutParams(0,-1,1f));split.addView(detailScroll,LayoutParams(0,-1,1.3f))
+        split.addView(gridArea,LayoutParams(0,-1,1f));split.addView(detailScroll,LayoutParams(0,-1,.85f))
         workspace.addView(split,LayoutParams(-1,0,1f))
         compactPanel.visibility=GONE;workspace.addView(compactPanel,LayoutParams(-1,-2))
         statusLine.setBackgroundColor(modernSurface);workspace.addView(statusLine,LayoutParams(-1,d(23)))
@@ -313,7 +313,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         if(novaWide){
             split.orientation=HORIZONTAL;split.addView(gridArea,LayoutParams(0,-1,1f))
             split.addView(View(context).apply{setBackgroundColor(DesktopUi.NOVA_EDGE)},LayoutParams(d(1),-1))
-            split.addView(detail,LayoutParams(0,-1,1.55f));detail.visibility=VISIBLE
+            split.addView(detail,LayoutParams(0,-1,.82f));detail.visibility=VISIBLE
             compactPanel.visibility=GONE
         }else if(novaPortrait){
             split.orientation=VERTICAL
@@ -343,7 +343,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         title.addView(more,LayoutParams(d(40),d(40)));detail.addView(title,LayoutParams(-1,-2))
         // Show only a real local cover or screenshot, never a promotional/fabricated game image.
         if(novaWide){
-            val cover=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;background=novaUi.modernBox(DesktopUi.MODERN_SURFACE,6,DesktopUi.NOVA_EDGE);clipToOutline=true;contentDescription=tr("Change cover","Изменить обложку");isEnabled=active;if(active)setOnClickListener{listener.action("next_cover")}}
+            val cover=ImageView(context).apply{setImageDrawable(duplicate(v.icon));scaleType=ImageView.ScaleType.FIT_CENTER;background=novaUi.modernBox(DesktopUi.MODERN_SURFACE,18);clipToOutline=true;contentDescription=tr("Change cover","Изменить обложку");isEnabled=active;if(active)setOnClickListener{listener.action("next_cover")}}
             novaCoverView=cover;detail.addView(cover,LayoutParams(-1,d(if(novaPortrait)86 else if(lastHeight<d(420))83 else 104)).apply{topMargin=d(6);bottomMargin=d(5)})
             coverTarget(cover,v)
         }
@@ -353,8 +353,8 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         detail.addView(stats,LayoutParams(-1,-2).apply{topMargin=d(4);bottomMargin=d(4)})
         fun control(id:String,label:String,primary:Boolean=false,enabled:Boolean=active,desc:String=label):Button=novaUi.button(label,primary){listener.action(id)}.apply{contentDescription=desc;isEnabled=enabled;actionAnchors[id]=this}
         val actions=row().apply{gravity=Gravity.CENTER_VERTICAL}
-        actions.addView(control("edit",strings.edit),LayoutParams(0,d(44),1f).apply{marginEnd=d(6)})
-        actions.addView(control("launch",strings.launch,true,desc=tr("Launch ${v.title}","Играть: ${v.title}")),LayoutParams(0,d(44),1.25f))
+        actions.addView(control("edit",strings.edit),LayoutParams(0,d(46),1f).apply{marginEnd=d(6)})
+        actions.addView(control("launch",strings.launch,true,desc=tr("Launch ${v.title}","Играть: ${v.title}")),LayoutParams(0,d(46),1.25f))
         actions.addView(control("launch_options","▾",desc=tr("Launch options","Варианты запуска")),LayoutParams(d(39),d(44)).apply{marginStart=d(4)})
         detail.addView(actions,LayoutParams(-1,-2))
         val strip=HorizontalScrollView(context).apply{isHorizontalScrollBarEnabled=true;isFillViewport=false}
@@ -688,7 +688,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         val pinned=tr("Pinned","Закреплённые")
         val rows=filtered.groupBy{if(nova&&it.favorite)pinned else it.group.ifBlank{strings.ungrouped}}
         val names=((if(nova)listOf(pinned)else emptyList())+listOf(strings.ungrouped)+rows.keys.filter{it!=strings.ungrouped&&(!nova||it!=pinned)}.sorted()).distinct()
-        val width=((if(nova&&novaWide)(modernContentWidth/2.55f).toInt() else if(next)nextMainWidth else modernContentWidth).takeIf{it>0}?:resources.displayMetrics.widthPixels-d(170)).coerceAtLeast(d(130))
+        val width=((if(nova&&novaWide)(modernContentWidth/1.82f).toInt() else if(next)nextMainWidth else modernContentWidth).takeIf{it>0}?:resources.displayMetrics.widthPixels-d(170)).coerceAtLeast(d(130))
         val columns=max(1,(width-d(20))/d(if(next && nextOptions!!.covers && !nextOptions.compact)166 else 112))
         names.forEach{g->
             val items=rows[g].orEmpty();if(items.isEmpty())return@forEach
@@ -707,7 +707,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
                 chunk.forEach{v->
                     val selectedNow=v.id==selected
                     val card=column().apply{
-                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT,if(next)5 else 0,edge=if(next&&selectedNow)nextAccent else if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT)
+                        gravity=Gravity.CENTER_HORIZONTAL;setPadding(d(4),d(9),d(4),d(7));background=modernClick(if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT,if(nova)16 else if(next)5 else 0,edge=if(next&&selectedNow)nextAccent else if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT)
                         contentDescription=v.title;isSelected=selectedNow;isFocusable=true
                         setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
                     };cards[v.id]=card
@@ -741,7 +741,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private fun addModernListItem(v:Instance,width:Int){
         val selectedNow=v.id==selected
         val line=row().apply{
-            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=if(nova)novaUi.flatRow(selectedNow)else modernClick(if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT,0)
+            gravity=Gravity.CENTER_VERTICAL;setPadding(d(9),d(6),d(5),d(6));background=if(nova)novaUi.flatRow(selectedNow,DesktopUi.NOVA_SURFACE)else modernClick(if(selectedNow)modernSelected else nextOptions?.cardColor?:Color.TRANSPARENT,0)
             contentDescription=v.title;isSelected=selectedNow;isFocusable=true
             setOnClickListener{listener.select(v.id)};setOnLongClickListener{listener.contextEdit(v.id);true}
         };cards[v.id]=line
@@ -774,7 +774,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
             if(!busy)setOnClickListener{listener.contextEdit(v.id)}
         }
         line.addView(actions,LayoutParams(d(44),d(44)))
-        groupList.addView(line,LayoutParams(-1,d(if(nextOptions?.compact==true)52 else 56)));divider(groupList,EDGE)
+        groupList.addView(line,LayoutParams(-1,d(if(nova)62 else if(nextOptions?.compact==true)52 else 56)).apply{if(nova)bottomMargin=d(5)});if(!nova)divider(groupList,EDGE)
     }
 
     private fun addListItem(v:Instance){

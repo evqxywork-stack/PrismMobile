@@ -52,25 +52,27 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
     init {
         orientation=VERTICAL;setBackgroundColor(if(ui.modern)ui.canvas else DesktopUi.WINDOW)
         val bar=ui.row().apply{gravity=Gravity.CENTER_VERTICAL;setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL);setPadding(ui.dp(if(ui.modern)14 else 10),0,ui.dp(5),0)}
-        bar.addView(ImageView(ctx).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(18),ui.dp(18)))
-        bar.addView(ui.text(caption,if(ui.modern)14 else 13,DesktopUi.TEXT,ui.modern).apply{gravity=if(ui.modern)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER;if(ui.modern)setPadding(ui.dp(8),0,0,0);maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(0,-1,1f))
+        if(ui.nova){
+            bar.addView(ui.button("‹"){close()}.apply{contentDescription=ui.tr("Close window","Закрыть окно");textSize=24f;setPadding(0,0,0,0)},LayoutParams(ui.dp(42),ui.dp(42)).apply{marginEnd=ui.dp(6)})
+        }else bar.addView(ImageView(ctx).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(18),ui.dp(18)))
+        bar.addView(ui.text(if(ui.nova)caption.removeSuffix(" — Prism Mobile")else caption,if(ui.nova)16 else if(ui.modern)14 else 13,DesktopUi.TEXT,ui.modern).apply{gravity=if(ui.modern)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER;if(ui.modern)setPadding(ui.dp(8),0,0,0);maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(0,-1,1f))
         val x=ui.text("×",19).apply{gravity=Gravity.CENTER;contentDescription=ui.tr("Close window","Закрыть окно");setOnClickListener{close()}}
-        bar.addView(x,LayoutParams(ui.dp(if(ui.modern)48 else 40),-1));addView(bar,LayoutParams(-1,ui.dp(if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)42 else 36)))
-        addView(View(ctx).apply{setBackgroundColor(DesktopUi.EDGE)},LayoutParams(-1,ui.dp(1)))
+        if(!ui.nova)bar.addView(x,LayoutParams(ui.dp(if(ui.modern)48 else 40),-1));addView(bar,LayoutParams(-1,ui.dp(if(ui.nova)48 else if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)42 else 36)))
+        addView(View(ctx).apply{setBackgroundColor(if(ui.nova)ui.canvas else DesktopUi.EDGE)},LayoutParams(-1,ui.dp(1)))
         addView(tool,LayoutParams(-1,-2));tool.visibility=GONE
         panes.setPadding(0,0,0,0);addView(panes,LayoutParams(-1,0,1f))
         leftScroll.apply{setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TABLE);isFillViewport=true;isVerticalScrollBarEnabled=false;addView(navigation,FrameLayout.LayoutParams(-1,-2));visibility=if(showNav)VISIBLE else GONE}
         panes.addView(leftScroll,LayoutParams(ui.dp(142),-1))
-        if(ui.modern)navigation.setPadding(ui.dp(5),ui.dp(6),ui.dp(5),ui.dp(6));center.setPadding(ui.dp(if(ui.modern)14 else 12),0,ui.dp(if(ui.modern)14 else 10),0);panes.addView(center,LayoutParams(0,-1,1f))
+        if(ui.modern)navigation.setPadding(ui.dp(if(ui.nova)9 else 5),ui.dp(7),ui.dp(if(ui.nova)9 else 5),ui.dp(7));center.setPadding(ui.dp(if(ui.modern)14 else 12),0,ui.dp(if(ui.modern)14 else 10),0);panes.addView(center,LayoutParams(0,-1,1f))
         heading.gravity=Gravity.CENTER_VERTICAL
         if(ui.compact&&!ui.modern){heading.addView(title,LayoutParams(0,-1,1f));heading.addView(pageIcon,LayoutParams(ui.dp(24),ui.dp(24)).apply{marginStart=ui.dp(8)})}else{heading.addView(pageIcon,LayoutParams(ui.dp(26),ui.dp(26)).apply{marginEnd=ui.dp(8)});heading.addView(title,LayoutParams(0,-1,1f))};title.maxLines=2;title.ellipsize=TextUtils.TruncateAt.END
         center.addView(heading,LayoutParams(-1,ui.dp(if(ui.compact)38 else 44)));title.setPadding(0,0,0,0)
         center.addView(tableArea,LayoutParams(-1,0,1f))
         bodyScroll.isFillViewport=true;if(android.os.Build.VERSION.SDK_INT>=29){bodyScroll.verticalScrollbarThumbDrawable=ui.box(Color.rgb(85,89,93),Color.rgb(95,99,102))};bodyScroll.addView(content,FrameLayout.LayoutParams(-1,-2));tableArea.addView(bodyScroll,FrameLayout.LayoutParams(-1,-1))
-        rightScroll.apply{if(ui.modern)setBackgroundColor(DesktopUi.MODERN_SURFACE);isFillViewport=true;isVerticalScrollBarEnabled=false;addView(actions,FrameLayout.LayoutParams(-1,-2));visibility=if(showActions)VISIBLE else GONE}
+        rightScroll.apply{if(ui.modern)setBackgroundColor(ui.surface);isFillViewport=true;isVerticalScrollBarEnabled=false;addView(actions,FrameLayout.LayoutParams(-1,-2));visibility=if(showActions)VISIBLE else GONE}
         panes.addView(rightScroll,LayoutParams(ui.dp(145),-1))
         addView(compactActions,LayoutParams(-1,ui.dp(57)))
-        footer.gravity=Gravity.CENTER_VERTICAL;footer.setPadding(ui.dp(7),ui.dp(3),ui.dp(7),ui.dp(3));footer.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
+        footer.gravity=Gravity.CENTER_VERTICAL;footer.setPadding(ui.dp(7),ui.dp(3),ui.dp(7),ui.dp(3));footer.setBackgroundColor(if(ui.nova)ui.canvas else if(ui.modern)ui.surface else DesktopUi.TOOL)
         footerRule=View(ctx).apply{setBackgroundColor(DesktopUi.EDGE)}
         addView(footerRule,LayoutParams(-1,ui.dp(1)))
         footerScroll.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
@@ -138,8 +140,8 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         if(icon!=0)row.addView(ImageView(ctx).apply{setImageResource(ui.iconRes(icon));scaleType=ImageView.ScaleType.FIT_CENTER;alpha=if(enabled)1f else .45f},LayoutParams(ui.dp(22),ui.dp(22)))
         val t=ui.text(label,13,if(enabled)DesktopUi.TEXT else DesktopUi.MUTED,selected).apply{maxLines=2;ellipsize=TextUtils.TruncateAt.END;setPadding(ui.dp(7),0,0,0)}
         row.addView(t,LayoutParams(0,-2,1f))
-        row.minimumHeight=ui.dp(if(ui.modern)44 else if(ui.compact)38 else 40)
-        navigation.addView(row,LayoutParams(-1,-2).apply{setMargins(ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),ui.dp(if(ui.modern)0 else if(ui.compact)0 else 2),ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),0)})
+        row.minimumHeight=ui.dp(if(ui.nova)46 else if(ui.modern)44 else if(ui.compact)38 else 40)
+        navigation.addView(row,LayoutParams(-1,-2).apply{setMargins(ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),ui.dp(if(ui.nova)3 else if(ui.modern)0 else if(ui.compact)0 else 2),ui.dp(if(ui.modern)1 else if(ui.compact)0 else 4),0)})
     }
     fun action(label:String,enabled:Boolean=true,click:()->Unit){
         val b=ui.button(label,false,click).apply{

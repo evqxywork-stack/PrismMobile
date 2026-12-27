@@ -40,10 +40,15 @@ class DesktopUi(val context: Context) {
         val MODERN_ELEVATED=0xFF272B30.toInt()
         val MODERN_SELECTED=0xFF303841.toInt()
         val MODERN_INK=0xFF202429.toInt()
-        val NOVA_ACCENT=0xFFEEF0F2.toInt()
-        val NOVA_LINK=0xFF91ABC2.toInt()
-        val NOVA_EDGE=0xFF343940.toInt()
-        val NOVA_MUTED=0xFFA6B0BA.toInt()
+        val NOVA_BG=0xFF15161C.toInt()
+        val NOVA_SURFACE=0xFF1E2029.toInt()
+        val NOVA_ELEVATED=0xFF2A2D39.toInt()
+        val NOVA_SELECTED=0xFF353F59.toInt()
+        val NOVA_TEXT=0xFFF0F1F6.toInt()
+        val NOVA_ACCENT=0xFFADBFF5.toInt()
+        val NOVA_LINK=0xFFADBFED.toInt()
+        val NOVA_EDGE=0xFF353847.toInt()
+        val NOVA_MUTED=0xFFA7ACBD.toInt()
         val NOVA_SUCCESS=0xFF87BA9B.toInt()
     }
     val compact = PrismLayoutDensity.compact(context)
@@ -52,45 +57,55 @@ class DesktopUi(val context: Context) {
     val nova=PrismAppearance.isNova(context)
     private val nextOptions=if(next)PrismNextPreferences.get(context)else null
     val accent=nextOptions?.accent?.color?:if(nova)NOVA_ACCENT else BLUE
-    val selectedColor=nextOptions?.selectedColor?:MODERN_SELECTED
-    val surface = nextOptions?.panelColor?:if(modern) MODERN_SURFACE else PANEL
-    val canvas = nextOptions?.backdrop?.color?:if(modern) MODERN_BG else TABLE
+    val selectedColor=nextOptions?.selectedColor?:if(nova)NOVA_SELECTED else MODERN_SELECTED
+    val surface = nextOptions?.panelColor?:if(nova)NOVA_SURFACE else if(modern) MODERN_SURFACE else PANEL
+    val canvas = nextOptions?.backdrop?.color?:if(nova)NOVA_BG else if(modern) MODERN_BG else TABLE
     val edge=if(nova)NOVA_EDGE else EDGE
     val link=if(nova)NOVA_LINK else BLUE
     fun iconRes(id:Int)=if(nova)PrismNovaIcons.resolve(id) else id
-    private fun color(value:Int)=if(nova)when(value){BLUE->link;TEXT->NOVA_ACCENT;MUTED->NOVA_MUTED;GREEN->NOVA_SUCCESS;EDGE->NOVA_EDGE;else->value}else value
+    private fun color(value:Int)=if(nova)when(value){BLUE->link;TEXT->NOVA_TEXT;MUTED->NOVA_MUTED;GREEN->NOVA_SUCCESS;EDGE->NOVA_EDGE;else->value}else value
     fun tr(en: String, ru: String) = if (context.resources.configuration.locales[0].language == "ru") ru else en
     fun dp(n: Int) = (n * context.resources.displayMetrics.density).roundToInt()
     fun row() = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     fun col() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    // Nova: modest radii on controls, flat surfaces and a single silver primary action.
+    // Nova: island-like controls, curved navigation and a calm blue accent. Keep actual content flat.
     private fun mapped(fill:Int)=when{
         next->when(fill){MODERN_BG,TABLE,SETTINGS->canvas;MODERN_SURFACE,PANEL,HEADER,SETTINGS_TAB->surface;MODERN_ELEVATED->nextOptions!!.raisedColor;MODERN_SELECTED,SELECT->selectedColor;BLUE->accent;else->fill}
-        nova->when(fill){BG,TABLE,SETTINGS,MODERN_BG->canvas;WINDOW,PANEL,HEADER,SETTINGS_TAB,MODERN_SURFACE->surface;ALT,MODERN_ELEVATED->MODERN_ELEVATED;SELECT,MODERN_SELECTED->selectedColor;BLUE->accent;EDGE->edge;else->fill}
+        nova->when(fill){BG,TABLE,SETTINGS,MODERN_BG->canvas;WINDOW,PANEL,HEADER,SETTINGS_TAB,MODERN_SURFACE->surface;ALT,MODERN_ELEVATED->NOVA_ELEVATED;SELECT,MODERN_SELECTED->selectedColor;BLUE->accent;EDGE->edge;else->fill}
         else->fill
     }
     fun modernBox(fill:Int=MODERN_SURFACE,radius:Int=4,edge:Int=fill)=GradientDrawable().apply {
         setColor(mapped(fill))
         if(edge!=fill)setStroke(dp(1),mapped(edge))
-        cornerRadius=dp(radius.coerceIn(0,if(nova)10 else 4)).toFloat()
+        cornerRadius=dp(if(nova)radius.coerceIn(0,24)else radius.coerceIn(0,4)).toFloat()
     }
     fun box(fill: Int = PANEL, edge: Int = EDGE, radius: Int = 4) = GradientDrawable().apply {
         setColor(if(modern)mapped(fill) else fill)
         if(!modern || edge!=fill)setStroke(dp(1),if(modern)mapped(edge)else edge)
-        cornerRadius=dp(if(modern)radius.coerceIn(0,if(nova)10 else 4) else radius.coerceIn(0,2)).toFloat()
+        cornerRadius=dp(if(modern)(if(nova)if(radius==0)0 else radius.coerceIn(12,24)else radius.coerceIn(0,4)) else radius.coerceIn(0,2)).toFloat()
     }
     /** Selection belongs to lists and tabs, not to every affirmative command. */
-    fun clickBox(fill:Int=PANEL,edge:Int=EDGE) = RippleDrawable(ColorStateList.valueOf(0x18FFFFFF),box(fill,edge),null)
+    fun clickBox(fill:Int=PANEL,edge:Int=EDGE) = RippleDrawable(ColorStateList.valueOf(if(nova)0x26FFFFFF else 0x18FFFFFF),box(fill,edge),if(nova)modernBox(Color.WHITE,12)else null)
     /** Full-width unboxed rows; only selected or pressed rows acquire a fill. */
     fun flatRow(selected:Boolean=false, base:Int=Color.TRANSPARENT):RippleDrawable {
-        val content=modernBox(if(selected)MODERN_SELECTED else base,if(nova&&selected)5 else 0)
-        return RippleDrawable(ColorStateList.valueOf(0x20FFFFFF),content,modernBox(Color.WHITE,if(nova)5 else 0))
+        val content=modernBox(if(selected)MODERN_SELECTED else base,if(nova)14 else 0)
+        return RippleDrawable(ColorStateList.valueOf(0x24FFFFFF),content,modernBox(Color.WHITE,if(nova)14 else 0))
     }
-    fun commandBox(primary:Boolean=false)=android.graphics.drawable.StateListDrawable().apply {
+    fun commandBox(primary:Boolean=false):android.graphics.drawable.Drawable {
+        if(nova){
+            val shape=android.graphics.drawable.StateListDrawable().apply{
+                addState(intArrayOf(-android.R.attr.state_enabled),modernBox(NOVA_SURFACE,22))
+                addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)PrismNextPreferences.blend(accent,Color.BLACK,12)else NOVA_SELECTED,22))
+                addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)accent else NOVA_ELEVATED,22,accent))
+                addState(intArrayOf(),modernBox(if(primary)accent else NOVA_ELEVATED,22))
+            }
+            return RippleDrawable(ColorStateList.valueOf(if(primary)0x220C1434 else 0x28FFFFFF),shape,modernBox(Color.WHITE,22))
+        }
+        return android.graphics.drawable.StateListDrawable().apply {
         if(modern){
             addState(intArrayOf(-android.R.attr.state_enabled),modernBox(MODERN_BG,4,MODERN_ELEVATED))
             addState(intArrayOf(android.R.attr.state_pressed),modernBox(if(primary)if(next||nova)PrismNextPreferences.blend(accent,Color.BLACK,15)else Color.rgb(45,147,204) else MODERN_SELECTED,10))
-            addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)BLUE else MODERN_ELEVATED,if(nova)6 else 10,BLUE))
+            addState(intArrayOf(android.R.attr.state_focused),modernBox(if(primary)BLUE else MODERN_ELEVATED,if(nova)14 else 10,BLUE))
             addState(intArrayOf(),modernBox(if(primary)BLUE else MODERN_ELEVATED,if(nova)6 else 4,if(primary)BLUE else EDGE))
         }else{
             addState(intArrayOf(-android.R.attr.state_enabled),box(TABLE,EDGE,1))
@@ -99,7 +114,8 @@ class DesktopUi(val context: Context) {
             addState(intArrayOf(),box(HEADER,if(primary)BLUE else EDGE,1))
         }
     }
-    fun tabBox(selected:Boolean):android.graphics.drawable.Drawable = if(modern)
+    }
+    fun tabBox(selected:Boolean):android.graphics.drawable.Drawable = if(nova)modernBox(if(selected)NOVA_SELECTED else Color.TRANSPARENT,20) else if(modern)
         android.graphics.drawable.LayerDrawable(arrayOf(modernBox(if(selected)MODERN_SELECTED else Color.TRANSPARENT,0),GradientDrawable().apply{setColor(if(selected)accent else Color.TRANSPARENT)})).apply{setLayerGravity(1,Gravity.BOTTOM);setLayerHeight(1,dp(2))}
     else android.graphics.drawable.LayerDrawable(arrayOf(
         box(if(selected) HEADER else SETTINGS_TAB, EDGE, 1),
@@ -109,8 +125,8 @@ class DesktopUi(val context: Context) {
         setLayerHeight(1,dp(2))
     }
     fun fieldBox()=android.graphics.drawable.StateListDrawable().apply{
-        addState(intArrayOf(android.R.attr.state_focused),if(modern)modernBox(MODERN_BG,if(nova)6 else 10,BLUE)else box(TABLE,BLUE))
-        addState(intArrayOf(),if(modern)modernBox(MODERN_BG,if(nova)6 else 10,if(nova)EDGE else MODERN_ELEVATED)else box(TABLE,EDGE))
+        addState(intArrayOf(android.R.attr.state_focused),if(modern)modernBox(MODERN_BG,if(nova)14 else 10,BLUE)else box(TABLE,BLUE))
+        addState(intArrayOf(),if(modern)modernBox(MODERN_BG,if(nova)14 else 10,if(nova)NOVA_ELEVATED else MODERN_ELEVATED)else box(TABLE,EDGE))
     }
     fun emptyState(value:String)=text(value,13,MUTED).apply{
         gravity=Gravity.CENTER_VERTICAL;setPadding(dp(9),dp(8),dp(9),dp(8))
@@ -121,8 +137,20 @@ class DesktopUi(val context: Context) {
     fun edit(hint:String,value:String="") = EditText(context).apply { if(modern)setTag(com.movtery.zalithlauncher.R.id.prism_native_widget,true);setSingleLine();setTextColor(color(TEXT));setHintTextColor(color(MUTED));this.hint=hint;setText(value);textSize=14f;setPadding(dp(10),dp(4),dp(10),dp(4));background=fieldBox();includeFontPadding=false;typeface=regular; }
     fun button(value:String, primary:Boolean=false, action:()->Unit) = AppCompatButton(context).apply {
         if(modern)setTag(com.movtery.zalithlauncher.R.id.prism_native_widget,true)
-        isAllCaps=false; text=value; setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),intArrayOf(MUTED,if(modern&&primary)MODERN_INK else TEXT)));textSize=13f;typeface=regular;includeFontPadding=false;minHeight=0;minimumHeight=0;minWidth=0;minimumWidth=0;
-        gravity=Gravity.CENTER;maxLines=if(nova)4 else 3;ellipsize=TextUtils.TruncateAt.END;setPadding(dp(10),dp(4),dp(10),dp(4));backgroundTintList=null;stateListAnimator=null;elevation=0f;background=commandBox(primary);setOnClickListener{action()}
+        isAllCaps=false; text=value; setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),intArrayOf(MUTED,if(modern&&primary)MODERN_INK else TEXT)));textSize=13f;typeface=if(nova&&primary)boldface else regular;includeFontPadding=false;minHeight=0;minimumHeight=0;minWidth=0;minimumWidth=0;
+        gravity=Gravity.CENTER;maxLines=if(nova)4 else 3;ellipsize=TextUtils.TruncateAt.END;setPadding(dp(if(nova)14 else 10),dp(4),dp(if(nova)14 else 10),dp(4));backgroundTintList=null;stateListAnimator=null;elevation=0f;background=commandBox(primary);if(nova)animatePress(this);setOnClickListener{action()}
+    }
+    /** Short native feedback, respects global Android animation settings and never changes hit bounds. */
+    fun animatePress(view:View){
+        if(!nova||!android.animation.ValueAnimator.areAnimatorsEnabled())return
+        fun animation(scale:Float,duration:Long)=android.animation.AnimatorSet().apply{
+            playTogether(android.animation.ObjectAnimator.ofFloat(view,View.SCALE_X,scale),android.animation.ObjectAnimator.ofFloat(view,View.SCALE_Y,scale))
+            setDuration(duration)
+        }
+        view.stateListAnimator=android.animation.StateListAnimator().apply{
+            addState(intArrayOf(android.R.attr.state_pressed,android.R.attr.state_enabled),animation(.97f,90))
+            addState(intArrayOf(),animation(1f,140))
+        }
     }
     fun rule(parent:LinearLayout){parent.addView(View(context).apply{setBackgroundColor(edge)},LinearLayout.LayoutParams(-1,dp(1)).apply{topMargin=dp(3);bottomMargin=dp(3)})}
     fun addButton(parent:LinearLayout, value:String,primary:Boolean=false,action:()->Unit):Button { val b=button(value,primary,action);b.minimumHeight=dp(if(modern)44 else if(compact)34 else 40);parent.addView(b,LinearLayout.LayoutParams(-2,-2).apply{gravity=Gravity.START;setMargins(0,dp(3),0,dp(3))});return b }
@@ -167,7 +195,7 @@ class DesktopUi(val context: Context) {
         if(nova){
             val field=androidx.appcompat.widget.SwitchCompat(context).apply{
                 setTag(com.movtery.zalithlauncher.R.id.prism_native_widget,true)
-                text=label;setTextColor(NOVA_ACCENT);textSize=13f;typeface=regular
+                text=label;setTextColor(NOVA_TEXT);textSize=13f;typeface=regular
                 includeFontPadding=false;switchPadding=dp(12);minimumHeight=dp(44)
                 setPadding(dp(2),dp(5),dp(2),dp(5));isChecked=unit.getValue()
                 val states=arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf())
@@ -196,7 +224,7 @@ class DesktopUi(val context: Context) {
     fun group(parent:LinearLayout,label:String,overrideChecked:Boolean?=null,overrideEnabled:Boolean=false,onOverride:((Boolean)->Unit)?=null):LinearLayout {
         val wrapper=col().apply{
             background=if(modern)null else box(groupFill,EDGE,1)
-            setPadding(dp(if(modern)6 else if(compact)8 else 10),dp(if(modern)5 else if(compact)5 else 7),dp(if(modern)6 else if(compact)8 else 10),dp(if(modern)5 else if(compact)5 else 7))
+            setPadding(dp(if(nova)5 else if(modern)6 else if(compact)8 else 10),dp(if(nova)9 else if(modern)5 else if(compact)5 else 7),dp(if(nova)5 else if(modern)6 else if(compact)8 else 10),dp(if(nova)8 else if(modern)5 else if(compact)5 else 7))
         }
         parent.addView(wrapper,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(if(modern)5 else if(compact)3 else 7);bottomMargin=dp(if(modern)5 else if(compact)3 else 5)})
         if(overrideChecked!=null&&overrideEnabled){

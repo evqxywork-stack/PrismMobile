@@ -99,7 +99,7 @@ class InfoAdapter(
     }
 
     /** Selection and preview use exactly the same callback path in both styles. */
-    private fun selectResult(item:InfoItem){
+    private fun selectResult(item:InfoItem,direct:Boolean=false){
         val fragment=parentFragment?:return
         val open={
             EventBus.getDefault().post(DownloadPageEvent.RecyclerEnableEvent(false))
@@ -114,7 +114,7 @@ class InfoAdapter(
         mViewHolderSet.forEach{holder->holder.binding.root.isSelected=holder.item?.projectId?.toString()==selectedProject}
         modernHolders.forEach{holder->holder.row.choose(holder.item?.projectId?.toString()==selectedProject)}
         val preview=onPreview
-        if(preview!=null)preview(item,open) else open()
+        if(preview!=null&&!direct)preview(item,open) else open()
     }
 
     inner class ModernViewHolder(val row:PrismResourceRow):RecyclerView.ViewHolder(row){
@@ -125,6 +125,7 @@ class InfoAdapter(
             val translated=ModTranslations.getTranslationsByRepositoryType(value.classify).getModByCurseForgeId(value.slug)
             val title=if(ZHTools.areaChecks("zh")) translated?.displayName?:value.title else value.title
             row.bind(value,title,value.projectId.toString()==selectedProject){selectResult(value)}
+            row.setOpenAction(DesktopUi(row.context).tr("Versions","Версии")){selectResult(value,direct=true)}
         }
     }
 

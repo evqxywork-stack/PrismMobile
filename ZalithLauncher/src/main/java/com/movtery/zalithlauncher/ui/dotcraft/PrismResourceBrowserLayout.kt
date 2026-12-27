@@ -15,6 +15,13 @@ class PrismResourceBrowserLayout @JvmOverloads constructor(
     private var wide:ConstraintSet?=null
     private var stacked:ConstraintSet?=null
     private var narrowApplied=false
+    private var listOnly:ConstraintSet?=null
+    private var lastListOnly=false
+    /** Nova displays the catalog at full width until a user asks for an inspector. */
+    fun setInspectorVisible(show:Boolean){
+        findViewById<android.view.View>(R.id.operate_layout).visibility=if(show)android.view.View.VISIBLE else android.view.View.GONE
+        requestLayout()
+    }
     override fun onMeasure(widthMeasureSpec:Int,heightMeasureSpec:Int){
         if(wide==null && childCount>0){
             wide=ConstraintSet().apply{
@@ -30,8 +37,8 @@ class PrismResourceBrowserLayout @JvmOverloads constructor(
                     clear(R.id.download_layout,ConstraintSet.BOTTOM)
                     connect(R.id.download_layout,ConstraintSet.TOP,R.id.sort_layout,ConstraintSet.BOTTOM,ui.dp(4))
                     connect(R.id.download_layout,ConstraintSet.BOTTOM,ConstraintSet.PARENT_ID,ConstraintSet.BOTTOM,0)
-                    setHorizontalWeight(R.id.download_layout,5.8f)
-                    setHorizontalWeight(R.id.operate_layout,3.8f)
+                    setHorizontalWeight(R.id.download_layout,if(ui.nova)7.0f else 5.8f)
+                    setHorizontalWeight(R.id.operate_layout,if(ui.nova)3.5f else 3.8f)
                 }
             }
             stacked=ConstraintSet().apply{
@@ -68,15 +75,22 @@ class PrismResourceBrowserLayout @JvmOverloads constructor(
                     stacked!!.setVisibilityMode(id,ConstraintSet.VISIBILITY_MODE_IGNORE)
                 }
             }
+            if(ui.nova)listOnly=ConstraintSet().apply{
+                clone(wide!!)
+                clear(R.id.download_layout,ConstraintSet.END)
+                connect(R.id.download_layout,ConstraintSet.END,ConstraintSet.PARENT_ID,ConstraintSet.END,0)
+                constrainWidth(R.id.download_layout,0)
+            }
             if(ui.modern)wide!!.applyTo(this)
         }
         val density=resources.displayMetrics.density
         val width=MeasureSpec.getSize(widthMeasureSpec)/density
         val height=MeasureSpec.getSize(heightMeasureSpec)/density
         val narrow=width<560 && (height>=352 || width<420)
-        if(narrow!=narrowApplied && wide!=null){
-            narrowApplied=narrow
-            (if(narrow)stacked else wide)!!.applyTo(this)
+        val only=ui.nova&&findViewById<android.view.View>(R.id.operate_layout).visibility==android.view.View.GONE
+        if((narrow!=narrowApplied||only!=lastListOnly)&&wide!=null){
+            narrowApplied=narrow;lastListOnly=only
+            (if(only)listOnly else if(narrow)stacked else wide)!!.applyTo(this)
         }
         super.onMeasure(widthMeasureSpec,heightMeasureSpec)
     }
@@ -91,20 +105,20 @@ object PrismResourceBrowserAppearance {
         fun button(view:android.widget.Button,accent:Boolean=false){
             view.backgroundTintList=null;view.background=ui.commandBox(accent);view.stateListAnimator=null
             view.isAllCaps=false;view.minHeight=ui.dp(40);view.minimumHeight=ui.dp(40)
-            view.setTextColor(if(accent)DesktopUi.MODERN_INK else DesktopUi.TEXT)
+            view.setTextColor(if(accent)DesktopUi.MODERN_INK else DesktopUi.TEXT);if(ui.nova)ui.animatePress(view)
         }
-        b.root.setBackgroundColor(DesktopUi.MODERN_BG)
+        b.root.setBackgroundColor(ui.canvas)
         b.filterToggle.text=ui.tr("Filters","Фильтры")
         button(b.filterToggle)
         b.nameEdit.background=ui.fieldBox();b.nameEdit.setTextColor(DesktopUi.TEXT);b.nameEdit.setHintTextColor(DesktopUi.MUTED)
         b.searchView.background=ui.commandBox(true);b.searchView.backgroundTintList=null
         b.searchView.imageTintList=android.content.res.ColorStateList.valueOf(DesktopUi.MODERN_INK)
-        b.searchView.stateListAnimator=null
-        b.recyclerView.setBackgroundColor(DesktopUi.MODERN_BG)
+        b.searchView.stateListAnimator=null;if(ui.nova)ui.animatePress(b.searchView)
+        b.recyclerView.setBackgroundColor(ui.canvas)
         b.recyclerView.setPadding(ui.dp(5),ui.dp(3),ui.dp(5),ui.dp(3))
-        b.sortLayout.background=ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_SURFACE,8)
+        b.sortLayout.background=if(ui.nova)null else ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_SURFACE,8)
         b.sortTextview.setTextColor(DesktopUi.MUTED)
-        b.operateMainLayout.background=ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_ELEVATED,10)
+        b.operateMainLayout.background=ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_SURFACE,if(ui.nova)18 else 10)
         listOf(b.platformSpinner,b.categorySpinner,b.modloaderSpinner,b.sortSpinner).forEach{
             it.background=ui.fieldBox();it.setTextColor(DesktopUi.TEXT)
         }
@@ -112,6 +126,16 @@ object PrismResourceBrowserAppearance {
         b.selectedMcVersionView.setHintTextColor(DesktopUi.MUTED)
         button(b.installButton);button(b.reset);button(b.returnButton);button(b.applyBrowserFilters,true)
         b.applyBrowserFilters.layoutParams=b.applyBrowserFilters.layoutParams.apply{height=ui.dp(44)}
+        if(ui.nova&&b.sortLayout.findViewById<android.view.View>(R.id.nova_quick_import)==null){
+            val quick=ui.button(ui.tr("Import","Импорт")){if(b.installButton.isEnabled)b.installButton.performClick()}.apply{
+                id=R.id.nova_quick_import;contentDescription=ui.tr("Import local file","Импорт файла")
+            }
+            b.sortLayout.addView(quick,androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(ui.dp(88),ui.dp(40)).apply{
+                endToEnd=0;topToTop=0;bottomToBottom=0;marginStart=ui.dp(5)
+            })
+            val lp=b.sortSpinner.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+            lp.endToEnd=-1;lp.endToStart=quick.id;lp.marginEnd=ui.dp(6);b.sortSpinner.layoutParams=lp
+        }
         b.loadingLayout.background=ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_ELEVATED,10)
         b.statusText.background=ui.clickBox(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_ELEVATED)
     }

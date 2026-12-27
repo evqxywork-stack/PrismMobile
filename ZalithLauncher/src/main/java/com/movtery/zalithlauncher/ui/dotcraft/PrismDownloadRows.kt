@@ -20,8 +20,8 @@ class PrismDownloadRow(context: Context): LinearLayout(context) {
     init {
         orientation=HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
         setPadding(ui.dp(if(ui.modern)12 else 9),ui.dp(5),ui.dp(9),ui.dp(5))
-        layoutParams=RecyclerView.LayoutParams(-1,-2).apply{if(ui.modern)bottomMargin=ui.dp(1)}
-        minimumHeight=ui.dp(50)
+        layoutParams=RecyclerView.LayoutParams(-1,-2).apply{if(ui.modern)bottomMargin=ui.dp(if(ui.nova)5 else 1)}
+        minimumHeight=ui.dp(if(ui.nova)58 else 50)
         icon.scaleType=ImageView.ScaleType.FIT_CENTER
         addView(icon,LayoutParams(ui.dp(30),ui.dp(30)).apply{marginEnd=ui.dp(10)})
         name.maxLines=2;name.ellipsize=TextUtils.TruncateAt.END
@@ -40,7 +40,7 @@ class PrismDownloadRow(context: Context): LinearLayout(context) {
         detail.text=secondary;detail.visibility=if(secondary.isBlank())GONE else VISIBLE
         marker.text=if(chosen)"✓" else "›"
         marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
-        isSelected=chosen;background=if(ui.modern)ui.flatRow(chosen,if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
+        isSelected=chosen;background=if(ui.modern)ui.flatRow(chosen,if(ui.nova)DesktopUi.NOVA_SURFACE else if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
         else ui.clickBox(if(chosen)DesktopUi.SELECT else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT,
             if(chosen)ui.accent else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT)
         contentDescription=listOf(title,metadata,secondary).filter{it.isNotBlank()}.joinToString(", ")

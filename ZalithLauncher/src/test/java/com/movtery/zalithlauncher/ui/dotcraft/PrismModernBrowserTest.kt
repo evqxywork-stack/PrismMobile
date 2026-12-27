@@ -58,6 +58,7 @@ class PrismModernBrowserTest {
         }
         shadowOf(Looper.getMainLooper()).idle()
     }
+    private fun uiDp(a:FragmentActivity,n:Int)=DesktopUi(a).dp(n)
     private fun capture(root:View,name:String){
         val folder=System.getProperty("dotcraft.visual.dir")?:return
         val b=Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888)
@@ -107,14 +108,21 @@ class PrismModernBrowserTest {
             window.useView(b.root);a.setContentView(window)
             layout(window,960,520)
             assertTrue(b.sortLayout.bottom<=b.downloadLayout.top)
-            assertTrue(b.operateLayout.left>=b.downloadLayout.right)
+            assertEquals(View.GONE,b.operateLayout.visibility)
+            assertTrue(b.downloadLayout.width>=b.root.width-8)
+            assertNotNull(b.sortLayout.findViewById<View>(R.id.nova_quick_import))
             val first=label(b.recyclerView,"Быстрая сборка")!!
             val second=label(b.recyclerView,"Пакет текстур")!!
             val row1=generateSequence(first){it.parent as? View}.first{it is PrismResourceRow}
             val row2=generateSequence(second){it.parent as? View}.first{it is PrismResourceRow}
             assertTrue(row1.height>=48&&row2.height>=48)
             tap(window,first);assertEquals("test1",selected);assertTrue(row1.isSelected)
-            tap(window,second);assertEquals("test2",selected);assertFalse(row1.isSelected);assertTrue(row2.isSelected)
+            layout(window,960,520);assertEquals(View.VISIBLE,b.operateLayout.visibility)
+            assertTrue(b.operateLayout.left>=b.downloadLayout.right)
+            val secondAfterLayout=label(b.recyclerView,"Пакет текстур")!!
+            tap(window,secondAfterLayout);assertEquals("test2",selected)
+            assertFalse(generateSequence(label(b.recyclerView,"Быстрая сборка")!!){it.parent as? View}.first{it is PrismResourceRow}.isSelected)
+            assertTrue(generateSequence(secondAfterLayout){it.parent as? View}.first{it is PrismResourceRow}.isSelected)
             layout(window,960,520);capture(window,"modern-download-browser-populated-ru.png")
             tap(window,label(preview,"Выбрать версию")!!)
             assertEquals("test2",opened)
@@ -125,6 +133,9 @@ class PrismModernBrowserTest {
             assertTrue("Narrow details stack below list",b.operateLayout.top>=b.downloadLayout.bottom)
             assertTrue(b.sortLayout.bottom<=b.downloadLayout.top)
             capture(window,"modern-download-browser-portrait-ru.png")
+            preview.showEmpty();layout(window,360,720)
+            assertEquals(View.GONE,b.operateLayout.visibility)
+            assertTrue(b.downloadLayout.height>uiDp(a, 300))
         }finally{ctl.pause().stop().destroy();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)}
     }
 }

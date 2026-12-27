@@ -28,11 +28,12 @@ class PrismResourceRow(context:Context):LinearLayout(context){
     private val meta=ui.text("",11,if(ui.nova)ui.link else DesktopUi.MUTED)
     private val source=ImageView(context)
     private val marker=ui.text("›",16,DesktopUi.MUTED)
+    private val openButton=ui.button(ui.tr("Open","Открыть"),true){}
     init{
         orientation=HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;isFocusable=true;isClickable=true
-        minimumHeight=ui.dp(60)
+        minimumHeight=ui.dp(if(ui.nova)68 else 60)
         setPadding(ui.dp(10),ui.dp(7),ui.dp(9),ui.dp(7))
-        layoutParams=RecyclerView.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(1)}
+        layoutParams=RecyclerView.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(if(ui.nova)6 else 1)}
         icon.scaleType=ImageView.ScaleType.FIT_CENTER
         icon.background=null
         icon.clipToOutline=true;icon.setPadding(ui.dp(2),ui.dp(2),ui.dp(2),ui.dp(2))
@@ -47,14 +48,17 @@ class PrismResourceRow(context:Context):LinearLayout(context){
         source.scaleType=ImageView.ScaleType.FIT_CENTER
         addView(source,LayoutParams(ui.dp(18),ui.dp(18)).apply{marginStart=ui.dp(5)})
         marker.gravity=Gravity.CENTER
-        addView(marker,LayoutParams(ui.dp(22),-2).apply{marginStart=ui.dp(4)})
+        if(ui.nova){
+            openButton.textSize=12f;openButton.setPadding(ui.dp(9),0,ui.dp(9),0)
+            addView(openButton,LayoutParams(-2,ui.dp(44)).apply{marginStart=ui.dp(7)})
+        }else addView(marker,LayoutParams(ui.dp(22),-2).apply{marginStart=ui.dp(4)})
         listOf(icon,source,marker).forEach{it.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO}
         labels.importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         choose(false)
     }
     fun choose(chosen:Boolean){
         isSelected=chosen
-        background=ui.flatRow(chosen,if(ui.nova)Color.TRANSPARENT else DesktopUi.MODERN_SURFACE)
+        background=ui.flatRow(chosen,if(ui.nova)DesktopUi.NOVA_SURFACE else DesktopUi.MODERN_SURFACE)
         marker.text=if(chosen)"✓" else "›";marker.setTextColor(if(chosen)ui.accent else DesktopUi.MUTED)
     }
     fun bind(item:InfoItem,shownTitle:String,chosen:Boolean,action:()->Unit){
@@ -80,5 +84,10 @@ class PrismResourceRow(context:Context):LinearLayout(context){
         choose(chosen)
         contentDescription=(listOf(shownTitle,item.description)+details).joinToString(", ")
         setOnClickListener{action()}
+        if(ui.nova)setOpenAction(ui.tr("Open","Открыть"),action)
+    }
+    fun setOpenAction(label:String,action:()->Unit){
+        if(!ui.nova)return
+        openButton.text=label;openButton.contentDescription="$label: ${title.text}";openButton.setOnClickListener{action()}
     }
 }

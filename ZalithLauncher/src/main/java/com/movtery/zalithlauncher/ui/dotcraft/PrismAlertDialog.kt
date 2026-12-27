@@ -37,7 +37,7 @@ object PrismAlertDialog {
         val ui=DesktopUi(dialog.context)
         val metrics=dialog.context.resources.displayMetrics
         PrismSkin.apply(root)
-        window.setBackgroundDrawable(if(ui.modern)ui.modernBox(DesktopUi.MODERN_SURFACE,16,DesktopUi.MODERN_ELEVATED) else dialog.context.getDrawable(R.drawable.dialog_background))
+        window.setBackgroundDrawable(if(ui.modern)ui.modernBox(DesktopUi.MODERN_SURFACE,if(ui.nova)24 else 16,DesktopUi.MODERN_ELEVATED) else dialog.context.getDrawable(R.drawable.dialog_background))
         // A phone can be much narrower than a conventional desktop modal. Let height and
         // Android's scroll/stacking mechanics remain adaptive and keep the modal inside its window.
         val available=(metrics.widthPixels-ui.dp(20)).coerceAtLeast(1)
@@ -82,6 +82,7 @@ object PrismAlertDialog {
                 backgroundTintList=null
                 stateListAnimator=null
                 background=ui.commandBox(primary)
+                if(ui.nova)ui.animatePress(this)
             }
         }
         dialog.listView?.apply {

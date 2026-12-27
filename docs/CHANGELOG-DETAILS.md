@@ -1,3 +1,10 @@
+# Prism Mobile 0.10.21 Beta — Nova mobile design
+
+- A distinct dark blue-graphite mobile workspace: 22dp pill commands, rounded navigation selections, softened modal surfaces, native ripple and short pressed feedback respecting Android animation settings.
+- Catalog starts with full-width results. Project details and filters occupy space only when opened; rows have their own version-selection action, and local file import is directly accessible beside sorting.
+- Shared windows use a mobile back action instead of the desktop close control. Home gives more width to the library, with rounded rows and compact primary actions. Classic and Next remain available.
+- No game backend or existing preference values changed.
+
 # Prism Mobile 0.10.20 Beta — Navigation and settings
 
 - Nova settings separate graphics, Java, input, HUD and storage/downloads, with searchable actual destinations and contextual links to mobile options.

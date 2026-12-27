@@ -21,10 +21,17 @@ import com.movtery.zalithlauncher.feature.download.item.InfoItem
 class PrismResourcePreview(context:Context):LinearLayout(context){
     val ui=DesktopUi(context)
     private val details=ui.col()
+    private var hasSelection=false
     private val open=ui.button(if(ui.modern)ui.tr("Choose version","Выбрать версию") else ui.tr("Select version for download","Выбрать версию для загрузки"),ui.modern){}
     init{
-        orientation=VERTICAL;background=if(ui.modern)ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_ELEVATED,10) else ui.box(DesktopUi.TABLE,DesktopUi.EDGE)
+        orientation=VERTICAL;background=if(ui.modern)ui.box(DesktopUi.MODERN_SURFACE,DesktopUi.MODERN_SURFACE,if(ui.nova)18 else 10) else ui.box(DesktopUi.TABLE,DesktopUi.EDGE)
         setPadding(ui.dp(12),ui.dp(10),ui.dp(12),ui.dp(10))
+        if(ui.nova){
+            val head=ui.row().apply{gravity=Gravity.CENTER_VERTICAL}
+            head.addView(ui.text(ui.tr("Project","Проект"),13,DesktopUi.MUTED,true),LayoutParams(0,-2,1f))
+            head.addView(ui.button("×"){visibility=GONE;(parent as? View)?.let{(it.parent as? PrismResourceBrowserLayout)?.setInspectorVisible(false)}}.apply{contentDescription=ui.tr("Hide project details","Скрыть сведения");setPadding(0,0,0,0)},LayoutParams(ui.dp(38),ui.dp(38)))
+            addView(head,LayoutParams(-1,-2))
+        }
         addView(ui.scrolling(details),LayoutParams(-1,0,1f))
         addView(open,LayoutParams(-1,ui.dp(if(ui.modern)46 else 42)).apply{if(ui.modern)topMargin=ui.dp(8)})
         showEmpty()
@@ -36,10 +43,12 @@ class PrismResourcePreview(context:Context):LinearLayout(context){
             binding.operateLayout.addView(p,androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(0,0).apply{startToStart=0;endToEnd=0;topToTop=0;bottomToBottom=0})
             binding.operateMainLayout.visibility=if(showFilters)View.VISIBLE else View.GONE;p.visibility=if(showFilters)View.GONE else View.VISIBLE
             binding.filterToggle.isSelected=showFilters
+            if(p.ui.nova)binding.root.setInspectorVisible(showFilters)
             binding.filterToggle.setOnClickListener{
                 val showing=binding.operateMainLayout.visibility==View.VISIBLE
                 binding.operateMainLayout.visibility=if(showing)View.GONE else View.VISIBLE
-                p.visibility=if(showing)View.VISIBLE else View.GONE
+                p.visibility=if(showing&&(!p.ui.nova||p.hasSelection))View.VISIBLE else View.GONE
+                if(p.ui.nova)binding.root.setInspectorVisible(!showing||p.hasSelection)
                 binding.filterToggle.isSelected=!showing
                 if(p.ui.modern){
                     binding.filterToggle.background=p.ui.commandBox(!showing)
@@ -49,8 +58,9 @@ class PrismResourcePreview(context:Context):LinearLayout(context){
             return p
         }
     }
-    fun showEmpty(){details.removeAllViews();details.addView(ui.emptyState(ui.tr("Select a result to see its details","Выберите результат для просмотра сведений")),LayoutParams(-1,-2));open.isEnabled=false;open.visibility=GONE}
+    fun showEmpty(){hasSelection=false;if(ui.nova){val holder=parent as? View;if(visibility==VISIBLE){visibility=GONE;(holder?.parent as? PrismResourceBrowserLayout)?.setInspectorVisible(false)}};details.removeAllViews();details.addView(ui.emptyState(ui.tr("Select a result to see its details","Выберите результат для просмотра сведений")),LayoutParams(-1,-2));open.isEnabled=false;open.visibility=GONE}
     fun show(item:InfoItem,action:()->Unit){
+        hasSelection=true;if(ui.nova){visibility=VISIBLE;((parent as? View)?.parent as? PrismResourceBrowserLayout)?.setInspectorVisible(true)}
         details.removeAllViews()
         val heading=ui.row().apply{gravity=Gravity.CENTER_VERTICAL}
         val icon=ImageView(context).apply{setImageResource(R.drawable.dc_prism_centralmods);scaleType=ImageView.ScaleType.FIT_CENTER}

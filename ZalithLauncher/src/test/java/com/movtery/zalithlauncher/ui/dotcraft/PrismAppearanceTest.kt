@@ -95,6 +95,8 @@ class PrismAppearanceTest {
             val b=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888);drawable.draw(Canvas(b))
             assertEquals(DesktopUi.NOVA_ACCENT,b.getPixel(50,20))
             assertEquals(0,b.getPixel(0,0) ushr 24)
+            assertEquals(0,b.getPixel(2,2) ushr 24)
+            assertEquals(DesktopUi.NOVA_TEXT,modern.text("Text").currentTextColor)
             assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(activity).modern)
         }finally{PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
     }
@@ -111,14 +113,14 @@ class PrismAppearanceTest {
             assertEquals(3,sectionWrapper.childCount)
             assertEquals(ui.dp(1),sectionWrapper.getChildAt(1).layoutParams.height)
             assertSame(section,sectionWrapper.getChildAt(2))
-            assertEquals(ui.dp(10).toFloat(),ui.modernBox(radius=50).cornerRadius,0f)
+            assertEquals(ui.dp(24).toFloat(),ui.modernBox(radius=50).cornerRadius,0f)
             fun centerColor(drawable:android.graphics.drawable.Drawable):Int{
                 val image=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888)
                 drawable.setBounds(0,0,100,40);drawable.draw(Canvas(image))
                 return image.getPixel(50,20).also{image.recycle()}
             }
             assertEquals(android.graphics.Color.TRANSPARENT,centerColor(ui.flatRow()))
-            assertEquals(DesktopUi.MODERN_SELECTED,centerColor(ui.flatRow(true)))
+            assertEquals(DesktopUi.NOVA_SELECTED,centerColor(ui.flatRow(true)))
             var clicked=false
             ui.choiceRow(section,"System Vulkan","",false){clicked=true}
             assertTrue(section.getChildAt(0).performClick());assertTrue(clicked)

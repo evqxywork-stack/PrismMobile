@@ -38,7 +38,7 @@ internal class PrismAuxPages(
             val rail=ui.row().apply{
                 gravity=Gravity.CENTER_VERTICAL
                 setPadding(ui.dp(7),ui.dp(2),ui.dp(7),ui.dp(3))
-                setBackgroundColor(DesktopUi.MODERN_SURFACE)
+                setBackgroundColor(ui.surface)
             }
             val tabScroll=HorizontalScrollView(ui.context).apply{
                 isFillViewport=true;isHorizontalScrollBarEnabled=false
@@ -114,11 +114,11 @@ internal class PrismAuxPages(
             val selected=i==active
             tab.isSelected=selected;tab.isEnabled=enabled;tab.isFocusable=enabled
             tab.alpha=if(enabled)1f else .65f
-            tab.setTextColor(if(selected)DesktopUi.BLUE else DesktopUi.MUTED)
+            tab.setTextColor(if(selected)ui.accent else DesktopUi.MUTED)
             tab.typeface=Typeface.create(tab.typeface,if(selected)Typeface.BOLD else Typeface.NORMAL)
             val shape=GradientDrawable().apply{
-                setColor(if(selected)DesktopUi.MODERN_SELECTED else Color.TRANSPARENT)
-                cornerRadius=ui.dp(8).toFloat()
+                setColor(if(selected)ui.selectedColor else Color.TRANSPARENT)
+                cornerRadius=ui.dp(if(ui.nova)20 else 8).toFloat()
             }
             tab.background=RippleDrawable(ColorStateList.valueOf(0x24FFFFFF),shape,null)
         }

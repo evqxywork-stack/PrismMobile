@@ -294,6 +294,7 @@ abstract class AbstractResourceDownloadFragment(
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {
+        if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).nova)return
         binding.apply {
             animPlayer.apply(AnimPlayer.Entry(operateLayout, Animations.BounceInLeft))
                 .apply(AnimPlayer.Entry(downloadLayout, Animations.BounceInDown))
@@ -301,6 +302,7 @@ abstract class AbstractResourceDownloadFragment(
     }
 
     override fun slideOut(animPlayer: AnimPlayer) {
+        if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).nova)return
         binding.apply {
             animPlayer.apply(AnimPlayer.Entry(operateLayout, Animations.FadeOutRight))
                 .apply(AnimPlayer.Entry(downloadLayout, Animations.FadeOutUp))

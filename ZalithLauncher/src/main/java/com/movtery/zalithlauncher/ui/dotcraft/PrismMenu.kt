@@ -30,7 +30,7 @@ class PrismMenu private constructor(
     )
     private val ui = DesktopUi(anchor.context)
     val contentView: LinearLayout = ui.col().apply {
-        background = if(ui.modern)ui.modernBox(DesktopUi.MODERN_SURFACE,12,DesktopUi.MODERN_ELEVATED)else ui.box(DesktopUi.PANEL, DesktopUi.EDGE, 1)
+        background = if(ui.modern)ui.modernBox(DesktopUi.MODERN_SURFACE,if(ui.nova)20 else 12,if(ui.nova)DesktopUi.MODERN_SURFACE else DesktopUi.MODERN_ELEVATED)else ui.box(DesktopUi.PANEL, DesktopUi.EDGE, 1)
         setPadding(ui.dp(if(ui.modern)6 else 3), ui.dp(if(ui.modern)6 else 3), ui.dp(if(ui.modern)6 else 3), ui.dp(if(ui.modern)6 else 3))
     }
     private val rows = ui.col()

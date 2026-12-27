@@ -172,7 +172,7 @@ class PrismModernGameMenuTest {
                 assertTrue(key.tag is Int)
                 assertTrue(key.performClick());assertTrue(key.isSelected)
                 val bg=key.background as StateListDrawable
-                assertEquals(DesktopUi.MODERN_SELECTED,(bg.current as GradientDrawable).color!!.defaultColor)
+                assertEquals(DesktopUi.NOVA_SELECTED,(bg.current as GradientDrawable).color!!.defaultColor)
                 dialog.findViewById<View>(R.id.send)!!.performClick()
                 assertEquals(listOf(key.tag as Int),sent)
                 assertFalse(dialog.isShowing)

@@ -213,7 +213,7 @@ object PrismGameMenu {
         GameOverlayControl.add(ui,panels[5],appearanceChanged)
         root.removeAllViews()
         root.orientation=LinearLayout.VERTICAL;root.setPadding(0,0,0,0)
-        root.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,14)else ui.box(DesktopUi.WINDOW,DesktopUi.EDGE,0)
+        root.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,if(ui.nova)22 else 14)else ui.box(DesktopUi.WINDOW,DesktopUi.EDGE,0)
         // Consume blank menu taps rather than leaking to a gameplay surface.
         root.isClickable=true;root.isFocusable=true
         title(ui,root,ui.tr("Game settings","Настройки игры"),close)
@@ -233,7 +233,7 @@ object PrismGameMenu {
                     tabs[i].background=if(ui.modern) {
                         val fill=if(i==index)DesktopUi.MODERN_SELECTED else Color.TRANSPARENT
                         android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x18FFFFFF),
-                            ui.modernBox(fill,if(ui.nova)6 else 10,if(i==index&&!ui.nova)ui.accent else fill),null)
+                            ui.modernBox(fill,if(ui.nova)18 else 10,if(i==index&&!ui.nova)ui.accent else fill),null)
                     }else ui.tabBox(i==index)
                     tabs[i].setTextColor(if(i==index)DesktopUi.TEXT else DesktopUi.MUTED)
                     tabs[i].isSelected=i==index
@@ -295,7 +295,7 @@ object PrismGameMenu {
                 tabs.forEach{(it.parent as? ViewGroup)?.removeView(it)}
                 nav.removeAllViews()
                 nav.setPadding(ui.dp(6),ui.dp(4),ui.dp(6),ui.dp(4))
-                nav.background=ui.modernBox(DesktopUi.MODERN_SURFACE,12)
+                nav.background=ui.modernBox(DesktopUi.MODERN_SURFACE,if(ui.nova)18 else 12)
                 if(useRail) {
                     // The nav has its own vertical scroll so a short landscape never clips tabs.
                     val navWidth=(width*.29f).toInt().coerceIn(ui.dp(122),ui.dp(148))
@@ -372,7 +372,7 @@ object PrismGameMenu {
                 (card?:body).addView(node,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=ui.dp(5)})
             }
         }
-        root.removeAllViews();root.setPadding(0,0,0,0);root.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,14)else ui.box(DesktopUi.WINDOW,DesktopUi.EDGE,0)
+        root.removeAllViews();root.setPadding(0,0,0,0);root.background=if(ui.modern)ui.modernBox(DesktopUi.MODERN_BG,if(ui.nova)22 else 14)else ui.box(DesktopUi.WINDOW,DesktopUi.EDGE,0)
         root.isClickable=true
         title(ui,root,ui.tr("Control editor","Редактор управления"),close)
         scroll.isFillViewport=true;body.setPadding(ui.dp(9),ui.dp(8),ui.dp(9),ui.dp(8))
