@@ -98,8 +98,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     private val cards=linkedMapOf<String,View>()
     private val menuAnchors=mutableMapOf<String,View>()
     private val desktopMenuBar=row().apply{setBackgroundColor(TOOL);gravity=Gravity.CENTER_VERTICAL;visibility=GONE}
-    private var lastMouseInstance:String?=null
-    private var lastMouseClick=0L
+    private val mouseClicks=DesktopInput.MouseClicks()
 
     private val accountButton:LinearLayout
     private val accountText:TextView
@@ -547,7 +546,7 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         nextCoverRequested.clear()
     };super.onDetachedFromWindow()}
     fun menuAnchor(id:String):View=if(!modern&&menuAnchors[id]?.isShown==true)menuAnchors.getValue(id)else if(nova&&id=="more_tools"&&novaPortrait)novaBottom?.findViewWithTag<View>("nova_bottom_more")?:this else if(nova&&id=="help"&&novaHeaderHelp?.visibility==VISIBLE)novaHeaderHelp!! else if(nova&&id=="help")novaAnchors["more_tools"]?:this else if(nova&&id in setOf("launch_options","export_options"))actionAnchors["instance_more"]?:this else if(nova&&novaAnchors.containsKey(id))novaAnchors.getValue(id)else when(id){"accounts"->accountButton;"view"->viewButton;else->toolbarItems.firstOrNull{it.id==id}?.button?:actionAnchors[id]?:cards[id]?:this}
-    fun setBusy(value:Boolean){if(busy==value)return;busy=value;if(nova)drawGrid();drawSide();updateStatus()}
+    fun setBusy(value:Boolean){if(busy==value)return;busy=value;mouseClicks.reset();if(nova)drawGrid();drawSide();updateStatus()}
     fun setPresentation(options:HomePresentation.Options){
         if(presentation==options)return
         val resize=options.sidebarWidthDp!=presentation.sidebarWidthDp
@@ -720,15 +719,12 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         }
         view.setOnClickListener {
             if(busy)return@setOnClickListener
-            val now=SystemClock.uptimeMillis()
-            val doubleClick=mouseClick&&lastMouseInstance==v.id&&now-lastMouseClick<=ViewConfiguration.getDoubleTapTimeout()
-            if(mouseClick&&!doubleClick){lastMouseInstance=v.id;lastMouseClick=now}
-            else {lastMouseInstance=null;lastMouseClick=0L}
+            val doubleClick=mouseClicks.register(v.id,mouseClick,SystemClock.uptimeMillis(),ViewConfiguration.getDoubleTapTimeout().toLong())
             mouseClick=false
             if(doubleClick)listener.instanceAction(v.id,"launch")else listener.select(v.id)
         }
-        view.setOnLongClickListener{if(!busy){lastMouseInstance=null;listener.contextEdit(v.id);true}else false}
-        view.setOnContextClickListener{if(!busy){lastMouseInstance=null;listener.contextEdit(v.id);true}else false}
+        view.setOnLongClickListener{if(!busy){mouseClicks.reset();listener.contextEdit(v.id);true}else false}
+        view.setOnContextClickListener{if(!busy){mouseClicks.reset();listener.contextEdit(v.id);true}else false}
         view.setOnKeyListener{_,key,event->
             when{
                 event.action!=KeyEvent.ACTION_DOWN||event.repeatCount!=0->false

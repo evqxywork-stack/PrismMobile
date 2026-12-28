@@ -32,6 +32,17 @@ object DesktopInput {
     }
     fun hint(command: String): String = bindings.firstOrNull { it.command == command }?.hint.orEmpty()
     fun needsInstance(command: String) = command in setOf("launch","edit","copy","rename","delete","logs")
+    /** Mouse double-click tracking survives a row rebuild, but never crosses identity or touch input. */
+    class MouseClicks {
+        private var previous: String? = null
+        private var timestamp: Long = 0
+        fun reset(){previous=null;timestamp=0}
+        fun register(instance:String,mouse:Boolean,now:Long,timeout:Long):Boolean{
+            val launch=mouse&&previous==instance&&now-timestamp in 0..timeout
+            if(mouse&&!launch){previous=instance;timestamp=now}else reset()
+            return launch
+        }
+    }
     fun pointer(view: View) {
         view.pointerIcon = PointerIcon.getSystemIcon(view.context, PointerIcon.TYPE_HAND)
     }

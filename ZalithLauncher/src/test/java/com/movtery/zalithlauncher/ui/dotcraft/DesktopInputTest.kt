@@ -55,6 +55,18 @@ class DesktopInputTest {
         assertNull(DesktopInput.command(key(KeyEvent.KEYCODE_N),false))
     }
 
+    @Test fun doubleClickRequiresSameInstanceAndTwoMouseClicks(){
+        val clicks=DesktopInput.MouseClicks()
+        assertFalse(clicks.register("a",true,100,300))
+        assertFalse(clicks.register("b",true,150,300))
+        assertTrue(clicks.register("b",true,200,300))
+        assertFalse(clicks.register("b",true,250,300))
+        assertFalse(clicks.register("b",false,260,300))
+        assertFalse(clicks.register("b",true,270,300))
+        assertFalse(clicks.register("b",true,700,300))
+        assertTrue(clicks.register("b",true,750,300))
+    }
+
     @Test fun classicHomeMenusContextClickAndSplitterUseActualNativeViews(){
         val ctl=Robolectric.buildActivity(FragmentActivity::class.java)
         val a=ctl.get();a.setTheme(R.style.AppTheme);ctl.create().start().resume().visible()
