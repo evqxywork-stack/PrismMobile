@@ -75,7 +75,7 @@ class PrismResourcePreview(context:Context):LinearLayout(context){
         provider.addView(ui.text(item.platform.pName,13,ui.accent,true))
         if(ui.modern)provider.setPadding(0,ui.dp(3),0,ui.dp(3))
         details.addView(provider)
-        val count=NumberWithUnits.formatNumberWithUnit(item.downloadCount,ZHTools.isEnglish(context))
+        val count=if(ui.nova)NovaDownloadCount.format(item.downloadCount,context.resources.configuration.locales[0])else NumberWithUnits.formatNumberWithUnit(item.downloadCount,ZHTools.isEnglish(context))
         ui.line(details,ui.tr("Downloads: $count","Загрузок: $count"))
         ui.line(details,ui.tr("Updated: ","Обновлено: ")+StringUtils.formatDate(item.uploadDate,Locale.getDefault(),TimeZone.getDefault()))
         if(item is ModInfoItem)ui.line(details,item.modloaders.joinToString(", "){it.loaderName})

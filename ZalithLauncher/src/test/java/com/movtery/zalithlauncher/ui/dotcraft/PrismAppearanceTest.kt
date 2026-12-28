@@ -100,7 +100,7 @@ class PrismAppearanceTest {
             assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(activity).modern)
         }finally{PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
     }
-    @Test fun modernSettingsSectionsAndRowsUseFlatGeometry(){
+    @Test fun novaSettingsSectionsUseFramedGroupsAndDistinctControls(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val previous=PrismAppearance.get(app)
         assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
@@ -108,7 +108,7 @@ class PrismAppearanceTest {
             val ui=DesktopUi(app)
             val root=ui.col()
             val section=ui.group(root,"Graphics")
-            assertNull(root.getChildAt(0).background)
+            assertNotNull(root.getChildAt(0).background)
             val sectionWrapper=root.getChildAt(0) as ViewGroup
             assertEquals(3,sectionWrapper.childCount)
             assertEquals(ui.dp(1),sectionWrapper.getChildAt(1).layoutParams.height)
@@ -121,6 +121,12 @@ class PrismAppearanceTest {
             }
             assertEquals(android.graphics.Color.TRANSPARENT,centerColor(ui.flatRow()))
             assertEquals(DesktopUi.NOVA_SELECTED,centerColor(ui.flatRow(true)))
+            assertEquals(DesktopUi.NOVA_SELECTED,centerColor(ui.novaSelection(true,DesktopUi.NOVA_ROW,true)))
+            val picker=ui.button("Automatic ▾"){}
+            ui.settingRow(section,"Density",picker)
+            assertNotNull(picker.background)
+            assertEquals(DesktopUi.NOVA_BG,centerColor(picker.background))
+            section.removeAllViews()
             var clicked=false
             ui.choiceRow(section,"System Vulkan","",false){clicked=true}
             assertTrue(section.getChildAt(0).performClick());assertTrue(clicked)

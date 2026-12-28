@@ -19,7 +19,7 @@ import java.util.Date
  * @param iconUrl 该项目的封面链接
  * @param category 该项目的标签
  */
-open class InfoItem(
+open class InfoItem @JvmOverloads constructor(
     val classify: Classify,
     val platform: Platform,
     val projectId: String,
@@ -30,10 +30,11 @@ open class InfoItem(
     val downloadCount: Long,
     val uploadDate: Date,
     val iconUrl: String?,
-    val category: List<Category>
+    val category: List<Category>,
+    val galleryPreviewUrl: String? = null
 ) {
     fun copy() = InfoItem(
-        classify, platform, projectId, slug, author, title, description, downloadCount, uploadDate, iconUrl, category
+        classify, platform, projectId, slug, author, title, description, downloadCount, uploadDate, iconUrl, category, galleryPreviewUrl
     )
 
     override fun toString(): String {

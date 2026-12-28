@@ -127,8 +127,10 @@ class SettingsFragment:FragmentWithAnim() {
             ui.toggle(general,tr("Close launcher after startup","Закрывать лаунчер после запуска"),S.quitLauncher)
             ui.toggle(general,tr("Enable launch log","Логирование"),S.enableLogOutput)
             val updates=ui.group(columns.right,tr("Updates","Обновления"))
-            ui.settingRow(updates,tr("Version","Версия"),ui.button(tr("Prism Mobile update center","Центр обновлений Prism Mobile")){com.movtery.zalithlauncher.ui.dotcraft.PrismUpdateDialog.show(this)},210)
-            ui.line(updates,com.movtery.zalithlauncher.BuildConfig.VERSION_NAME)
+            val update=ui.button(tr("Check updates","Проверить обновления")){com.movtery.zalithlauncher.ui.dotcraft.PrismUpdateDialog.show(this)}.apply{
+                ui.buttonIcon(this,R.drawable.nova_refresh);minimumHeight=ui.dp(44);contentDescription=tr("Prism Mobile update center","Центр обновлений Prism Mobile")
+            }
+            ui.settingRow(updates,com.movtery.zalithlauncher.BuildConfig.VERSION_NAME,update,210)
             val tools=ui.group(columns.right,tr("Game tools","Игровые инструменты"))
             ui.settingAction(tools,tr("Performance, compatibility and recovery","Производительность, совместимость и восстановление")){com.movtery.zalithlauncher.ui.dotcraft.PrismReviewTools.show(this,runCatching{com.movtery.zalithlauncher.feature.version.VersionsManager.getCurrentVersion()}.getOrNull()){if(isAdded)render()}}
             return
@@ -168,7 +170,7 @@ when(subtab){
                 dialog=com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext())
                     .setTitle(tr("Interface scale","Масштаб интерфейса")).setView(control).setNegativeButton(android.R.string.cancel,null).show()
             }
-            ui.settingRow(g,tr("Interface scale","Масштаб интерфейса"),scale,160)
+            ui.settingRow(g,tr("Interface scale","Масштаб интерфейса"),scale,230)
         }else g.addView(PrismScaleControl(requireContext(),PrismUiScale.get(requireContext()),::applyScale),LinearLayout.LayoutParams(-1,-2))
         com.movtery.zalithlauncher.ui.dotcraft.PrismLayoutDensity.addControl(ui,g,{isTaskRunning()}){requireActivity().recreate()}
         if(ui.nova){
@@ -180,7 +182,8 @@ when(subtab){
                 else->"Split"
             }
             val icon=ui.button("$summary ▾"){com.movtery.zalithlauncher.ui.dotcraft.LauncherIconControl.show(ui){if(isAdded)render()}}.apply{minimumHeight=ui.dp(44)}
-            ui.settingRow(g,tr("App icon","Иконка приложения"),icon,160)
+            ui.buttonIcon(icon,R.drawable.prism_mobile_mark)
+            ui.settingRow(g,tr("App icon","Иконка приложения"),icon,230)
         }else{
             val appIcon=ui.group(b,tr("App icon","Иконка приложения"))
             com.movtery.zalithlauncher.ui.dotcraft.LauncherIconControl.add(ui,appIcon){if(isAdded)render()}

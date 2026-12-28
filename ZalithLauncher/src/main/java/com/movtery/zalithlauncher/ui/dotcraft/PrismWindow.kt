@@ -102,7 +102,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         getChildAt(0).visibility=GONE;getChildAt(1).visibility=GONE
         leftScroll.removeView(navigation);leftScroll.visibility=GONE
         val rail=NovaWorkspaceNav.Rail(ctx,route,action);workspaceRail=rail
-        panes.addView(rail,0,LayoutParams(ui.dp(164),-1))
+        panes.addView(rail,0,LayoutParams(ui.dp(172),-1))
         navigation.orientation=HORIZONTAL;navigation.setPadding(0,0,0,0)
         val strip=HorizontalScrollView(ctx).apply{
             isHorizontalScrollBarEnabled=false;isFillViewport=false
@@ -115,6 +115,10 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         heading.addView(account,LayoutParams(-2,ui.dp(44)).apply{marginStart=ui.dp(8)})
         title.textSize=20f;pageIcon.visibility=GONE
         heading.layoutParams=LayoutParams(-1,ui.dp(52))
+        ui.buttonIcon(account,R.drawable.nova_person)
+        if(android.os.Build.VERSION.SDK_INT>=29){
+            bodyScroll.verticalScrollbarThumbDrawable=ui.modernBox(DesktopUi.NOVA_EDGE,3)
+        }
         hideFooter()
     }
     fun workspaceSelected(route:String){workspaceRoute=route;workspaceRail?.select(route)}
@@ -239,7 +243,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
             if(workspaceRail!=null){
                 val narrow=w<ui.dp(590)
                 val railOnly=!narrow&&w<ui.dp(710)
-                workspaceRail?.let{it.visibility=if(narrow)GONE else VISIBLE;it.layoutParams.width=ui.dp(if(railOnly)55 else 164);it.compact(railOnly)}
+                workspaceRail?.let{it.visibility=if(narrow)GONE else VISIBLE;it.layoutParams.width=ui.dp(if(railOnly)55 else 172);it.compact(railOnly)}
                 workspaceMenu?.visibility=if(narrow)VISIBLE else GONE
                 leftScroll.visibility=GONE
                 workspaceTabs?.visibility=if(narrow&&settingsNav)GONE else VISIBLE

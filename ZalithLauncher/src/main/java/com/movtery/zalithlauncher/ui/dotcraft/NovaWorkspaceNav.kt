@@ -23,6 +23,12 @@ object NovaWorkspaceNav {
         Route("diagnostics",ui.tr("Tools","Инструменты"),R.drawable.nova_tools),
         Route("settings",ui.tr("Settings","Настройки"),R.drawable.nova_gear)
     )
+    fun section(ui:DesktopUi,id:String):String?=when(id){
+        "library"->ui.tr("PLAY","ИГРА")
+        "catalog"->ui.tr("DISCOVER","КАТАЛОГ")
+        "next_skin"->ui.tr("WORKSPACE","ИНСТРУМЕНТЫ")
+        else->null
+    }
     fun accountLabel(ui:DesktopUi)=runCatching{AccountsManager.currentAccount?.username}.getOrNull()?.takeIf{it.isNotBlank()}?:ui.tr("Accounts","Аккаунты")
     /** Use the real root controller. Switching a top-level page does not accumulate a
      * stack of sibling fragments. Editors get their own save/busy guard before leaving. */
@@ -44,10 +50,11 @@ object NovaWorkspaceNav {
         private val ui=DesktopUi(context)
         private val labels=linkedMapOf<String,TextView>()
         private val rows=linkedMapOf<String,LinearLayout>()
+        private val sectionLabels=mutableListOf<View>()
         private var compactMode:Boolean?=null
         private val brandText=ui.col()
         init{
-            orientation=VERTICAL;setBackgroundColor(ui.surface);setPadding(ui.dp(7),ui.dp(5),ui.dp(7),ui.dp(5))
+            orientation=VERTICAL;background=ui.modernBox(DesktopUi.NOVA_SURFACE,0,DesktopUi.NOVA_EDGE);setPadding(ui.dp(7),ui.dp(5),ui.dp(7),ui.dp(5))
             val brand=ui.row().apply{gravity=Gravity.CENTER_VERTICAL;setPadding(ui.dp(4),0,0,0)}
             brand.addView(ImageView(context).apply{setImageResource(R.drawable.prism_mobile_mark)},LayoutParams(ui.dp(29),ui.dp(29)))
             brandText.addView(ui.text("Prism Mobile",14,DesktopUi.TEXT,true))
@@ -58,6 +65,10 @@ object NovaWorkspaceNav {
             val scroll=ScrollView(context).apply{isVerticalScrollBarEnabled=false;addView(container,FrameLayout.LayoutParams(-1,-2))}
             addView(scroll,LayoutParams(-1,0,1f))
             routes(ui).forEach{r->
+                section(ui,r.id)?.let{section->
+                    val label=ui.text(section,10,DesktopUi.MUTED,true).apply{letterSpacing=.07f;setPadding(ui.dp(8),0,0,0)}
+                    sectionLabels.add(label);container.addView(label,LayoutParams(-1,ui.dp(21)))
+                }
                 val row=ui.row().apply{
                     gravity=Gravity.CENTER_VERTICAL;isFocusable=true;contentDescription=r.label;tooltipText=r.label
                     setPadding(ui.dp(8),0,ui.dp(5),0)
@@ -76,13 +87,15 @@ object NovaWorkspaceNav {
         }
         fun select(id:String){
             selected=id
-            rows.forEach{(key,row)->row.isSelected=key==id;row.background=ui.flatRow(key==id)
-                labels[key]?.setTextColor(if(key==id)DesktopUi.TEXT else DesktopUi.MUTED)
+            rows.forEach{(key,row)->row.isSelected=key==id;row.background=ui.novaSelection(key==id)
+                labels[key]?.setTextColor(if(key==id)DesktopUi.NOVA_TEXT else DesktopUi.NOVA_MUTED)
+                (row.getChildAt(0) as ImageView).imageTintList=android.content.res.ColorStateList.valueOf(if(key==id)ui.accent else DesktopUi.NOVA_MUTED)
             }
         }
         fun compact(value:Boolean){
             if(compactMode==value)return;compactMode=value
             brandText.visibility=if(value)GONE else VISIBLE
+            sectionLabels.forEach{it.visibility=if(value)GONE else VISIBLE}
             rows.forEach{(id,row)->labels[id]?.visibility=if(value)GONE else VISIBLE
                 row.gravity=if(value)Gravity.CENTER else Gravity.CENTER_VERTICAL
                 row.setPadding(if(value)0 else ui.dp(8),0,if(value)0 else ui.dp(5),0)

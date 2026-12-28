@@ -60,6 +60,17 @@ class ModrinthCommonUtils {
             }.getOrNull()
         }
 
+        /** Search hits already include a featured gallery and gallery URLs. No extra project calls. */
+        internal fun searchGalleryPreview(hit:JsonObject):String? {
+            fun trusted(value:com.google.gson.JsonElement?):String?=runCatching{
+                val raw=value?.takeIf{it.isJsonPrimitive&&it.asJsonPrimitive.isString}?.asString?:return@runCatching null
+                val uri=java.net.URI(raw)
+                raw.takeIf{uri.scheme=="https"&&uri.host=="cdn.modrinth.com"&&uri.userInfo==null&&uri.port in listOf(-1,443)}
+            }.getOrNull()
+            trusted(hit.get("featured_gallery"))?.let{return it}
+            return runCatching{hit.getAsJsonArray("gallery")?.firstNotNullOfOrNull{trusted(it)}}.getOrNull()
+        }
+
         internal fun getScreenshots(api: ApiHandler, projectId: String): List<ScreenshotItem> {
             searchModFromID(api, projectId)?.let { hit ->
                 val screenshotItems: MutableList<ScreenshotItem> = ArrayList()
@@ -137,6 +148,7 @@ class ModrinthCommonUtils {
                 ZHTools.getDate(hit.get("date_created").asString),
                 getIconUrl(hit),
                 getAllCategories(hit).toList(),
+                searchGalleryPreview(hit),
             )
         }
 

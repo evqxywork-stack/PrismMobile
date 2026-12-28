@@ -1,3 +1,7 @@
+# Prism Mobile 0.10.23 Beta — Nova visual refinement
+
+Revised Nova after reviewing screenshots of the Android app: grouped navigation, selected-item rails, contrasted framed settings, consistent dropdown widths, calmer secondary controls and icon-supported actions. Library rows retain direct per-instance launch and edit. Resource pages show real Modrinth gallery thumbnails when available on wide layouts; missing images never create fabricated previews. Russian compact download numbers use powers of 1000 and locale-aware formatting. Classic and Next remain selectable. Game backends are unchanged.
+
 # Prism Mobile 0.10.22 Beta — Nova workspace
 
 - Rebuilt the primary library into a full-width list with per-instance Play, Edit and context actions. The selected instance is verified before dispatch; grid mode retains a compact action dock rather than a placeholder cover pane.

@@ -104,19 +104,21 @@ object PrismResourceBrowserAppearance {
         val ui=DesktopUi(binding.root.context)
         if(!ui.nova)return {}
         val quick=binding.sortLayout.findViewById<android.view.View>(R.id.nova_quick_import)?:return {}
-        val strip=ui.row().apply{id=R.id.nova_provider_strip;gravity=android.view.Gravity.CENTER_VERTICAL}
+        val strip=ui.row().apply{id=R.id.nova_provider_strip;gravity=android.view.Gravity.CENTER_VERTICAL;background=ui.modernBox(DesktopUi.NOVA_BG,10,DesktopUi.NOVA_EDGE);setPadding(ui.dp(2),0,ui.dp(2),0)}
         val buttons=com.movtery.zalithlauncher.feature.download.enums.Platform.entries.associateWith{provider->
             ui.button(provider.pName){select(provider)}.apply{
                 contentDescription=provider.pName;setPadding(ui.dp(7),0,ui.dp(7),0)
-                strip.addView(this,android.widget.LinearLayout.LayoutParams(ui.dp(if(provider.pName=="Modrinth")87 else 98),ui.dp(40)).apply{marginEnd=ui.dp(4)})
+                val logo=ui.context.getDrawable(if(provider.pName=="Modrinth")R.drawable.ic_modrinth else R.drawable.ic_curseforge)?.mutate()?.apply{setBounds(0,0,ui.dp(14),ui.dp(14))}
+                setCompoundDrawablesRelative(logo,null,null,null);compoundDrawablePadding=ui.dp(4);textSize=12f
+                strip.addView(this,android.widget.LinearLayout.LayoutParams(ui.dp(if(provider.pName=="Modrinth")101 else 109),ui.dp(36)).apply{marginEnd=ui.dp(2)})
             }
         }
         binding.sortLayout.addView(strip,androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(-2,ui.dp(40)).apply{endToStart=quick.id;topToTop=0;bottomToBottom=0;leftMargin=ui.dp(4)})
         (binding.sortSpinner.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams).let{it.endToStart=strip.id;binding.sortSpinner.layoutParams=it}
-        fun reflow(){val show=binding.sortLayout.width>=ui.dp(590);strip.visibility=if(show)android.view.View.VISIBLE else android.view.View.GONE}
+        fun reflow(){val show=binding.sortLayout.width>=ui.dp(615);strip.visibility=if(show)android.view.View.VISIBLE else android.view.View.GONE}
         binding.sortLayout.addOnLayoutChangeListener{_,_,_,_,_,_,_,_,_->reflow()}
         strip.visibility=android.view.View.GONE
-        val refresh:()->Unit={buttons.forEach{(provider,button)->button.isSelected=provider==selected();button.background=ui.flatRow(provider==selected(),DesktopUi.NOVA_ELEVATED)}}
+        val refresh:()->Unit={buttons.forEach{(provider,button)->button.isSelected=provider==selected();button.background=ui.flatRow(provider==selected(),android.graphics.Color.TRANSPARENT);button.setTextColor(if(provider==selected())ui.accent else DesktopUi.NOVA_MUTED)}}
         refresh();return refresh
     }
     fun apply(binding:com.movtery.zalithlauncher.databinding.FragmentDownloadResourceBinding){
@@ -132,6 +134,13 @@ object PrismResourceBrowserAppearance {
         b.filterToggle.text=ui.tr("Filters","Фильтры")
         button(b.filterToggle)
         b.nameEdit.background=ui.fieldBox();b.nameEdit.setTextColor(DesktopUi.TEXT);b.nameEdit.setHintTextColor(DesktopUi.MUTED)
+        if(ui.nova){
+            b.nameEdit.typeface=android.graphics.Typeface.DEFAULT
+            val icon=ui.context.getDrawable(R.drawable.ic_search)?.mutate()?.apply{setTint(DesktopUi.NOVA_MUTED);setBounds(0,0,ui.dp(17),ui.dp(17))}
+            b.nameEdit.setCompoundDrawablesRelative(icon,null,null,null);b.nameEdit.compoundDrawablePadding=ui.dp(8)
+            ui.buttonIcon(b.filterToggle,R.drawable.nova_gear);b.filterToggle.setPadding(ui.dp(7),0,ui.dp(7),0);b.filterToggle.layoutParams=b.filterToggle.layoutParams.apply{width=ui.dp(108)}
+            if(android.os.Build.VERSION.SDK_INT>=29)b.recyclerView.verticalScrollbarThumbDrawable=ui.modernBox(DesktopUi.NOVA_EDGE,3)
+        }
         b.searchView.background=ui.commandBox(true);b.searchView.backgroundTintList=null
         b.searchView.imageTintList=android.content.res.ColorStateList.valueOf(DesktopUi.MODERN_INK)
         b.searchView.stateListAnimator=null;if(ui.nova)ui.animatePress(b.searchView)
@@ -149,9 +158,9 @@ object PrismResourceBrowserAppearance {
         b.applyBrowserFilters.layoutParams=b.applyBrowserFilters.layoutParams.apply{height=ui.dp(44)}
         if(ui.nova&&b.sortLayout.findViewById<android.view.View>(R.id.nova_quick_import)==null){
             val quick=ui.button(ui.tr("Import","Импорт")){if(b.installButton.isEnabled)b.installButton.performClick()}.apply{
-                id=R.id.nova_quick_import;contentDescription=ui.tr("Import local file","Импорт файла")
+                id=R.id.nova_quick_import;contentDescription=ui.tr("Import local file","Импорт файла");ui.buttonIcon(this,R.drawable.nova_folder)
             }
-            b.sortLayout.addView(quick,androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(ui.dp(88),ui.dp(40)).apply{
+            b.sortLayout.addView(quick,androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(ui.dp(105),ui.dp(40)).apply{
                 endToEnd=0;topToTop=0;bottomToBottom=0;marginStart=ui.dp(5)
             })
             val lp=b.sortSpinner.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
