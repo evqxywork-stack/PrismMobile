@@ -71,7 +71,8 @@ class PrismWindowsVisualTest {
             if(v is ViewGroup)for(i in 0 until v.childCount){textNode(v.getChildAt(i),text)?.let{return it}}
             return null
         }
-        assertTrue(textNode(view,"Проверить обновления")!!.performClick())
+        assertFalse(PrismAppearance.isModern(a))
+        assertTrue(textNode(view,"Центр обновлений Prism Mobile")!!.performClick())
         a.supportFragmentManager.executePendingTransactions()
         shadowOf(Looper.getMainLooper()).idle()
         val dialog=a.supportFragmentManager.findFragmentByTag(PrismUpdateDialog.TAG) as PrismUpdateDialog
