@@ -8,15 +8,15 @@ import java.nio.file.Files
 object HomePresentation {
     enum class Mode { GRID, LIST }
     enum class Sort { ORIGINAL, NAME, RECENT, PLAYTIME }
-    data class Options(val mode:Mode=Mode.GRID,val sort:Sort=Sort.ORIGINAL,val favoritesOnly:Boolean=false)
+    data class Options(val mode:Mode=Mode.GRID,val sort:Sort=Sort.ORIGINAL,val favoritesOnly:Boolean=false,val menuBar:Boolean=true,val sidebarWidthDp:Int=0)
     private fun prefs(c:Context)=c.getSharedPreferences(when(PrismAppearance.get(c)){PrismAppearance.Mode.NEXT->"prism_home_presentation_next";PrismAppearance.Mode.NOVA->"prism_home_presentation_modern";else->"prism_home_presentation"},Context.MODE_PRIVATE)
     fun read(c:Context):Options{
         val p=prefs(c)
         val defaultMode=if(PrismAppearance.get(c)==PrismAppearance.Mode.NOVA)Mode.LIST else Mode.GRID
         return Options(runCatching{Mode.valueOf(p.getString("mode",defaultMode.name)!!)}.getOrDefault(defaultMode),
-            runCatching{Sort.valueOf(p.getString("sort",if(PrismAppearance.isNova(c))"RECENT" else "ORIGINAL")!!)}.getOrDefault(Sort.ORIGINAL),p.getBoolean("favorites_only",false))
+            runCatching{Sort.valueOf(p.getString("sort",if(PrismAppearance.isNova(c))"RECENT" else "ORIGINAL")!!)}.getOrDefault(Sort.ORIGINAL),p.getBoolean("favorites_only",false),p.getBoolean("menu_bar",true),p.getInt("sidebar_width",0).coerceIn(0,320))
     }
-    fun save(c:Context,o:Options){prefs(c).edit().putString("mode",o.mode.name).putString("sort",o.sort.name).putBoolean("favorites_only",o.favoritesOnly).apply()}
+    fun save(c:Context,o:Options){prefs(c).edit().putString("mode",o.mode.name).putString("sort",o.sort.name).putBoolean("favorites_only",o.favoritesOnly).putBoolean("menu_bar",o.menuBar).putInt("sidebar_width",o.sidebarWidthDp.coerceIn(0,320)).apply()}
     private fun marker(dir:File):File?{
         val folder=File(dir,"DotCraft")
         val file=File(folder,"home-favorite-v1")

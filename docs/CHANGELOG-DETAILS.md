@@ -1,3 +1,7 @@
+# Prism Mobile 0.10.25 Beta — Classic desktop workspace
+
+Added a wide-window menu bar with real File, Instance, View, Tools and Help commands, persisted menu visibility and draggable action-pane width, keyboard accelerators, mouse double-click launch and right-click context actions, visible hover/focus feedback, keyboard table/menu navigation, and instance counts. Existing confirmation barriers and mobile controls remain in place. Nova and Next remain archived. Android desktop input guidance: https://developer.android.com/develop/ui/views/touch-and-input/input-compatibility-on-large-screens .
+
 # Prism Mobile 0.10.24 Beta — Classic only
 
 Classic is the only shipped appearance. Existing Modern, Nova and Next style files are ignored, not erased; the design picker and obsolete search entry have been removed. The archived concepts remain in the 0.10.23 and 0.10.18 release history. No game files or user settings are deleted.

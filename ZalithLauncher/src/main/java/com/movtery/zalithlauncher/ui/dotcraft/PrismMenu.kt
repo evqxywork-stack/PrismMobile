@@ -3,6 +3,8 @@ package com.movtery.zalithlauncher.ui.dotcraft
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
+import android.view.KeyEvent
+import android.widget.TextView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -26,6 +28,7 @@ class PrismMenu private constructor(
         val enabled: Boolean = true,
         val selected: Boolean = false,
         val separator: Boolean = false,
+        val shortcut: String = "",
         val action: () -> Unit
     )
     private val ui = DesktopUi(anchor.context)
@@ -34,6 +37,7 @@ class PrismMenu private constructor(
         setPadding(ui.dp(if(ui.modern)6 else 3), ui.dp(if(ui.modern)6 else 3), ui.dp(if(ui.modern)6 else 3), ui.dp(if(ui.modern)6 else 3))
     }
     private val rows = ui.col()
+    private val focusRows=mutableListOf<View>()
     private val scroller = ScrollView(anchor.context).apply {
         isFillViewport = false
         isVerticalScrollBarEnabled = true
@@ -57,8 +61,7 @@ class PrismMenu private constructor(
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(ui.dp(8), ui.dp(6), ui.dp(8), ui.dp(6))
                 minimumHeight = ui.dp(if(ui.modern)44 else if(PrismLayoutDensity.get(anchor.context)==PrismLayoutDensity.Mode.DESKTOP && ui.compact)40 else 44)
-                background = if(ui.modern)ui.flatRow(item.selected) else ui.clickBox(if(item.selected) DesktopUi.SELECT else DesktopUi.PANEL,
-                    if(item.selected) DesktopUi.SELECT else DesktopUi.PANEL)
+                background = if(ui.modern)ui.flatRow(item.selected) else DesktopInput.states(this,if(item.selected) DesktopUi.SELECT else DesktopUi.PANEL)
                 alpha = if(item.enabled) 1f else .50f
                 isFocusable = item.enabled
                 isEnabled = item.enabled
@@ -82,14 +85,32 @@ class PrismMenu private constructor(
                 isEnabled=item.enabled
             }, LinearLayout.LayoutParams(-1, -2))
             row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+            if(item.shortcut.isNotBlank())row.addView(ui.text(item.shortcut,11,DesktopUi.MUTED).apply {
+                gravity=Gravity.END or Gravity.CENTER_VERTICAL;maxLines=1
+                importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },LinearLayout.LayoutParams(-2,-2).apply{marginStart=ui.dp(12)})
             if(item.selected) row.addView(ui.text("✓", 15, ui.accent, true).apply {
                 importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 isEnabled=item.enabled
                 gravity=Gravity.CENTER
             },LinearLayout.LayoutParams(ui.dp(20),-2))
-            if(item.enabled) row.setOnClickListener {
-                dismiss()
-                item.action()
+            if(item.enabled){
+                focusRows.add(row)
+                DesktopInput.pointer(row)
+                row.setOnClickListener { dismiss(); item.action() }
+                row.setOnKeyListener{_,key,event->
+                    if(event.action!=KeyEvent.ACTION_DOWN)return@setOnKeyListener false
+                    val index=focusRows.indexOf(row)
+                    when(key){
+                        KeyEvent.KEYCODE_ESCAPE->{dismiss();true}
+                        KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_DPAD_UP,KeyEvent.KEYCODE_MOVE_HOME,KeyEvent.KEYCODE_MOVE_END->{
+                            val next=when(key){KeyEvent.KEYCODE_MOVE_HOME->0;KeyEvent.KEYCODE_MOVE_END->focusRows.lastIndex;KeyEvent.KEYCODE_DPAD_DOWN->(index+1).coerceAtMost(focusRows.lastIndex);else->(index-1).coerceAtLeast(0)}
+                            focusRows.getOrNull(next)?.requestFocus();true
+                        }
+                        KeyEvent.KEYCODE_ENTER,KeyEvent.KEYCODE_NUMPAD_ENTER->{if(event.repeatCount==0)row.performClick();true}
+                        else->false
+                    }
+                }
             }
             rows.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
@@ -131,6 +152,7 @@ class PrismMenu private constructor(
         val x=(screenRight-ui.dp(6)-width-loc[0]).coerceAtMost(0)
         anchor.setTag(R.id.prism_active_menu,this)
         popup.showAsDropDown(anchor,x,ui.dp(3),Gravity.LEFT)
+        if(!anchor.isInTouchMode)focusRows.firstOrNull()?.requestFocus()
     }
     fun dismiss(){popup.dismiss()}
     companion object {

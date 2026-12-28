@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
@@ -14,7 +15,7 @@ import com.movtery.zalithlauncher.R
 import kotlin.math.roundToInt
 
 /** Native, reusable Qt-style launcher window. All content is real Android controls; no screenshot backgrounds. */
-class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showActions:Boolean=false,close:()->Unit):LinearLayout(ctx){
+class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showActions:Boolean=false,private val close:()->Unit):LinearLayout(ctx){
     val ui=DesktopUi(ctx)
     val navigation=ui.col()
     val content=ui.col()
@@ -61,7 +62,7 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
             bar.addView(ui.button("‹"){close()}.apply{contentDescription=ui.tr("Close window","Закрыть окно");textSize=24f;setPadding(0,0,0,0)},LayoutParams(ui.dp(42),ui.dp(42)).apply{marginEnd=ui.dp(6)})
         }else bar.addView(ImageView(ctx).apply{setImageResource(R.drawable.prism_mobile_mark);scaleType=ImageView.ScaleType.FIT_CENTER},LayoutParams(ui.dp(18),ui.dp(18)))
         bar.addView(ui.text(if(ui.nova)caption.removeSuffix(" — Prism Mobile")else caption,if(ui.nova)16 else if(ui.modern)14 else 13,DesktopUi.TEXT,ui.modern).apply{gravity=if(ui.modern)Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER;if(ui.modern)setPadding(ui.dp(8),0,0,0);maxLines=1;ellipsize=TextUtils.TruncateAt.END},LayoutParams(0,-1,1f))
-        val x=ui.text("×",19).apply{gravity=Gravity.CENTER;contentDescription=ui.tr("Close window","Закрыть окно");setOnClickListener{close()}}
+        val x=ui.text("×",19).apply{gravity=Gravity.CENTER;contentDescription=ui.tr("Close window","Закрыть окно");isFocusable=true;tooltipText=contentDescription;DesktopInput.pointer(this);if(!ui.modern)background=DesktopInput.states(this,DesktopUi.TOOL);setOnClickListener{close()}}
         if(!ui.nova)bar.addView(x,LayoutParams(ui.dp(if(ui.modern)48 else 40),-1));addView(bar,LayoutParams(-1,ui.dp(if(ui.nova)48 else if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)42 else 36)))
         addView(View(ctx).apply{setBackgroundColor(if(ui.nova)ui.canvas else DesktopUi.EDGE)},LayoutParams(-1,ui.dp(1)))
         addView(tool,LayoutParams(-1,-2));tool.visibility=GONE
@@ -83,6 +84,12 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         footerScroll.setBackgroundColor(if(ui.modern)ui.surface else DesktopUi.TOOL)
         footerScroll.addView(footer,FrameLayout.LayoutParams(-2,-1))
         addView(footerScroll,LayoutParams(-1,ui.dp(if(ui.modern&&ctx.resources.configuration.screenHeightDp>=420)54 else 48)))
+    }
+    override fun dispatchKeyEvent(event:KeyEvent):Boolean{
+        if(!ui.modern&&event.action==KeyEvent.ACTION_DOWN&&event.repeatCount==0&&event.keyCode==KeyEvent.KEYCODE_ESCAPE&&event.hasNoModifiers()&&findFocus() !is EditText){
+            close();return true
+        }
+        return super.dispatchKeyEvent(event)
     }
     override fun onAttachedToWindow(){
         super.onAttachedToWindow()
@@ -173,8 +180,8 @@ class PrismWindow(val ctx:Context,caption:String,showNav:Boolean=true,showAction
         }
         val row=ui.row().apply{
             gravity=Gravity.CENTER_VERTICAL;setPadding(ui.dp(7),ui.dp(4),ui.dp(6),ui.dp(4))
-            background=if(ui.modern) ui.flatRow(selected) else ui.clickBox(if(selected)DesktopUi.SELECT else DesktopUi.TABLE,if(selected)DesktopUi.SELECT else DesktopUi.TABLE)
-            isClickable=enabled;isEnabled=enabled;isSelected=selected;contentDescription=label;tooltipText=label
+            background=if(ui.modern) ui.flatRow(selected) else DesktopInput.states(this,if(selected)DesktopUi.SELECT else DesktopUi.TABLE)
+            isClickable=enabled;isEnabled=enabled;isSelected=selected;isFocusable=enabled;contentDescription=label;tooltipText=label;if(enabled)DesktopInput.pointer(this)
             if(enabled)setOnClickListener{onClick()}
         }
         if(icon!=0)row.addView(ImageView(ctx).apply{setImageResource(ui.iconRes(icon));scaleType=ImageView.ScaleType.FIT_CENTER;alpha=if(enabled)1f else .45f},LayoutParams(ui.dp(22),ui.dp(22)))
@@ -359,7 +366,7 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
         view.isSelected = index == selected
         if(ui.modern){
             view.background=ui.flatRow(index==selected,if(index%2==0)DesktopUi.MODERN_BG else DesktopUi.MODERN_SURFACE)
-        }else view.setBackgroundColor(if (index == selected) DesktopUi.SELECT else if (index % 2 == 0) DesktopUi.TABLE else DesktopUi.ALT)
+        }else view.background=DesktopInput.states(view,if(index==selected)DesktopUi.SELECT else if(index%2==0)DesktopUi.TABLE else DesktopUi.ALT)
     }
     private fun choose(index: Int) {
         val old = selected
@@ -397,7 +404,23 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
             val r=ui.row().apply{
                 gravity=Gravity.CENTER_VERTICAL;isFocusable=true
                 contentDescription=row.cells.joinToString(" ");tooltipText=contentDescription
+                DesktopInput.pointer(this)
                 setOnClickListener{choose(i)}
+                if(!ui.modern)setOnKeyListener{_,key,event->
+                    if(event.action!=KeyEvent.ACTION_DOWN||!event.hasNoModifiers())return@setOnKeyListener false
+                    when(key){
+                        KeyEvent.KEYCODE_DPAD_UP,KeyEvent.KEYCODE_DPAD_DOWN,KeyEvent.KEYCODE_MOVE_HOME,KeyEvent.KEYCODE_MOVE_END->{
+                            val keys=renderedRows.keys.sorted()
+                            val pos=keys.indexOf(i)
+                            val next=when(key){KeyEvent.KEYCODE_MOVE_HOME->0;KeyEvent.KEYCODE_MOVE_END->keys.lastIndex;KeyEvent.KEYCODE_DPAD_DOWN->(pos+1).coerceAtMost(keys.lastIndex);else->(pos-1).coerceAtLeast(0)}
+                            keys.getOrNull(next)?.let{index->choose(index);renderedRows[index]?.requestFocus()}
+                            true
+                        }
+                        KeyEvent.KEYCODE_ENTER,KeyEvent.KEYCODE_NUMPAD_ENTER->{if(event.repeatCount==0)choose(i);true}
+                        else->false
+                    }
+                }
+
             }
             paintSelection(r,i);renderedRows[i]=r
             if(ui.modern&&compactList){
@@ -437,6 +460,13 @@ class PrismTable(ctx:Context,val columns:List<String>,private val weights:List<F
             if(query.isNotBlank())empty.addView(ui.button(ui.tr("Clear filter","Сбросить фильтр")){filter.setText("")},LayoutParams(-2,ui.dp(if(ui.modern)44 else 36)).apply{topMargin=ui.dp(6)})
             list.addView(empty,LayoutParams(-1,-2))
         }
+    }
+    override fun dispatchKeyEvent(event:KeyEvent):Boolean{
+        if(!ui.modern&&filterRow.visibility==VISIBLE&&DesktopInput.command(event,findFocus() is EditText)=="find"){
+            filter.requestFocus()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
     override fun onMeasure(wSpec:Int,hSpec:Int){
         if(ui.modern){

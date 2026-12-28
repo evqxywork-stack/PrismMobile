@@ -132,6 +132,7 @@ class DesktopUi(val context: Context) {
             addState(intArrayOf(-android.R.attr.state_enabled),box(TABLE,EDGE,1))
             addState(intArrayOf(android.R.attr.state_pressed),box(SELECT,BLUE,1))
             addState(intArrayOf(android.R.attr.state_focused),box(HEADER,BLUE,1))
+            addState(intArrayOf(android.R.attr.state_hovered),box(Color.rgb(51,55,59),if(primary)BLUE else MUTED,1))
             addState(intArrayOf(),box(HEADER,if(primary)BLUE else EDGE,1))
         }
     }
@@ -162,7 +163,7 @@ class DesktopUi(val context: Context) {
     fun button(value:String, primary:Boolean=false, action:()->Unit) = AppCompatButton(context).apply {
         if(modern)setTag(com.movtery.zalithlauncher.R.id.prism_native_widget,true)
         isAllCaps=false; text=value; setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled),intArrayOf()),intArrayOf(MUTED,if(modern&&primary)MODERN_INK else TEXT)));textSize=13f;typeface=if(nova&&primary)boldface else regular;includeFontPadding=false;minHeight=0;minimumHeight=0;minWidth=0;minimumWidth=0;
-        gravity=Gravity.CENTER;maxLines=if(nova)4 else 3;ellipsize=TextUtils.TruncateAt.END;setPadding(dp(if(nova)14 else 10),dp(4),dp(if(nova)14 else 10),dp(4));backgroundTintList=null;stateListAnimator=null;elevation=0f;background=commandBox(primary);if(nova)animatePress(this);setOnClickListener{action()}
+        gravity=Gravity.CENTER;maxLines=if(nova)4 else 3;ellipsize=TextUtils.TruncateAt.END;setPadding(dp(if(nova)14 else 10),dp(4),dp(if(nova)14 else 10),dp(4));backgroundTintList=null;stateListAnimator=null;elevation=0f;background=commandBox(primary);if(nova)animatePress(this);if(!modern)DesktopInput.pointer(this);setOnClickListener{action()}
     }
     /** Short native feedback, respects global Android animation settings and never changes hit bounds. */
     fun animatePress(view:View){

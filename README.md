@@ -27,7 +27,7 @@ Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/Z
 
 ## Interface
 
-Classic is the only active interface. Adjust scale, layout density and the app icon in **Settings → Launcher → Interface**. The former Nova and Prism Next concepts are archived in the source history.
+Classic is the only active interface. Wide windows have a desktop menu bar, a draggable instance-action pane, and familiar keyboard shortcuts and mouse context actions. Touch uses the existing controls. The menu bar and pane width can be adjusted under **View**. Adjust scale, layout density and the app icon in **Settings → Launcher → Interface**. The former Nova and Prism Next concepts are archived in the source history.
 
 ## Download and install
 
@@ -45,7 +45,7 @@ The release APK uses a separate signing identity. Do not expect your self-built 
 
 ## Status
 
-**0.10.24 Beta**: Classic is restored for every installation, including upgrades from Nova and Prism Next. Previous appearance settings and concept source history are retained. Game tools, skin editor, instance data and Android settings remain available. Device-specific game and recording behavior still requires physical-device testing.
+**0.10.25 Beta**: Classic desktop interaction, menus, resizeable action pane, keyboard navigation and mouse actions. Game backends are unchanged. Physical keyboard, mouse and gameplay behavior require device testing.
 
 [Detailed changelog](docs/CHANGELOG-DETAILS.md) · [Russian changelog](docs/CHANGELOG-RU.txt)
 

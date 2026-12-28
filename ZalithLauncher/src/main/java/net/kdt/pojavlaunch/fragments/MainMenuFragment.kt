@@ -23,6 +23,7 @@ import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.activity.SplashActivity
 import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
+import com.movtery.zalithlauncher.ui.dotcraft.DesktopInput
 import com.movtery.zalithlauncher.ui.dotcraft.DotCraftPlaytime
 import com.movtery.zalithlauncher.ui.dotcraft.HomePresentation
 import com.movtery.zalithlauncher.ui.dotcraft.InstanceIconCache
@@ -163,7 +164,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         activeMenu=PrismMenu.show(view.menuAnchor(anchor),title,options)
     }
     private fun item(label:String,icon:Int,description:String="",enabled:Boolean=true,separator:Boolean=false,selected:Boolean=false,action:()->Unit)
-        =PrismMenu.Item(label,icon,description,enabled,selected,separator,action)
+        =PrismMenu.Item(label,icon,description,enabled,selected,separator,action=action)
     override fun contextEdit(id:String){
         if(isTaskRunning()){toast(tr("Wait for the current task","Дождитесь окончания операции"));return}
         select(id)
@@ -174,6 +175,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
                 item(tr("Launch","Играть"),R.drawable.dc_prism_launch,tr("Start this instance","Запустить сборку")){action("launch")},
                 item(tr("Edit","Редактировать"),R.drawable.dc_prism_instance_settings,tr("Versions, mods and settings","Версии, моды и настройки")){action("edit")},
                 item(if(HomePresentation.favorite(chosen!!.getVersionPath()))tr("Remove from favorites","Убрать из избранного")else tr("Add to favorites","В избранное"),R.drawable.dc_prism_status_good){action("favorite")},
+                item(tr("Rename","Переименовать"),R.drawable.dc_prism_rename){action("rename")},
                 item(tr("Change group","Сменить группу"),R.drawable.dc_prism_tag){action("group")},
                 item(tr("Folder","Папка"),R.drawable.dc_prism_viewfolder){action("folder")},
                 item(tr("Logs","Логи"),R.drawable.dc_prism_log){action("logs")},
@@ -186,12 +188,21 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         }
     }
     override fun action(id:String){if(!isAdded)return;val v=chosen;when(id){
-        "add"->open(VersionSelectorFragment::class.java,VersionSelectorFragment.TAG)
+        "add"->if(!isTaskRunning())open(VersionSelectorFragment::class.java,VersionSelectorFragment.TAG)
+        "menu_file","menu_instance","menu_tools"->desktopMenu(id)
+        "menu_help"->helpMenu("menu_help")
+        "menu_view"->viewOptions("menu_view")
+        "find"->home?.showSearch()
+        "refresh"->if(!isTaskRunning()&&VersionsManager.canRefresh())VersionsManager.refresh("ClassicDesktop")
+        "rename"->if(v!=null&&!isTaskRunning())VersionsManager.openRenameDialog(requireActivity(),v)
+        "open_files"->openFolder(File(PathManager.DIR_GAME_HOME))
+
         "folders"->folders()
         "view"->viewOptions()
         "clear_filters"->{updatePresentation(HomePresentation.read(requireContext()).copy(favoritesOnly=false))}
         "settings"->open(SettingsFragment::class.java,SettingsFragment.TAG)
         "accounts"->accountsMenu()
+        "manage_accounts"->if(!isTaskRunning())open(AccountFragment::class.java,AccountFragment.TAG)
         "help"->helpMenu()
         "catalog"->open(DownloadFragment::class.java,DownloadFragment.TAG)
         "resourcepacks"->open(DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",2)})
@@ -251,13 +262,50 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "delete"->if(v!=null&&!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Delete instance?","Удалить сборку?" )).setMessage(v.getVersionName()+"\n"+tr("This removes its files, including its isolated worlds.","Будут удалены файлы сборки, включая изолированные миры.")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->FileDeletionHandler(requireActivity(),listOf(v.getVersionPath()),Task.runTask{VersionsManager.refresh("DotCraftDelete")}.ended(TaskExecutors.getAndroidUI()){if(isAdded)refresh()}).start()}.show()
         "shortcut"->if(v!=null)createShortcut(v)
     }}
+    override fun sidebarWidthChanged(widthDp:Int){
+        if(isAdded)HomePresentation.save(requireContext(),HomePresentation.read(requireContext()).copy(sidebarWidthDp=widthDp))
+    }
     private fun updatePresentation(options:HomePresentation.Options){
         HomePresentation.save(requireContext(),options)
         home?.setPresentation(options)
     }
-    private fun viewOptions(){
+    private fun desktopMenu(id:String){
+        val hasInstance=chosen!=null&&!isTaskRunning()
+        val ready=!isTaskRunning()
+        fun command(en:String,ru:String,res:Int,actionId:String,enabled:Boolean=true,separator:Boolean=false)=
+            PrismMenu.Item(tr(en,ru),res,enabled=enabled,separator=separator,shortcut=DesktopInput.hint(actionId)){action(actionId)}
+        val (title,options)=when(id){
+            "menu_file"->tr("File","Файл") to listOf(
+                command("Add instance","Добавить сборку",R.drawable.dc_prism_new,"add",ready),
+                command("Launcher folder","Папка лаунчера",R.drawable.dc_prism_viewfolder,"open_files"),
+                command("Refresh instances","Обновить список сборок",R.drawable.dc_prism_refresh,"refresh",ready),
+                command("Settings","Настройки",R.drawable.dc_prism_settings,"settings",ready,true),
+                command("Quit","Выход",R.drawable.dc_prism_status_bad,"close",ready,true))
+            "menu_instance"->tr("Instance","Сборка") to listOf(
+                command("Launch","Играть",R.drawable.dc_prism_launch,"launch",hasInstance),
+                command("Edit","Редактировать",R.drawable.dc_prism_instance_settings,"edit",hasInstance),
+                command("Rename","Переименовать",R.drawable.dc_prism_rename,"rename",hasInstance),
+                command("Copy","Копировать",R.drawable.dc_prism_copy,"copy",hasInstance),
+                command("Change group","Сменить группу",R.drawable.dc_prism_tag,"group",hasInstance),
+                command("Folder","Папка",R.drawable.dc_prism_viewfolder,"folder",hasInstance,true),
+                command("Logs","Логи",R.drawable.dc_prism_log,"logs",hasInstance),
+                command("Export","Экспорт",R.drawable.dc_prism_export,"export_options",hasInstance),
+                command("Create shortcut","Создать ярлык",R.drawable.dc_prism_shortcut,"shortcut",hasInstance),
+                command("Delete","Удалить",R.drawable.dc_prism_delete,"delete",hasInstance,true))
+            else->tr("Tools","Инструменты") to listOf(
+                command("Mods and modpacks","Моды и модпаки",R.drawable.dc_prism_centralmods,"catalog",ready),
+                command("Resource packs","Ресурспаки",R.drawable.dc_prism_resourcepacks,"resourcepacks",ready),
+                command("Shaders","Шейдеры",R.drawable.dc_prism_shaderpacks,"shaders",ready),
+                command("Skin Studio","Студия скинов",R.drawable.dc_prism_accounts,"next_skin",ready,true),
+                command("Diagnostics and performance","Диагностика и производительность",R.drawable.dc_prism_log,"diagnostics",ready),
+                command("Recordings and screenshots","Записи и скриншоты",R.drawable.dc_prism_screenshots,"media",ready),
+                command("Manage accounts","Аккаунты",R.drawable.dc_prism_accounts,"manage_accounts",ready,true))
+        }
+        menu(id,title,options)
+    }
+    private fun viewOptions(anchor:String="view"){
         val o=HomePresentation.read(requireContext())
-        menu("view",tr("View and sort","Отображение и сортировка"),listOf(
+        menu(anchor,tr("View and sort","Отображение и сортировка"),listOf(
             item(tr("Grid","Сетка"),R.drawable.dc_prism_minecraft,selected=o.mode==HomePresentation.Mode.GRID){updatePresentation(o.copy(mode=HomePresentation.Mode.GRID))},
             item(tr("List","Список"),R.drawable.dc_prism_notes,selected=o.mode==HomePresentation.Mode.LIST){updatePresentation(o.copy(mode=HomePresentation.Mode.LIST))},
             item(tr("Original order","Исходный порядок"),R.drawable.dc_prism_tag,separator=true,selected=o.sort==HomePresentation.Sort.ORIGINAL){updatePresentation(o.copy(sort=HomePresentation.Sort.ORIGINAL))},
@@ -267,7 +315,9 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(tr("Favorites only","Только избранные"),R.drawable.dc_prism_status_good,separator=true,selected=o.favoritesOnly){updatePresentation(o.copy(favoritesOnly=!o.favoritesOnly))},
             item(tr("Find instances","Поиск сборок"),R.drawable.dc_prism_minecraft){home?.showSearch()},
             item(tr("Expand groups","Развернуть группы"),R.drawable.dc_prism_viewfolder){home?.setGroupsExpanded(true)},
-            item(tr("Collapse groups","Свернуть группы"),R.drawable.dc_prism_viewfolder){home?.setGroupsExpanded(false)}
+            item(tr("Collapse groups","Свернуть группы"),R.drawable.dc_prism_viewfolder){home?.setGroupsExpanded(false)},
+            item(tr("Menu bar (wide windows)","Строка меню (широкие окна)"),R.drawable.dc_prism_settings,separator=true,selected=o.menuBar){updatePresentation(o.copy(menuBar=!o.menuBar))},
+            item(tr("Reset action pane width","Сбросить ширину панели сборки"),R.drawable.dc_prism_refresh,enabled=o.sidebarWidthDp>0){updatePresentation(o.copy(sidebarWidthDp=0))}
         )+if(PrismAppearance.supportsCovers(requireContext()))listOf(
             item(tr("Workspace background","Фон рабочего экрана"),R.drawable.dc_prism_screenshots,separator=true){nextBackdropMenu()},
             item(tr("Change instance cover","Изменить обложку сборки"),R.drawable.dc_prism_screenshots,enabled=chosen!=null&&!isTaskRunning()){nextCoverMenu()}
@@ -315,8 +365,8 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         list+=item(tr("Manage accounts","Управление аккаунтами"),R.drawable.dc_prism_accounts,tr("Add, refresh or remove an account","Добавить, обновить или удалить аккаунт"),separator=list.isNotEmpty()){open(AccountFragment::class.java,AccountFragment.TAG)}
         menu("accounts",tr("Accounts","Аккаунты"),list)
     }
-    private fun helpMenu(){
-        menu("help",tr("Help and tools","Справка и инструменты"),listOf(
+    private fun helpMenu(anchor:String="help"){
+        menu(anchor,tr("Help and tools","Справка и инструменты"),listOf(
             item(tr("Find instances","Поиск сборок"),R.drawable.dc_prism_minecraft,tr("Filter the instance list","Фильтр списка сборок")){home?.showSearch()},
             item(tr("Game tools","Игровые инструменты"),R.drawable.dc_prism_instance_settings,tr("Performance, compatibility, modpacks and recovery","Производительность, совместимость, модпаки и восстановление"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismReviewTools.show(this,chosen){refresh()}},
             item(tr("Downloads and modpacks","Загрузки и модпаки"),R.drawable.dc_prism_centralmods,tr("Modrinth, CurseForge and resources","Modrinth, CurseForge и ресурсы")){open(DownloadFragment::class.java,DownloadFragment.TAG)},
@@ -368,7 +418,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(label,icons.getOrElse(i){R.drawable.dc_prism_viewfolder},separator=i==3,action=action)
         })
     }
-    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.24 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Classic Prism-inspired interface. Game tools and Android settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Классический интерфейс в стиле Prism. Игровые инструменты и настройки Android сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.25 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Classic Prism-inspired interface. Game tools and Android settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Классический интерфейс в стиле Prism. Игровые инструменты и настройки Android сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun toast(msg:String)=Toast.makeText(requireContext(),msg,Toast.LENGTH_SHORT).show()
     private fun open(cls:Class<out androidx.fragment.app.Fragment>,tag:String,b:Bundle?=null){ZHTools.swapFragmentWithAnim(this,cls,tag,b)}
 }
