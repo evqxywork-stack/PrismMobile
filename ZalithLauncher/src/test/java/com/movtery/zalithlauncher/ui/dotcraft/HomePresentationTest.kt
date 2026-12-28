@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomePresentationTest {
     @org.junit.Before fun classicFixture(){
-        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
     }
 
     private fun find(v:View,f:(View)->Boolean):View?{

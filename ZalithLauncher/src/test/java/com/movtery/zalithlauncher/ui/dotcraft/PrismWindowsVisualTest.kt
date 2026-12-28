@@ -313,7 +313,7 @@ class PrismWindowsVisualTest {
 
     @Test fun novaTopLevelNavigationReturnsToRootWithoutSiblingBackStack(){
         val a=setup(960,435,"ru")
-        val previous=PrismAppearance.get(a);PrismAppearance.save(a,PrismAppearance.Mode.NOVA)
+        val previous=PrismAppearance.get(a);PrismAppearance.previewForTest(a,PrismAppearance.Mode.NOVA)
         try{
             a.setContentView(FrameLayout(a).apply{id=R.id.container_fragment})
             val fm=a.supportFragmentManager
@@ -331,11 +331,11 @@ class PrismWindowsVisualTest {
             assertTrue(find(view,"Играть")!!.performClick());fm.executePendingTransactions()
             assertSame(main,fm.findFragmentById(R.id.container_fragment))
             assertEquals(1,fm.backStackEntryCount)
-        }finally{PrismAppearance.save(a,previous)}
+        }finally{PrismAppearance.previewForTest(a,previous)}
     }
 
     @Test fun controlManagerRussianUsesRealLayoutsSearchAndActions() {
-        assertTrue(PrismAppearance.save(ApplicationProvider.getApplicationContext<Application>(),PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(ApplicationProvider.getApplicationContext<Application>(),PrismAppearance.Mode.CLASSIC))
         val a=setup(960,435,"ru")
         val dir=File(PathManager.DIR_CTRLMAP_PATH).apply{mkdirs()}
         val first=File(dir,"alpha.json")
@@ -439,7 +439,7 @@ class PrismWindowsVisualTest {
     private fun checkVersionCellTouch(w:Int,h:Int,suffix:String,modern:Boolean=false) {
         val a=setup(w,h,"ru")
         val previousAppearance=PrismAppearance.get(a)
-        assertTrue(PrismAppearance.save(a,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(a,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC))
         a.findViewById<View>(1234).id=R.id.container_fragment
         val bus=org.greenrobot.eventbus.EventBus.getDefault()
         val previous=bus.getStickyEvent(com.movtery.zalithlauncher.event.sticky.MinecraftVersionValueEvent::class.java)
@@ -524,7 +524,7 @@ class PrismWindowsVisualTest {
             if(f.isAdded)manager.beginTransaction().remove(f).commitNow()
             bus.removeStickyEvent(com.movtery.zalithlauncher.event.sticky.MinecraftVersionValueEvent::class.java)
             previous?.let{bus.postSticky(it)}
-            PrismAppearance.save(a,previousAppearance)
+            PrismAppearance.previewForTest(a,previousAppearance)
         }
     }
 

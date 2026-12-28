@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismDesktopWidgetTest {
     @org.junit.Before fun classicFixture(){
-        assertTrue(PrismAppearance.save(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>(),PrismAppearance.Mode.CLASSIC))
     }
 
     private val ui by lazy{DesktopUi(ContextThemeWrapper(ApplicationProvider.getApplicationContext<Application>(),R.style.AppTheme))}

@@ -1,3 +1,7 @@
+# Prism Mobile 0.10.24 Beta — Classic only
+
+Classic is the only shipped appearance. Existing Modern, Nova and Next style files are ignored, not erased; the design picker and obsolete search entry have been removed. The archived concepts remain in the 0.10.23 and 0.10.18 release history. No game files or user settings are deleted.
+
 # Prism Mobile 0.10.23 Beta — Nova visual refinement
 
 Revised Nova after reviewing screenshots of the Android app: grouped navigation, selected-item rails, contrasted framed settings, consistent dropdown widths, calmer secondary controls and icon-supported actions. Library rows retain direct per-instance launch and edit. Resource pages show real Modrinth gallery thumbnails when available on wide layouts; missing images never create fabricated previews. Russian compact download numbers use powers of 1000 and locale-aware formatting. Classic and Next remain selectable. Game backends are unchanged.

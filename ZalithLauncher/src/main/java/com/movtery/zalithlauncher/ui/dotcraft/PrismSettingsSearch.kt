@@ -36,7 +36,6 @@ object PrismSettingsSearch {
         e(0,0,"CurseForge","CurseForge","api key ключ модпаки"),
         e(0,0,"Number of concurrent tasks","Одновременные загрузки","download threads потоки скорость"),
         e(0,0,"Download source","Источник загрузок","mirror зеркало"),
-        e(0,1,"Interface design","Дизайн интерфейса","theme modern classic современный классический тема оформление стиль"),
         e(0,1,"Launcher interface scale","Масштаб интерфейса","ui scale размер интерфейса dpi zoom", "User Interface","Интерфейс"),
         e(0,1,"App icon","Иконка приложения","logo значок логотип"),
         e(0,1,"Animations","Анимации","transition"),

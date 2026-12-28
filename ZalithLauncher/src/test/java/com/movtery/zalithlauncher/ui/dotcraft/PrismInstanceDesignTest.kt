@@ -106,7 +106,7 @@ class PrismInstanceDesignTest {
         org.robolectric.RuntimeEnvironment.setQualifiers(if(portrait)"ru-w360dp-h720dp-port-mdpi" else "ru-w960dp-h435dp-land-mdpi")
         val app=init();val v=source(app)
         val oldAppearance=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(app,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC))
         val prefix=if(modern)"prism-modern-" else "prism-"
         val ctl=Robolectric.buildActivity(FragmentActivity::class.java)
         val host=ctl.get();host.setTheme(R.style.AppTheme);ctl.create().start().resume().visible()
@@ -174,7 +174,7 @@ class PrismInstanceDesignTest {
             registry.clear();registry.addAll(old);gameField.set(VersionsManager,oldGame)
             ctl.pause().stop().destroy()
             File(v.getVersionsFolder()).deleteRecursively()
-            PrismAppearance.save(app,oldAppearance)
+            PrismAppearance.previewForTest(app,oldAppearance)
         }
     }
     @Test fun realSelectiveCloneNeverOverwritesAndTemplateSkipsWorlds(){

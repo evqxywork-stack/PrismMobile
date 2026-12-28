@@ -50,7 +50,7 @@ class PrismModernLibraryTest {
         app.applicationInfo.nativeLibraryDir=app.cacheDir.absolutePath
         PathManager.initContextConstants(app)
         File(PathManager.DIR_ACCOUNT_NEW).mkdirs();File(PathManager.DIR_MULTIRT_HOME).mkdirs()
-        Settings.refreshSettings();assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+        Settings.refreshSettings();assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA))
         return app
     }
     private fun host()=Robolectric.buildActivity(FragmentActivity::class.java).apply{
@@ -115,7 +115,7 @@ class PrismModernLibraryTest {
             screenshot(view,360,720,"prism-modern-files-portrait-ru.png")
             assertNull(text(view,"Навигация"));assertNotNull(text(view,"Ещё ▾"))
         }finally{
-            ctl.pause().stop().destroy();path.deleteRecursively();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)
+            ctl.pause().stop().destroy();path.deleteRecursively();PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)
         }
     }
 
@@ -138,7 +138,7 @@ class PrismModernLibraryTest {
             assertNotNull(text(dialog.window!!.decorView,"PvP"))
             dialog.dismiss()
         }finally{
-            ctl.pause().stop().destroy();preset.delete();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)
+            ctl.pause().stop().destroy();preset.delete();PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)
         }
     }
 
@@ -166,7 +166,7 @@ class PrismModernLibraryTest {
             assertNotNull(text(window,"Ещё ▾"))
             manager.dismissNow()
         }finally{
-            ctl.pause().stop().destroy();dir.deleteRecursively();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)
+            ctl.pause().stop().destroy();dir.deleteRecursively();PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)
         }
     }
 
@@ -189,7 +189,7 @@ class PrismModernLibraryTest {
             screenshot(root,960,435,"prism-modern-accounts-ru.png")
         }finally{
             ctl.pause().stop().destroy();File(PathManager.DIR_ACCOUNT_NEW,first.uniqueUUID).delete();File(PathManager.DIR_ACCOUNT_NEW,second.uniqueUUID).delete()
-            AccountsManager.reload();AllSettings.currentAccount.reset();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)
+            AccountsManager.reload();AllSettings.currentAccount.reset();PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)
         }
     }
 }

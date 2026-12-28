@@ -68,7 +68,7 @@ class SkinStudioViewTest{
         val controller=Robolectric.buildActivity(Activity::class.java).setup()
         val activity=controller.get();activity.setTheme(R.style.AppTheme)
         val old=PrismAppearance.get(activity)
-        PrismAppearance.save(activity,PrismAppearance.Mode.NOVA)
+        PrismAppearance.previewForTest(activity,PrismAppearance.Mode.NOVA)
         try{
             val state=SkinEditState();val view=SkinStudioView(activity,SkinDocument(SkinLayout.blank(state.model)),state,callbacks())
             activity.setContentView(view)
@@ -90,7 +90,7 @@ class SkinStudioViewTest{
             assertTrue(view.pixels.width>100)
             assertTrue(find(view,"Ластик")!!.performClick())
             assertNotNull(find(view,"Экспорт PNG"))
-        }finally{PrismAppearance.save(activity,old);controller.pause().stop().destroy()}
+        }finally{PrismAppearance.previewForTest(activity,old);controller.pause().stop().destroy()}
     }
     @Test fun realNativeCanvasesPaintPixelsAndRotateAndPaintOnModel(){
         val controller=Robolectric.buildActivity(Activity::class.java).setup()

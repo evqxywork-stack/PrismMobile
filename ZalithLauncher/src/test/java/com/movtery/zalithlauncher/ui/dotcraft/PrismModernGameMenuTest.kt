@@ -76,12 +76,12 @@ class PrismModernGameMenuTest {
         app.applicationInfo.nativeLibraryDir=app.cacheDir.absolutePath
         PathManager.initContextConstants(app);Settings.refreshSettings()
         val previous=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+        assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA))
         val ctl=Robolectric.buildActivity(AppCompatActivity::class.java);val host=ctl.get();host.setTheme(R.style.AppTheme)
         ctl.create().start().resume().visible()
         ContextExecutor.setActivity(host)
         try{block(host)}
-        finally{PrismAppearance.save(app,previous);ctl.pause().stop().destroy()}
+        finally{PrismAppearance.previewForTest(app,previous);ctl.pause().stop().destroy()}
     }
 
     @Test fun sixRealGamePagesReflowBetweenRailAndMobileTabsWithoutLosingCallbacks()=withModern{activity->
@@ -134,7 +134,7 @@ class PrismModernGameMenuTest {
         capture(root,"prism-modern-game-overlay-port-ru.png")
         tap(root,find(root){it.contentDescription=="Закрыть настройки"}!!)
         assertEquals(1,close)
-        assertTrue(PrismAppearance.save(activity,PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(activity,PrismAppearance.Mode.CLASSIC))
         assertEquals(PrismGameMenu.drawerWidth(720,true),PrismGameMenu.drawerWidth(activity,720,true))
     }
 

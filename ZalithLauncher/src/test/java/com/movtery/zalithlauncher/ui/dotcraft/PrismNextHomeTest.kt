@@ -41,24 +41,24 @@ class PrismNextHomeTest{
         try{
             val next=old.copy(accent=PrismNextPreferences.Accent.MINT,backdrop=PrismNextPreferences.Backdrop.SLATE,navigation=PrismNextPreferences.Navigation.ICONS,transparency=30,imageDim=80,compact=true,motion=false)
             assertTrue(PrismNextPreferences.save(app,next));assertEquals(next,PrismNextPreferences.get(app))
-            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NEXT))
+            assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NEXT))
             val ui=DesktopUi(app);assertTrue(ui.modern);assertTrue(ui.next)
             assertEquals(next.accent.color,ui.accent)
             assertEquals(next.backdrop.color,ui.canvas)
             val bmp=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888)
             val background=ui.commandBox(true);background.state=intArrayOf(android.R.attr.state_enabled);background.setBounds(0,0,100,40);background.draw(Canvas(bmp))
             assertEquals(next.accent.color,bmp.getPixel(50,20));bmp.recycle()
-            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+            assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA))
             assertFalse(DesktopUi(app).next);assertEquals(DesktopUi.NOVA_ACCENT,DesktopUi(app).accent)
-            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(app).modern)
-        }finally{PrismNextPreferences.save(app,old);PrismAppearance.save(app,mode)}
+            assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(app).modern)
+        }finally{PrismNextPreferences.save(app,old);PrismAppearance.previewForTest(app,mode)}
     }
     @Test fun dashboardAndInstancesRemainReachableAcrossScreenSizes(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val mode=PrismAppearance.get(app);val settings=PrismNextPreferences.get(app)
         val ctl=Robolectric.buildActivity(Activity::class.java);val host=ctl.get();host.setTheme(R.style.AppTheme)
         try{
-            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NEXT))
+            assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NEXT))
             assertTrue(PrismNextPreferences.save(app,PrismNextPreferences.Options(covers=false,motion=false)))
             ctl.create().start().resume().visible()
             val calls=mutableListOf<String>()
@@ -85,6 +85,6 @@ class PrismNextHomeTest{
             assertTrue(toggle.performClick());measure(home,360,720);assertFalse(monitor.isShown)
             assertTrue(find(home){it.contentDescription=="Vanilla 26.4.1"}!!.isShown)
             assertTrue(home.menuAnchor("add").performClick());assertEquals("add",calls.last())
-        }finally{ctl.pause().stop().destroy();PrismNextPreferences.save(app,settings);PrismAppearance.save(app,mode)}
+        }finally{ctl.pause().stop().destroy();PrismNextPreferences.save(app,settings);PrismAppearance.previewForTest(app,mode)}
     }
 }

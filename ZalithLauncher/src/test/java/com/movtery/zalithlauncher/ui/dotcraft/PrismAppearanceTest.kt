@@ -55,55 +55,58 @@ class PrismAppearanceTest {
         ContextExecutor.setActivity(a);Tools.currentDisplayMetrics=a.resources.displayMetrics
         return ctl
     }
-    @Test fun legacyStylesMigrateWithoutRemovingClassicOrNextPreferences(){
+    @Test fun freshAndPersistedRetiredStylesUseClassicWithoutDestroyingConceptPreferences(){
         val app=ApplicationProvider.getApplicationContext<Application>()
-        val old=File(app.filesDir,"prism-ui-style-v1");val current=File(app.filesDir,"prism-ui-style-v2")
-        val previous=PrismAppearance.get(app)
-        try{
-            current.delete();old.writeText("MODERN");assertEquals(PrismAppearance.Mode.NOVA,PrismAppearance.get(app))
-            old.writeText("NEXT");assertEquals(PrismAppearance.Mode.NOVA,PrismAppearance.get(app))
-            old.writeText("CLASSIC");assertEquals(PrismAppearance.Mode.CLASSIC,PrismAppearance.get(app))
-            assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NEXT))
-            assertEquals(PrismAppearance.Mode.NEXT,PrismAppearance.get(app))
-            assertTrue(PrismAppearance.Mode.entries.none{it.name=="MODERN"})
-        }finally{old.delete();PrismAppearance.save(app,previous)}
+        val old=File(app.filesDir,"prism-ui-style-v1")
+        val current=File(app.filesDir,"prism-ui-style-v2")
+        val next=File(app.filesDir,"prism-next-options-v1.json")
+        val original=listOf(old,current,next).associateWith{if(it.exists())it.readBytes()else null}
+        PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)
+        try {
+            old.delete();current.delete()
+            assertEquals(PrismAppearance.Mode.CLASSIC,PrismAppearance.get(app))
+            next.writeText("{\"accent\":\"MINT\"}")
+            for (legacy in listOf("MODERN","NOVA","NEXT","CLASSIC","invalid")) {
+                old.writeText(legacy);current.delete()
+                assertEquals(PrismAppearance.Mode.CLASSIC,PrismAppearance.get(app))
+                for (stored in listOf("NOVA","NEXT","CLASSIC","invalid")) {
+                    current.writeText(stored)
+                    assertEquals(PrismAppearance.Mode.CLASSIC,PrismAppearance.get(app))
+                    assertFalse(PrismAppearance.isModern(app))
+                    assertFalse(PrismAppearance.isNova(app))
+                    assertFalse(PrismAppearance.isNext(app))
+                    assertFalse(PrismAppearance.supportsCovers(app))
+                    assertEquals(stored,current.readText())
+                }
+                assertEquals(legacy,old.readText())
+            }
+            assertEquals("{\"accent\":\"MINT\"}",next.readText())
+        } finally {
+            original.forEach { (file,bytes) -> if(bytes==null)file.delete()else file.writeBytes(bytes) }
+        }
     }
-    @Test fun classicDefaultAndPersistedModernSwitchKeepActualCommands(){
-        val a=ApplicationProvider.getApplicationContext<Application>()
-        val file=File(a.filesDir,"prism-ui-style-v1")
-        File(a.filesDir,"prism-ui-style-v2").delete();file.delete()
-        assertEquals(PrismAppearance.Mode.NOVA,PrismAppearance.get(a))
-        assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC))
+
+    @Test fun classicRealSettingsHaveNoThemePickerAndKeepScaleAndIcon(){
+        val app=ApplicationProvider.getApplicationContext<Application>()
+        PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)
         val ctl=host();val activity=ctl.get()
         try {
-            val ui=DesktopUi(activity);assertFalse(ui.modern)
-            val root=ui.col();activity.setContentView(root)
-            var switched=0
-            PrismAppearance.add(ui,root,{false}){switched++}
-            val picker=find(root){it.contentDescription=="Дизайн интерфейса"}!!
-            render("prism-classic-appearance-switch.png",root,480,250)
-            picker.performClick();shadowOf(Looper.getMainLooper()).idle()
-            val menu=PrismMenu.active(picker)!!
-            val option=find(menu.contentView){it.contentDescription=="Nova / Split"}!!
-            assertTrue(option.performClick())
-            assertEquals(1,switched);assertTrue(PrismAppearance.isModern(a))
-            val modern=DesktopUi(activity);assertTrue(modern.modern)
-            val action=modern.button("Запустить",true){}
-            assertEquals(DesktopUi.MODERN_INK,action.currentTextColor)
-            val drawable=action.background;drawable.state=intArrayOf(android.R.attr.state_enabled)
-            drawable.setBounds(0,0,100,40)
-            val b=Bitmap.createBitmap(100,40,Bitmap.Config.ARGB_8888);drawable.draw(Canvas(b))
-            assertEquals(DesktopUi.NOVA_ACCENT,b.getPixel(50,20))
-            assertEquals(0,b.getPixel(0,0) ushr 24)
-            assertEquals(0,b.getPixel(2,2) ushr 24)
-            assertEquals(DesktopUi.NOVA_TEXT,modern.text("Text").currentTextColor)
-            assertTrue(PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC));assertFalse(DesktopUi(activity).modern)
-        }finally{PrismAppearance.save(a,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
+            val frame=FrameLayout(activity).apply{id=1234};activity.setContentView(frame)
+            val fragment=SettingsFragment().apply{arguments=Bundle().apply{putInt("dotcraft_settings_page",0);putInt("dotcraft_settings_subtab",1)}}
+            activity.supportFragmentManager.beginTransaction().add(frame.id,fragment).commitNow()
+            val root=fragment.requireView() as PrismWindow
+            assertFalse(root.ui.modern)
+            render("prism-classic-only-settings.png",root,960,435)
+            assertNull(find(root){it.contentDescription=="Дизайн интерфейса" || (it is TextView && it.text.toString().contains("Nova / Split"))})
+            assertNotNull(find(root){it is PrismScaleControl})
+            assertNotNull(find(root){it is TextView && it.text.toString()=="Иконка приложения"})
+            assertTrue(PrismSettingsSearch.entries.none{it.en=="Interface design"})
+        }finally{ctl.pause().stop().destroy()}
     }
     @Test fun novaSettingsSectionsUseFramedGroupsAndDistinctControls(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val previous=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+        assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA))
         try{
             val ui=DesktopUi(app)
             val root=ui.col()
@@ -130,11 +133,11 @@ class PrismAppearanceTest {
             var clicked=false
             ui.choiceRow(section,"System Vulkan","",false){clicked=true}
             assertTrue(section.getChildAt(0).performClick());assertTrue(clicked)
-        }finally{PrismAppearance.save(app,previous)}
+        }finally{PrismAppearance.previewForTest(app,previous)}
     }
     @Test fun realRussianSettingsUseModernNavigationAndDialog(){
         val app=ApplicationProvider.getApplicationContext<Application>()
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+        assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA))
         val ctl=host();val a=ctl.get()
         try {
             val frame=FrameLayout(a).apply{id=1234};a.setContentView(frame)
@@ -143,7 +146,7 @@ class PrismAppearanceTest {
             val root=f.requireView() as PrismWindow
             assertTrue(root.ui.modern)
             render("prism-modern-settings-wide-ru.png",root,960,435)
-            assertNotNull(find(root){it.contentDescription=="Дизайн интерфейса"})
+            assertNull(find(root){it.contentDescription=="Дизайн интерфейса"})
             val graphics=find(root){it.contentDescription=="Графика"}!!
             assertTrue(graphics.performClick())
             render("prism-modern-settings-graphics-ru.png",root,960,435)
@@ -155,6 +158,6 @@ class PrismAppearanceTest {
             val confirm=modal.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
             assertEquals(DesktopUi.MODERN_INK,confirm.currentTextColor)
             assertTrue(confirm.performClick());shadowOf(Looper.getMainLooper()).idle();assertTrue(confirmed)
-        }finally{PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
+        }finally{PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC);ctl.pause().stop().destroy()}
     }
 }

@@ -11,13 +11,13 @@
   <p><a href="https://github.com/evqxywork-stack/PrismMobile/releases">Download APK</a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/evqxywork-stack/PrismMobile/issues">Report an issue</a></p>
 </div>
 
-Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) and the PojavLauncher ecosystem. It brings a desktop-inspired instance manager and a selectable modern UI to Android, with tools tailored to playing Minecraft Java on mobile devices.
+Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/ZalithLauncher) and the PojavLauncher ecosystem. It brings a classic desktop-inspired instance manager and interface to Android, with tools tailored to playing Minecraft Java on mobile devices.
 
 ## Features
 
 | | |
 | --- | --- |
-| **Nova / Split, Classic and Next** | Default blue-graphite Nova with rounded mobile controls, optional Classic and personalized Next workspace; adaptive UI scale, instance search, groups and favorites. |
+| **Classic interface** | Desktop-inspired panels, adaptive UI scale, instance search, groups and favorites. |
 | **Instance management** | Separate instances, mod loaders, Modrinth modpack import, mod/resource/shader management and backups. |
 | **Graphics and performance** | Custom resolution and stretch mode, rendering profiles, runtime and GPU driver selection, FPS/RAM monitoring and an optional adaptive GL resolution mode. |
 | **Gameplay capture** | Game-only recording with internal audio on compatible Android devices, selectable codec and bitrate, up to 120 FPS where supported, and short instant replays. |
@@ -27,7 +27,7 @@ Prism Mobile is based on [Zalith Launcher 1](https://github.com/ZalithLauncher/Z
 
 ## Interface
 
-Switch between layouts in **Settings → Launcher → Interface → Interface design**. The classic design is available by default.
+Classic is the only active interface. Adjust scale, layout density and the app icon in **Settings → Launcher → Interface**. The former Nova and Prism Next concepts are archived in the source history.
 
 ## Download and install
 
@@ -45,7 +45,7 @@ The release APK uses a separate signing identity. Do not expect your self-built 
 
 ## Status
 
-**0.10.19 Beta**: Nova / Split is the new default interface, replacing Modern with a graphite and silver visual system, original line navigation icons, adaptive library and selected-instance detail, native portrait navigation, consistent settings, catalog, dialogs and game controls. Classic and the optional personalized Next workspace remain available. Existing local covers and last screenshots are reused; no demo screenshots are shipped. Device-specific game and recording behavior still requires physical-device testing.
+**0.10.24 Beta**: Classic is restored for every installation, including upgrades from Nova and Prism Next. Previous appearance settings and concept source history are retained. Game tools, skin editor, instance data and Android settings remain available. Device-specific game and recording behavior still requires physical-device testing.
 
 [Detailed changelog](docs/CHANGELOG-DETAILS.md) · [Russian changelog](docs/CHANGELOG-RU.txt)
 

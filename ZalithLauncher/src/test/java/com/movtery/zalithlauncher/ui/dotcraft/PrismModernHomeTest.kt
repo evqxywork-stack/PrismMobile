@@ -59,7 +59,7 @@ class PrismModernHomeTest {
     @Test fun modernSidebarListSearchAndActionsWorkAcrossLandscapePortrait(){
         val app=ApplicationProvider.getApplicationContext<Application>()
         val oldAppearance=PrismAppearance.get(app)
-        assertTrue(PrismAppearance.save(app,PrismAppearance.Mode.NOVA))
+        assertTrue(PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA))
         val ctl=Robolectric.buildActivity(Activity::class.java)
         val host=ctl.get();host.setTheme(R.style.AppTheme);ctl.create().start().resume().visible()
         try{
@@ -109,6 +109,6 @@ class PrismModernHomeTest {
             capture(home,"prism-modern-home-ru-grid.png")
             tap(home,find(home,"Fabric 1.21.11")!!);assertEquals("fabric",selections.last())
             home.setBusy(true);measure(home,960,435);assertFalse(home.menuAnchor("launch").isEnabled)
-        }finally{ctl.pause().stop().destroy();assertTrue(PrismAppearance.save(app,oldAppearance))}
+        }finally{ctl.pause().stop().destroy();assertTrue(PrismAppearance.previewForTest(app,oldAppearance))}
     }
 }

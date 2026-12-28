@@ -68,7 +68,7 @@ class PrismModernBrowserTest {
         val app=ApplicationProvider.getApplicationContext<Application>()
         ContextExecutor.setApplication(app);app.applicationInfo.nativeLibraryDir=app.cacheDir.absolutePath
         PathManager.initContextConstants(app);Settings.refreshSettings()
-        PrismAppearance.save(app,PrismAppearance.Mode.NOVA)
+        PrismAppearance.previewForTest(app,PrismAppearance.Mode.NOVA)
         val ctl=Robolectric.buildActivity(FragmentActivity::class.java)
         val a=ctl.get();a.setTheme(R.style.AppTheme);ctl.create().start().resume().visible()
         ContextExecutor.setActivity(a);Tools.currentDisplayMetrics=a.resources.displayMetrics
@@ -136,6 +136,6 @@ class PrismModernBrowserTest {
             preview.showEmpty();layout(window,360,720)
             assertEquals(View.GONE,b.operateLayout.visibility)
             assertTrue(b.downloadLayout.height>uiDp(a, 300))
-        }finally{ctl.pause().stop().destroy();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)}
+        }finally{ctl.pause().stop().destroy();PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)}
     }
 }

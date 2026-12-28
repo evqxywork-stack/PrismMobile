@@ -155,7 +155,6 @@ when(subtab){
 
     private fun renderAppearance(b:LinearLayout){
         val g=ui.group(b,tr("User Interface","Интерфейс"))
-        com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance.add(ui,g,{isTaskRunning()||net.kdt.pojavlaunch.services.GameService.isActive()}){requireActivity().recreate()}
         fun applyScale(percent:Int){
             if(isTaskRunning())Toast.makeText(requireContext(),tr("Wait for the current task before changing scale.","Дождитесь окончания операции перед изменением масштаба."),Toast.LENGTH_SHORT).show()
             else if(PrismUiScale.save(requireContext(),percent))requireActivity().recreate()

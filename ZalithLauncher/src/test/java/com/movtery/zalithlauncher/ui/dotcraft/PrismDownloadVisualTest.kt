@@ -81,7 +81,7 @@ class PrismDownloadVisualTest {
         PathManager.initContextConstants(app)
         File(PathManager.DIR_ACCOUNT_NEW).mkdirs();File(PathManager.DIR_MULTIRT_HOME).mkdirs()
         Settings.refreshSettings()
-        PrismAppearance.save(app,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC)
+        PrismAppearance.previewForTest(app,if(modern)PrismAppearance.Mode.NOVA else PrismAppearance.Mode.CLASSIC)
         val ctl=Robolectric.buildActivity(FragmentActivity::class.java)
         val activity=ctl.get();activity.setTheme(R.style.AppTheme)
         ctl.create().start().resume().visible()
@@ -127,7 +127,7 @@ class PrismDownloadVisualTest {
             assertNotNull(dialog);assertTrue(dialog.isShowing);dialog.dismiss()
             label(view,"Назад")!!.performClick()
             waitFor(view,960,435,"1.21.1")
-        }finally{ctl.pause().stop().destroy();PrismAppearance.save(app,PrismAppearance.Mode.CLASSIC)}
+        }finally{ctl.pause().stop().destroy();PrismAppearance.previewForTest(app,PrismAppearance.Mode.CLASSIC)}
     }
 
     private class Fixture(private val versions:List<VersionItem>):AbstractPlatformHelper(ApiHandler("https://example.invalid")){

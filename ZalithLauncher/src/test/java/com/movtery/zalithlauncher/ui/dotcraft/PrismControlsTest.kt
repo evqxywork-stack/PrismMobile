@@ -52,7 +52,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PrismControlsTest {
     @org.junit.Before fun classicFixture(){
-        assertTrue(PrismAppearance.save(ApplicationProvider.getApplicationContext<Application>(),PrismAppearance.Mode.CLASSIC))
+        assertTrue(PrismAppearance.previewForTest(ApplicationProvider.getApplicationContext<Application>(),PrismAppearance.Mode.CLASSIC))
     }
 
     private fun init():Application {

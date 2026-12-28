@@ -213,7 +213,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(tr("Source code","Исходный код"),R.drawable.dc_prism_about){action("source")}))
 
         "next_skin"->if(!isTaskRunning())open(SkinStudioFragment::class.java,SkinStudioFragment.TAG)
-        "next_cover"->if(!isTaskRunning())nextCoverMenu()
+        "next_cover"->if(PrismAppearance.supportsCovers(requireContext())&&!isTaskRunning())nextCoverMenu()
         "minimize"->requireActivity().moveTaskToBack(true)
         "maximize"->{systemBars=!systemBars;val a=requireActivity();if(systemBars){a.window.decorView.setOnSystemUiVisibilityChangeListener(null);a.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);a.window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_VISIBLE}else{Tools.setFullscreen(a)}}
         "close"->com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Quit Prism Mobile?","Закрыть Prism Mobile?" )).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->requireActivity().finish()}.show()
@@ -368,7 +368,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(label,icons.getOrElse(i){R.drawable.dc_prism_viewfolder},separator=i==3,action=action)
         })
     }
-    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.23 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Interface designs: Nova / Split, Classic and Prism Next. Switch in Launcher → User Interface. All game tools and settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Дизайны интерфейса: Nova / Split, Classic и Prism Next. Переключение: Лаунчер → Интерфейс. Все инструменты и настройки сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.24 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Classic Prism-inspired interface. Game tools and Android settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Классический интерфейс в стиле Prism. Игровые инструменты и настройки Android сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun toast(msg:String)=Toast.makeText(requireContext(),msg,Toast.LENGTH_SHORT).show()
     private fun open(cls:Class<out androidx.fragment.app.Fragment>,tag:String,b:Bundle?=null){ZHTools.swapFragmentWithAnim(this,cls,tag,b)}
 }
