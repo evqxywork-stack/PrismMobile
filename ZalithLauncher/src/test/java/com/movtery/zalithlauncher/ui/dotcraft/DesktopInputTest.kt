@@ -92,6 +92,16 @@ class DesktopInputTest {
             assertTrue(tile.performClick());assertTrue(tile.performClick())
             assertEquals("select:one",calls.last())
             assertFalse("Touch must not launch",calls.contains("launch"))
+            // Ctrl+F must focus the actual field, and Delete must edit it, not delete the instance.
+            assertTrue(home.dispatchKeyEvent(key(KeyEvent.KEYCODE_F,KeyEvent.META_CTRL_ON)))
+            val search=find(home){it is EditText} as EditText
+            assertTrue(search.hasFocus())
+            search.setText("Vanilla");search.setSelection(0,search.length())
+            home.dispatchKeyEvent(key(KeyEvent.KEYCODE_FORWARD_DEL))
+            assertFalse(calls.contains("delete"))
+            assertTrue(home.dispatchKeyEvent(key(KeyEvent.KEYCODE_ESCAPE)))
+            assertFalse(search.isShown)
+            assertTrue(find(home){it.contentDescription=="Vanilla"}!!.hasFocus())
 
             val splitter=find(home){it.contentDescription=="Изменить ширину панели сборки"}!!
             assertTrue(splitter.isShown)
@@ -108,7 +118,11 @@ class DesktopInputTest {
             home.setPresentation(HomePresentation.Options(menuBar=false))
             layout(home);assertSame(home,home.menuAnchor("menu_file"))
             home.setPresentation(HomePresentation.Options())
-            layout(home,360,720);assertFalse(splitter.isShown)
+            // The attached test Activity is landscape; measure an explicit portrait viewport
+            // without idling the Activity's landscape layout pass afterward.
+            home.measure(View.MeasureSpec.makeMeasureSpec(360,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(720,View.MeasureSpec.EXACTLY))
+            home.layout(0,0,360,720)
+            assertEquals(View.GONE,splitter.visibility)
         }finally{ctl.pause().stop().destroy()}
     }
 
@@ -160,8 +174,9 @@ class DesktopInputTest {
             val field=find(table){it is EditText} as EditText;field.setText("Al")
             layout(window)
             val first=find(table){it.contentDescription=="Alpha"}!!
-            first.requestFocus()
-            assertTrue(first.dispatchKeyEvent(key(KeyEvent.KEYCODE_DPAD_DOWN)));assertEquals(2,selected)
+            // A physical keyboard leaves touch mode before dispatching navigation keys.
+            assertTrue(first.requestFocusFromTouch());assertTrue(first.hasFocus())
+            assertTrue(window.dispatchKeyEvent(key(KeyEvent.KEYCODE_DPAD_DOWN)));assertEquals(2,selected)
             assertTrue(window.dispatchKeyEvent(key(KeyEvent.KEYCODE_ESCAPE)));assertTrue(closed)
         }finally{ctl.pause().stop().destroy()}
     }

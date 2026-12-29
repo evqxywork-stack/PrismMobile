@@ -719,9 +719,14 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
         }
         view.setOnClickListener {
             if(busy)return@setOnClickListener
+            val restoreFocus=mouseClick||view.hasFocus()
             val doubleClick=mouseClicks.register(v.id,mouseClick,SystemClock.uptimeMillis(),ViewConfiguration.getDoubleTapTimeout().toLong())
             mouseClick=false
-            if(doubleClick)listener.instanceAction(v.id,"launch")else listener.select(v.id)
+            if(doubleClick)listener.instanceAction(v.id,"launch")else {
+                listener.select(v.id)
+                // Selection may rebuild the entire tile grid; restore desktop focus to its new row.
+                if(restoreFocus)cards[v.id]?.requestFocusFromTouch()
+            }
         }
         view.setOnLongClickListener{if(!busy){mouseClicks.reset();listener.contextEdit(v.id);true}else false}
         view.setOnContextClickListener{if(!busy){mouseClicks.reset();listener.contextEdit(v.id);true}else false}
@@ -756,6 +761,11 @@ class PrismHomeView(context: Context, private val listener: Listener, private va
     override fun dispatchKeyEvent(event:KeyEvent):Boolean{
         if(!modern){
             val focused=findFocus()
+            if(event.keyCode==KeyEvent.KEYCODE_ESCAPE&&event.action==KeyEvent.ACTION_DOWN&&event.repeatCount==0&&event.hasNoModifiers()&&searchBar.visibility==VISIBLE){
+                hideSearch()
+                selected?.let{cards[it]?.requestFocusFromTouch()}
+                return true
+            }
             val command=DesktopInput.command(event,focused is EditText)
             if(command!=null){
                 if(command=="find"){showSearch();return true}

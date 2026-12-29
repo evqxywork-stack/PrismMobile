@@ -212,8 +212,12 @@ class PrismNativeMobileUiTest {
         }
         val toolbar=find(home){it is android.widget.HorizontalScrollView} as android.widget.HorizontalScrollView
         assertTrue("all toolbar controls fit without clipping",toolbar.getChildAt(0).width<=toolbar.width)
-        val help=find(home){it.contentDescription=="Справка"}!!
+        // The new menu bar also contains Help; check the original toolbar action specifically.
+        val help=home.menuAnchor("help")
+        assertEquals("Справка",help.contentDescription)
         assertTrue(help.performClick());assertEquals("help",actions.last())
+        val menuHelp=find(home){it.contentDescription=="Справка"&&it!==help}!!
+        assertTrue(menuHelp.performClick());assertEquals("menu_help",actions.last())
         val add=find(home){it.contentDescription=="Добавить сборку"}!!
         assertTrue(add.performClick());assertEquals("add",actions.last())
         val edit=find(home){it.contentDescription=="Редактировать"}!!
