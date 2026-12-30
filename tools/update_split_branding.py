@@ -4,7 +4,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
-RES = ROOT / "ZalithLauncher/src/main/res"
+RES = ROOT / "app/src/main/res"
 BRAND = ROOT / "docs/branding"
 SOURCE = ET.parse(BRAND / "02-split-silver.svg").getroot()
 PATHS = [(i.attrib["fill"], i.attrib["d"]) for i in SOURCE if i.tag.endswith("path")]
@@ -47,7 +47,7 @@ for name in ("mdpi","hdpi","xhdpi","xxhdpi","xxxhdpi"):
 bar=Image.new("RGBA",(800,170)); d=ImageDraw.Draw(bar)
 logo=mark.resize((144,144),Image.Resampling.LANCZOS)
 bar.alpha_composite(logo,(18,13))
-font=ImageFont.truetype(str(ROOT/"ZalithLauncher/src/main/assets/prism-fonts/NotoSans-Bold.ttf"),71)
+font=ImageFont.truetype(str(ROOT/"app/src/main/assets/prism-fonts/NotoSans-Bold.ttf"),71)
 d.text((178,85),"Prism Mobile",font=font,fill="#EEF0F2",anchor="lm")
 bar.save(RES/"drawable/app_name_title.png")
 # Put the launcher-mask rendition in the repository header; preserve original SVG source.

@@ -50,8 +50,8 @@ jobs:
           ./gradlew --no-daemon jre_lwjgl3glfw:build
       - name: Build and verify ARM64
         run: |
-          ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process ZalithLauncher:assembleDebug ZalithLauncher:testDebugUnitTest ZalithLauncher:lintVitalDebug -Darch=arm64 -Dprism.onDemandRuntimes=true
-          apk="$(find ZalithLauncher/build/outputs/apk/debug -name '*.apk' -print -quit)"
+          ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process app:assembleDebug app:testDebugUnitTest app:lintVitalDebug -Darch=arm64 -Dprism.onDemandRuntimes=true
+          apk="$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
           python3 tools/verify-full-apk.py "$apk"
       - name: Upload developer-signed APK and test results
         if: always()
@@ -59,6 +59,6 @@ jobs:
         with:
           name: development-arm64
           path: |
-            ZalithLauncher/build/outputs/apk/debug/*.apk
-            ZalithLauncher/build/test-results/testDebugUnitTest/
-            ZalithLauncher/build/reports/lint-results-debug.html
+            app/build/outputs/apk/debug/*.apk
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.html

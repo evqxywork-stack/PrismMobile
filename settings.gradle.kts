@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PrismMobile"
 include(":jre_lwjgl3glfw")
-include(":ZalithLauncher")
+include(":app")

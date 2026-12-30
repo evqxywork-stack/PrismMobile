@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 testdir=$(cd "$(dirname "$0")" && pwd)
-jni=$(cd "$1/ZalithLauncher/src/main/jni" && pwd)
+jni=$(cd "$1/app/src/main/jni" && pwd)
 JAVA_HOME=${JAVA_HOME:?Set JAVA_HOME to JDK17}
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT

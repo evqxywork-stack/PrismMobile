@@ -21,10 +21,10 @@ export PRISM_MOBILE_DEBUG_KEYSTORE="$HOME/prism-mobile-dev.keystore"
 chmod +x gradlew
 ./gradlew --no-daemon jre_lwjgl3glfw:build
 ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
-  ZalithLauncher:assembleDebug -Darch=arm64 -Dprism.onDemandRuntimes=true
+  app:assembleDebug -Darch=arm64 -Dprism.onDemandRuntimes=true
 ```
 
-The packaged release configuration produces a standalone ARM64 APK with Java 8/21 and renderers; Java 17/25 are available on demand. The runtime flag keeps the same supported Java and graphics features; Java 17/25 are installed on demand. The old environment variable and Gradle flag remain accepted as compatibility aliases. The output is under `ZalithLauncher/build/outputs/apk/debug/`.
+The packaged release configuration produces a standalone ARM64 APK with Java 8/21 and renderers; Java 17/25 are available on demand. The runtime flag keeps the same supported Java and graphics features; Java 17/25 are installed on demand. The old environment variable and Gradle flag remain accepted as compatibility aliases. The output is under `app/build/outputs/apk/debug/`.
 
 Do not distribute your keystore or use it for production signing. This locally signed build has a different signature from the distributed beta release. Android will not install it as an update to an APK with a different signature.
 
@@ -33,7 +33,7 @@ Do not distribute your keystore or use it for production signing. This locally s
 ```sh
 mkdir -p ../visual-qa
 ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
-  ZalithLauncher:testDebugUnitTest ZalithLauncher:lintVitalDebug \
+  app:testDebugUnitTest app:lintVitalDebug \
   -Darch=arm64 -Dprism.onDemandRuntimes=true
 ```
 

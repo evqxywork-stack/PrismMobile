@@ -1,6 +1,6 @@
 # Repository layout and compatibility
 
-- `ZalithLauncher/` contains the Android application (Java, Kotlin, layouts, native bridges and embedded runtime assets).
+- `app/` contains the Android application (Java, Kotlin, layouts, native bridges and embedded runtime assets).
   - `src/main/java/com/movtery/zalithlauncher/ui/prism/`: Prism Mobile UI.
   - `src/main/java/com/movtery/zalithlauncher/feature/`: launcher features and services.
   - `src/main/jni/` and `src/main/jniLibs/`: native bridge code and bundled native libraries.

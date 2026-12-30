@@ -26,7 +26,7 @@ class ModernLwjglTest {
     @Test fun shippedManifestsHaveCoherentNativeAndJavaComponents() {
         for (version in listOf("3.4.1", "3.4.3")) {
             val relative = "src/main/assets/components/lwjgl-modern/$version/manifest.json"
-            val file = listOf(File(relative), File("ZalithLauncher/$relative")).first { it.isFile }
+            val file = listOf(File(relative), File("app/$relative")).first { it.isFile }
             val manifest = ModernLwjgl.parseManifest(file.readText(), version)
             val paths = manifest.files.orEmpty().map { it.path } +
                 manifest.archives.orEmpty().flatMap { archive -> archive.files.orEmpty().map { it.path } }

@@ -6,9 +6,9 @@ local.properties
 *.iml
 .vscode/
 /curseforge_key.txt
-/ZalithLauncher/.cxx/
-/ZalithLauncher/src/main/assets/components/lwjgl3/
-/ZalithLauncher/release/
+/app/.cxx/
+/app/src/main/assets/components/lwjgl3/
+/app/release/
 
 # Private signing and local configuration
 *.jks
