@@ -103,13 +103,14 @@ object RendererPluginManager {
                 val pojavEnvString = metaData.getString("pojavEnv") ?: return
                 val nativeLibraryDir = info.nativeLibraryDir
                 val renderer = rendererString.split(":")
+                if (renderer.size < 3 || renderer[1].isBlank() || renderer[2].isBlank()) return
 
                 var rendererId: String = renderer[0]
                 val envList = mutableMapOf<String, String>()
                 val dlopenList = mutableListOf<String>()
                 pojavEnvString.split(":").forEach { envString ->
                     if (envString.contains("=")) {
-                        val stringList = envString.split("=")
+                        val stringList = envString.split("=", limit = 2)
                         val key = stringList[0]
                         val value = stringList[1]
                         when (key) {
@@ -209,9 +210,13 @@ object RendererPluginManager {
         return true
     }
 
-    private fun String.progressEglName(libPath: String): String =
-        if (startsWith("/")) "$libPath$this"
-        else this
+    private fun String.progressEglName(libPath: String): String {
+        // Keep system libEGL.so as a name; for a native plugin resolve the
+        // installed file to an absolute path, avoiding Android loader search ambiguity.
+        val candidate = File(libPath, trimStart('/'))
+        return if (candidate.isFile && candidate.canonicalFile.parentFile == File(libPath).canonicalFile)
+            candidate.absolutePath else this
+    }
 
     private fun readLocalRendererPluginConfig(configFile: File): String {
         return FileInputStream(configFile).use { fileInputStream ->

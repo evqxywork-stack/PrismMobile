@@ -101,7 +101,7 @@ object GraphicsCheck {
         )
     }
 
-    private fun probeGles():String? {
+    internal fun probeGles():String? {
         val display=EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         if(display==EGL14.EGL_NO_DISPLAY || !EGL14.eglInitialize(display,null,0,null,0))return null
         var context:EGLContext=EGL14.EGL_NO_CONTEXT

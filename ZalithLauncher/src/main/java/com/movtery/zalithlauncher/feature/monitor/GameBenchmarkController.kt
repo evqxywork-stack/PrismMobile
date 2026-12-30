@@ -144,6 +144,7 @@ class GameBenchmarkController(
             append(tr("Terrain visible: user-confirmed","Блоки видны: подтверждено пользователем")+"\n")
             append(tr("Observation source","Источник измерений")+": "+source+"\n\n")
             append(tr("Observed FPS","Наблюдаемая частота FPS")+": "+fmt(result.observedFps)+"\n")
+            result.lowOnePercentFps?.let { append(tr("1% low (slowest frames)","1% low (медленные кадры)")+": "+fmt(it)+" FPS\n") }
             append(tr("Median interval","Медианный интервал")+": "+fmt(result.medianMs)+" ms\n")
             append(tr("95th percentile interval","95-й процентиль интервала")+": "+fmt(result.p95Ms)+" ms\n")
             append(tr("Frames / intervals","Кадры / интервалы")+": ${result.frames} / ${result.intervals} (60 s)\n\n")

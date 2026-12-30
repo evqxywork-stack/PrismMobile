@@ -141,6 +141,7 @@ class LaunchGame {
                 Renderers.setCurrentRenderer(activity, AllSettings.renderer.getValue())
             }
 
+            com.movtery.zalithlauncher.feature.graphics.GpuEnginePolicy.prepare(activity, version, minecraftVersion.getGameDir())
             ModernGraphicsPolicy.prepare(activity, version, minecraftVersion.getGameDir())
 
             var account = AccountsManager.currentAccount!!

@@ -12,7 +12,8 @@ class BenchmarkRun(private val context: Context, private val startedAt: Long) {
     data class Result(
         val source: FrameTelemetry.Source, val frames: Int, val intervals: Int,
         val observedFps: Double, val medianMs: Double, val p95Ms: Double,
-        val context: Context
+        val context: Context,
+        val lowOnePercentFps: Double? = null
     )
     enum class Reason { CONDITIONS_CHANGED, SOURCE_CHANGED, UNAVAILABLE, INCOMPLETE, INSUFFICIENT }
     sealed class State {
@@ -87,8 +88,12 @@ class BenchmarkRun(private val context: Context, private val startedAt: Long) {
         val middle = count / 2
         val median = if (count % 2 == 0) (intervals[middle - 1] / 2.0 + intervals[middle] / 2.0) else intervals[middle].toDouble()
         val p95 = intervals[(ceil(count * 0.95).toInt() - 1).coerceIn(0, count - 1)]
+        // 1% low: reciprocal of the mean of the slowest ceil(1%) frame intervals.
+        val slowCount = ceil(count * 0.01).toInt().coerceAtLeast(1)
+        val slowMeanNs = intervals.subList(count - slowCount, count).average()
+        val low = (1e9 / slowMeanNs).takeIf { it.isFinite() && it > 0 }
         return State.Completed(Result(sample.source, frames, count, frames * 1e9 / RUN_NS,
-            median / 1e6, p95 / 1e6, context)).also { state = it }
+            median / 1e6, p95 / 1e6, context, low)).also { state = it }
     }
 
     companion object {

@@ -193,7 +193,6 @@ int pojavInitOpenGL() {
     if (!strcmp(renderer, "vulkan_zink"))
     {
         pojav_environ->config_renderer = RENDERER_VK_ZINK;
-        load_vulkan();
         setenv("GALLIUM_DRIVER", "zink", 1);
         set_osm_bridge_tbl();
     }

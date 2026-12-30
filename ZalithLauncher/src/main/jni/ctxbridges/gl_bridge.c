@@ -56,8 +56,22 @@ static void gl4esi_get_display_dimensions(int* width, int* height) {
 }
 
 gl_render_window_t* gl_init_context(gl_render_window_t *share) {
-    gl_render_window_t* bundle = malloc(sizeof(gl_render_window_t));
-    memset(bundle, 0, sizeof(gl_render_window_t));
+    gl_render_window_t* bundle = calloc(1, sizeof(gl_render_window_t));
+    if (!bundle) return NULL;
+    const char *renderer = getenv("POJAV_RENDERER");
+    const bool desktop = renderer && !strncmp(renderer, "opengles3_desktopgl", 19);
+    const char *gles = getenv("LIBGL_ES");
+    long libgl_es = gles ? strtol(gles, NULL, 0) : 2;
+    if (libgl_es < 2 || libgl_es > 3) libgl_es = 2;
+    // Kopper's EGL is a desktop OpenGL implementation. Requesting the ES2
+    // renderable bit selects a different API and can fail or route via the wrong
+    // driver. Keep each API's EGL context/config paired.
+    EGLenum api = desktop ? EGL_OPENGL_API : EGL_OPENGL_ES_API;
+    if (eglBindAPI_p(api) != EGL_TRUE) {
+        __android_log_print(ANDROID_LOG_ERROR, g_LogTag, "eglBindAPI failed: %04x", eglGetError_p());
+        free(bundle);
+        return NULL;
+    }
     EGLint egl_attributes[] = { EGL_BLUE_SIZE, 8,
                     EGL_GREEN_SIZE, 8,
                     EGL_RED_SIZE, 8,
@@ -66,7 +80,7 @@ gl_render_window_t* gl_init_context(gl_render_window_t *share) {
                     EGL_SURFACE_TYPE,
                     EGL_WINDOW_BIT|EGL_PBUFFER_BIT,
                     EGL_RENDERABLE_TYPE,
-                    EGL_OPENGL_ES2_BIT,
+                    desktop ? EGL_OPENGL_BIT : (libgl_es == 3 ? EGL_OPENGL_ES3_BIT : EGL_OPENGL_ES2_BIT),
                     EGL_NONE
                     };
     EGLint num_configs = 0;
@@ -87,27 +101,20 @@ gl_render_window_t* gl_init_context(gl_render_window_t *share) {
         return NULL;
     }
 
-    eglChooseConfig_p(g_EglDisplay, egl_attributes, &bundle->config, 1, &num_configs);
-    eglGetConfigAttrib_p(g_EglDisplay, bundle->config, EGL_NATIVE_VISUAL_ID, &bundle->format);
-
-    {
-        EGLBoolean bindResult;
-
-        if (!strncmp(getenv("POJAV_RENDERER"), "opengles3_desktopgl", 19))
-        {
-            printf("EGLBridge: Binding to OpenGL\n");
-            bindResult = eglBindAPI_p(EGL_OPENGL_API);
-        } else {
-            printf("EGLBridge: Binding to OpenGL ES\n");
-            bindResult = eglBindAPI_p(EGL_OPENGL_ES_API);
-        }
-        if (!bindResult) printf("EGLBridge: bind failed: %p\n", eglGetError_p());
+    if (!eglChooseConfig_p(g_EglDisplay, egl_attributes, &bundle->config, 1, &num_configs)
+            || num_configs == 0 || !eglGetConfigAttrib_p(g_EglDisplay, bundle->config,
+                    EGL_NATIVE_VISUAL_ID, &bundle->format)) {
+        free(bundle);
+        return NULL;
     }
 
-    int libgl_es = strtol(getenv("LIBGL_ES"), NULL, 0);
-    if (libgl_es < 0 || libgl_es > INT16_MAX) libgl_es = 2;
-    const EGLint egl_context_attributes[] = { EGL_CONTEXT_CLIENT_VERSION, libgl_es, EGL_NONE };
-    bundle->context = eglCreateContext_p(g_EglDisplay, bundle->config, share == NULL ? EGL_NO_CONTEXT : share->context, egl_context_attributes);
+    const EGLint egl_context_attributes[] = { EGL_CONTEXT_CLIENT_VERSION, (EGLint)libgl_es, EGL_NONE };
+    // Default desktop EGL context keeps compatibility profile support for legacy
+    // GL calls; the renderer reports its true GL version to LWJGL.
+    const EGLint desktop_attributes[] = { EGL_NONE };
+    bundle->context = eglCreateContext_p(g_EglDisplay, bundle->config,
+        share == NULL ? EGL_NO_CONTEXT : share->context,
+        desktop ? desktop_attributes : egl_context_attributes);
 
     if (bundle->context == EGL_NO_CONTEXT)
     {

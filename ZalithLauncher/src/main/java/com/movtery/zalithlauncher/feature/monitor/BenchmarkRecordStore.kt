@@ -55,6 +55,7 @@ class BenchmarkRecordStore(private val directory: File) {
                 .put("renderer",c.renderer).put("driver",c.driver).put("backendPlan",c.backendPlan)
                 .put("width",c.renderWidth).put("height",c.renderHeight).put("profile",c.profile)
                 .put("profileRevision",c.profileRevision)
+                .apply { result.lowOnePercentFps?.let { put("lowOnePercentFps",it) } }
         }
 
         internal fun decode(j: JSONObject): Record {
@@ -68,7 +69,10 @@ class BenchmarkRecordStore(private val directory: File) {
             val revision=j.optString("profileRevision","").take(100).filter{!it.isISOControl()}
             val ctx=BenchmarkRun.Context(safe("renderer"),safe("driver"),safe("backendPlan"),j.getInt("width"),j.getInt("height"),safe("profile"),revision)
             require(ctx.renderWidth in 1..8192&&ctx.renderHeight in 1..8192)
-            return Record(j.getLong("savedAt"),BenchmarkRun.Result(source,frames,intervals,fps,median,p95,ctx))
+            val low = if (j.has("lowOnePercentFps")) j.getDouble("lowOnePercentFps").also {
+                require(it.isFinite() && it>0 && it<=1000.0/median+0.001)
+            } else null
+            return Record(j.getLong("savedAt"),BenchmarkRun.Result(source,frames,intervals,fps,median,p95,ctx,low))
         }
     }
 }

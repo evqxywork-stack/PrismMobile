@@ -3,6 +3,7 @@
 //
 #include <stddef.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <dlfcn.h>
 #include <string.h>
 #include "br_loader.h"
@@ -43,6 +44,11 @@ void dlsym_EGL() {
     if (eglName)
         dl_handle = dlopen(eglName, RTLD_LOCAL | RTLD_LAZY);
 
+    const char* renderer = getenv("POJAV_RENDERER");
+    if (dl_handle == NULL && renderer && !strncmp(renderer, "opengles3_desktopgl", 19)) {
+        fprintf(stderr, "Desktop EGL renderer could not be loaded: %s\n", eglName ? eglName : "(missing EGL library)");
+        abort(); // Existing launch crash handling reports missing renderer, never silently uses GLES.
+    }
     if (dl_handle == NULL)
         dl_handle = dlopen("libEGL.so", RTLD_LOCAL | RTLD_LAZY);
 

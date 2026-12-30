@@ -2,6 +2,7 @@ package com.movtery.zalithlauncher.renderer
 
 import android.content.Context
 import com.movtery.zalithlauncher.feature.log.Logging
+import com.movtery.zalithlauncher.renderer.renderers.AutoGpuRenderer
 import com.movtery.zalithlauncher.renderer.renderers.FreedrenoRenderer
 import com.movtery.zalithlauncher.renderer.renderers.NativeVulkanRenderer
 import com.movtery.zalithlauncher.renderer.renderers.GL4ESRenderer
@@ -36,7 +37,8 @@ object Renderers {
             NativeVulkanRenderer(),
             VirGLRenderer(),
             FreedrenoRenderer(),
-            PanfrostRenderer()
+            PanfrostRenderer(),
+            AutoGpuRenderer()
         )
     }
 

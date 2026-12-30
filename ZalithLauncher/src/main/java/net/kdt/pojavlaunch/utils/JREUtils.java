@@ -19,6 +19,7 @@ import com.movtery.zalithlauncher.InfoDistributor;
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.feature.performance.PerformancePreset;
 import com.movtery.zalithlauncher.feature.graphics.ModernLwjgl;
+import com.movtery.zalithlauncher.feature.graphics.EngineShaderCache;
 import com.movtery.zalithlauncher.feature.graphics.ModernGraphicsPolicy;
 import com.movtery.zalithlauncher.event.value.JvmExitEvent;
 import com.movtery.zalithlauncher.feature.customprofilepath.ProfilePathHome;
@@ -249,7 +250,7 @@ public final class JREUtils {
         RendererInterface currentRenderer = Renderers.INSTANCE.getCurrentRenderer();
         String rendererId = currentRenderer.getRendererId();
 
-        if (rendererId.startsWith("opengles2")) {
+        if (rendererId.startsWith("opengles2") && !rendererId.contains("desktopgl")) {
             envMap.put("LIBGL_ES", "2");
             envMap.put("LIBGL_MIPMAP", "3");
             envMap.put("LIBGL_NOERROR", "1");
@@ -264,11 +265,25 @@ public final class JREUtils {
 
         envMap.put("POJAV_RENDERER", rendererId);
 
-        if (RendererPluginManager.getSelectedRendererPlugin() != null) return;
+        // The EGL/Kopper path presents GPU buffers directly. Keep separate caches for
+        // incompatible native driver/renderer builds, without overriding user env.
+        RendererPlugin plugin = RendererPluginManager.getSelectedRendererPlugin();
+        boolean kopper = rendererId.equals("opengles3_desktopgl_zink_kopper");
+        boolean mesa = rendererId.equals("vulkan_zink") || kopper;
+        if (mesa) {
+            String lib = loadGraphicsLibrary();
+            if (lib != null) {
+                File stamp = new File(lib);
+                if (!stamp.isAbsolute()) stamp = new File(DIR_NATIVE_LIB, lib);
+                EngineShaderCache.configure(envMap, PathManager.DIR_CACHE, rendererId,
+                        DriverPluginManager.getDriver().getDriver(), Build.FINGERPRINT, stamp);
+            }
+        }
+        if (plugin != null) return;
 
         if (!rendererId.startsWith("opengles")) {
             envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
-            envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
+            envMap.putIfAbsent("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
             envMap.put("force_glsl_extensions_warn", "true");
             envMap.put("allow_higher_compat_version", "true");
             envMap.put("allow_glsl_extension_directive_midshader", "true");
