@@ -56,7 +56,7 @@ import com.movtery.zalithlauncher.feature.mod.modpack.install.InstallLocalModPac
 import com.movtery.zalithlauncher.feature.mod.modpack.install.ModPackInfo;
 import com.movtery.zalithlauncher.feature.mod.modpack.install.ModPackUtils;
 import com.movtery.zalithlauncher.feature.world.ModpackWorldProtection;
-import com.movtery.zalithlauncher.ui.dotcraft.ModpackInstallDialog;
+import com.movtery.zalithlauncher.ui.prism.ModpackInstallDialog;
 import com.movtery.zalithlauncher.feature.notice.CheckNewNotice;
 import com.movtery.zalithlauncher.feature.notice.NoticeInfo;
 import com.movtery.zalithlauncher.feature.update.UpdateUtils;
@@ -131,15 +131,15 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            if (!com.movtery.zalithlauncher.ui.dotcraft.PrismScreenTitles.ownsLauncherChrome(f)) return;
-            if (f instanceof MainMenuFragment || f.getView() instanceof com.movtery.zalithlauncher.ui.dotcraft.PrismWindow || f.getView() instanceof com.movtery.zalithlauncher.ui.dotcraft.PrismNewInstanceView || f.getView() instanceof com.movtery.zalithlauncher.ui.dotcraft.PrismFilesView) {
+            if (!com.movtery.zalithlauncher.ui.prism.PrismScreenTitles.ownsLauncherChrome(f)) return;
+            if (f instanceof MainMenuFragment || f.getView() instanceof com.movtery.zalithlauncher.ui.prism.PrismWindow || f.getView() instanceof com.movtery.zalithlauncher.ui.prism.PrismNewInstanceView || f.getView() instanceof com.movtery.zalithlauncher.ui.prism.PrismFilesView) {
                 binding.topLayout.setVisibility(View.GONE);
                 binding.downloadButton.setVisibility(View.GONE);
                 binding.settingButton.setVisibility(View.GONE);
                 mSettingsButtonWrapper.setButtonType(ButtonType.SETTINGS);
             } else {
                 binding.topLayout.setVisibility(View.VISIBLE);
-                binding.appTitleText.setText(com.movtery.zalithlauncher.ui.dotcraft.PrismScreenTitles.title(LauncherActivity.this, f.getClass().getSimpleName()));
+                binding.appTitleText.setText(com.movtery.zalithlauncher.ui.prism.PrismScreenTitles.title(LauncherActivity.this, f.getClass().getSimpleName()));
                 binding.downloadButton.setVisibility(View.GONE);
                 binding.settingButton.setVisibility(View.VISIBLE);
                 mSettingsButtonWrapper.setButtonType(ButtonType.HOME);
@@ -292,12 +292,12 @@ public class LauncherActivity extends BaseActivity {
                     ProgressLayout.setProgress(ProgressLayout.INSTALL_RESOURCE, 0, R.string.generic_waiting);
                     Task.runTask(() -> {
                         if (plan.getBackup()) {
-                            runOnUiThread(() -> Toast.makeText(this, new com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(this)
+                            runOnUiThread(() -> Toast.makeText(this, new com.movtery.zalithlauncher.ui.prism.DesktopUi(this)
                                     .tr("Backing up source worlds…", "Создание копий миров…"), Toast.LENGTH_SHORT).show());
                         }
                         int backupCount = ModpackWorldProtection.prepare(this, plan).size();
                         if (plan.getBackup()) {
-                            runOnUiThread(() -> Toast.makeText(this, new com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(this)
+                            runOnUiThread(() -> Toast.makeText(this, new com.movtery.zalithlauncher.ui.prism.DesktopUi(this)
                                     .tr("World backups: " + backupCount, "Копий миров: " + backupCount), Toast.LENGTH_SHORT).show());
                         }
                         ModLoaderWrapper modLoaderWrapper = InstallLocalModPack.installModPack(this, info.getType(), dirGameModpackFile, customName);
@@ -372,7 +372,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(com.movtery.zalithlauncher.ui.dotcraft.PrismUiScale.wrap(newBase));
+        super.attachBaseContext(com.movtery.zalithlauncher.ui.prism.PrismUiScale.wrap(newBase));
     }
 
     @Override
@@ -408,7 +408,7 @@ public class LauncherActivity extends BaseActivity {
         );
 
         // Prism uses only an explicit user-configured release channel, not upstream Zalith.
-        com.movtery.zalithlauncher.ui.dotcraft.PrismUpdateDialog.checkOnLaunch(this);
+        com.movtery.zalithlauncher.ui.prism.PrismUpdateDialog.checkOnLaunch(this);
 
     }
 

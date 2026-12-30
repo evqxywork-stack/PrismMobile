@@ -8,8 +8,8 @@ import android.widget.LinearLayout
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.unit.BooleanSettingUnit
 import com.movtery.zalithlauncher.setting.unit.IntSettingUnit
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
 
 object GameMonitorSettings {
     val enabled=BooleanSettingUnit("prism_monitor_enabled",false)

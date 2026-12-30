@@ -11,11 +11,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import com.movtery.zalithlauncher.feature.accounts.AccountsManager
 import com.movtery.zalithlauncher.feature.skins.*
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
-import com.movtery.zalithlauncher.ui.dotcraft.SkinStudioView
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
-import com.movtery.zalithlauncher.ui.dotcraft.NovaWorkspaceNav
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.SkinStudioView
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.NovaWorkspaceNav
 import com.movtery.zalithlauncher.utils.path.PathManager
 import java.io.File
 import java.io.IOException

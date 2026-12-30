@@ -31,13 +31,13 @@ class ErrorActivity : BaseActivity() {
             startActivity(Intent(this@ErrorActivity, SplashActivity::class.java))
         }
         binding.shareLog.setOnClickListener { ZHTools.shareLogs(this) }
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(binding.root)
-        val ui=com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(this)
-        binding.errorConfirm.background=ui.clickBox(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.SELECT,com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.BLUE)
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(binding.root)
+        val ui=com.movtery.zalithlauncher.ui.prism.DesktopUi(this)
+        binding.errorConfirm.background=ui.clickBox(com.movtery.zalithlauncher.ui.prism.DesktopUi.SELECT,com.movtery.zalithlauncher.ui.prism.DesktopUi.BLUE)
         if (extras.getBoolean(BUNDLE_IS_LAUNCHER_CRASH, false) || extras.getBoolean(BUNDLE_IS_GAME_CRASH, false)) {
             (binding.errorText.parent as? android.widget.LinearLayout)?.addView(
                 ui.button(ui.tr("Analyze recent errors", "Анализ последних ошибок"), true) {
-                    com.movtery.zalithlauncher.ui.dotcraft.CrashDiagnosticsDialog.show(this@ErrorActivity)
+                    com.movtery.zalithlauncher.ui.prism.CrashDiagnosticsDialog.show(this@ErrorActivity)
                 }, 0, android.widget.LinearLayout.LayoutParams(-1, ui.dp(40)).apply { bottomMargin = ui.dp(8) }
             )
         }

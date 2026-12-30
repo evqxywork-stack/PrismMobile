@@ -209,7 +209,7 @@ class VersionAdapter(
                 delete.setOnClickListener(onClickListener)
             }
             managerPopupWindow.apply {
-                com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(viewBinding.root)
+                com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(viewBinding.root)
                 viewBinding.root.measure(0, 0)
                 this.contentView = viewBinding.root
                 this.width = viewBinding.root.measuredWidth

@@ -12,7 +12,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.task.TaskExecutors
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
 
 object CurseForgeUi {
     fun openWebsite(context: Context, url: String = CurseForgeApi.WEBSITE) {

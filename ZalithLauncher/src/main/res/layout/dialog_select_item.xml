@@ -15,7 +15,7 @@
     <TextView android:id="@+id/messageView" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="4dp" android:layout_marginBottom="6dp" android:textSize="12sp"
         android:textColor="#AAB0B6" android:visibility="gone"/>
-    <com.movtery.zalithlauncher.ui.dotcraft.PrismBoundedRecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent"
+    <com.movtery.zalithlauncher.ui.prism.PrismBoundedRecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_marginTop="6dp"
         android:background="#16191B" android:paddingVertical="4dp" android:scrollbars="vertical"/>
 </LinearLayout>

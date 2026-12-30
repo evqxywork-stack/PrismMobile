@@ -303,7 +303,7 @@ object VersionsManager {
      * 打开复制版本的名称输入框，将选中的版本复制为一个新的版本
      */
     fun openCopyDialog(context: Context, version: Version) {
-        com.movtery.zalithlauncher.ui.dotcraft.PrismInstanceCloneDialog.show(context, version) { name, options ->
+        com.movtery.zalithlauncher.ui.prism.PrismInstanceCloneDialog.show(context, version) { name, options ->
             val dialog = ZHTools.createTaskRunningDialog(context)
             Task.runTask {
                 com.movtery.zalithlauncher.feature.world.WorldArchives.requireGameStopped(context)

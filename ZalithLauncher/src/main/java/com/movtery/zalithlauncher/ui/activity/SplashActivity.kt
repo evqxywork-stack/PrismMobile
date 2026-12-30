@@ -40,7 +40,7 @@ class SplashActivity : BaseActivity() {
 
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(binding.root)
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(binding.root)
 
         binding.titleText.text = InfoDistributor.APP_NAME
         binding.recyclerView.apply {
@@ -149,7 +149,7 @@ class SplashActivity : BaseActivity() {
             runtimeRoot = File(PathManager.DIR_MULTIRT_HOME)
         )
         if (missing.isNotEmpty()) {
-            com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(this)
+            com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(this)
                 .setTitle(R.string.dotcraft_update_java_missing_title)
                 .setMessage(getString(R.string.dotcraft_update_java_missing, missing.joinToString(", ")))
                 .setPositiveButton(R.string.dotcraft_continue) { _, _ -> openMain() }

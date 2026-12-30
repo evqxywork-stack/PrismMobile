@@ -12,7 +12,7 @@ import com.movtery.zalithlauncher.setting.Settings
 import kotlin.math.roundToInt
 import android.view.View
 import android.widget.FrameLayout
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit

@@ -8,7 +8,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.view.View
 import android.widget.LinearLayout
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min

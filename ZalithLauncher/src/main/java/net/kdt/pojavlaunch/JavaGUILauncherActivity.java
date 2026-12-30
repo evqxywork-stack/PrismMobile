@@ -71,7 +71,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
         super.onCreate(savedInstanceState);
         binding = ActivityJavaGuiLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(binding.getRoot());
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(binding.getRoot());
 
         try {
             File latestLogFile = new File(PathManager.DIR_GAME_HOME, "latestlog.txt");

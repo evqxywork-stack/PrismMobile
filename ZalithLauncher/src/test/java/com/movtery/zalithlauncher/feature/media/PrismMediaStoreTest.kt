@@ -17,7 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.appcompat.app.AlertDialog
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager
+import com.movtery.zalithlauncher.ui.prism.PrismMediaManager
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog

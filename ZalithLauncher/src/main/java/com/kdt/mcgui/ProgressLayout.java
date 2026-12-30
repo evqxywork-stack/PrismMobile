@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import com.movtery.zalithlauncher.ui.dotcraft.PrismTaskPanel;
+import com.movtery.zalithlauncher.ui.prism.PrismTaskPanel;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 import java.util.concurrent.atomic.AtomicBoolean;

@@ -47,7 +47,7 @@ for name in ("mdpi","hdpi","xhdpi","xxhdpi","xxxhdpi"):
 bar=Image.new("RGBA",(800,170)); d=ImageDraw.Draw(bar)
 logo=mark.resize((144,144),Image.Resampling.LANCZOS)
 bar.alpha_composite(logo,(18,13))
-font=ImageFont.truetype(str(ROOT/"ZalithLauncher/src/main/assets/dotcraft-fonts/NotoSans-Bold.ttf"),71)
+font=ImageFont.truetype(str(ROOT/"ZalithLauncher/src/main/assets/prism-fonts/NotoSans-Bold.ttf"),71)
 d.text((178,85),"Prism Mobile",font=font,fill="#EEF0F2",anchor="lm")
 bar.save(RES/"drawable/app_name_title.png")
 # Put the launcher-mask rendition in the repository header; preserve original SVG source.

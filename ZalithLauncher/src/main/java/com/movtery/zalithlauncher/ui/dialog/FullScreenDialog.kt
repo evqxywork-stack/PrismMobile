@@ -22,16 +22,16 @@ abstract class FullScreenDialog(context: Context) : Dialog(context, R.style.Cust
     override fun onStart(){
         super.onStart()
         window?.decorView?.let{root->
-            com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(root)
+            com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(root)
             compactWidthDp?.let{widthDp->
-                val ui=com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(context)
+                val ui=com.movtery.zalithlauncher.ui.prism.DesktopUi(context)
                 if(ui.modern) {
-                    window?.setBackgroundDrawable(ui.modernBox(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.MODERN_SURFACE,14,
-                        com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.MODERN_ELEVATED))
+                    window?.setBackgroundDrawable(ui.modernBox(com.movtery.zalithlauncher.ui.prism.DesktopUi.MODERN_SURFACE,14,
+                        com.movtery.zalithlauncher.ui.prism.DesktopUi.MODERN_ELEVATED))
                     val content=root.findViewById<android.view.ViewGroup>(android.R.id.content)
                     val panel=content?.getChildAt(0)
                     // Only opt-in compact dialog root, never the game or control surface.
-                    panel?.background=ui.modernBox(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.MODERN_SURFACE,14)
+                    panel?.background=ui.modernBox(com.movtery.zalithlauncher.ui.prism.DesktopUi.MODERN_SURFACE,14)
                 }
                 val metrics=context.resources.displayMetrics
                 val margin=(20*metrics.density).toInt()

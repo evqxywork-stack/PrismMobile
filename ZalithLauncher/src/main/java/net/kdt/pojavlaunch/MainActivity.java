@@ -188,7 +188,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         ControlLayout controlLayout = binding.mainControlLayout;
         mControlSettingsBinding = ViewControlMenuBinding.inflate(getLayoutInflater());
         new ControlMenu(this, this, mControlSettingsBinding, controlLayout, false);
-        com.movtery.zalithlauncher.ui.dotcraft.PrismGameMenu.installControlEditor(mControlSettingsBinding, () -> binding.mainDrawerOptions.closeDrawers());
+        com.movtery.zalithlauncher.ui.prism.PrismGameMenu.installControlEditor(mControlSettingsBinding, () -> binding.mainDrawerOptions.closeDrawers());
         mControlSettingsBinding.saveAndExport.setVisibility(View.GONE);
 
         binding.mainControlLayout.setModifiable(false);
@@ -260,7 +260,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                             | LwjglGlfwKeycode.GLFW_MOD_CONTROL | LwjglGlfwKeycode.GLFW_MOD_SHIFT)) == 0);
             initializeGameRecorder();
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
-            com.movtery.zalithlauncher.ui.dotcraft.PrismGameMenu.install(mGameMenuBinding,
+            com.movtery.zalithlauncher.ui.prism.PrismGameMenu.install(mGameMenuBinding,
                     () -> binding.mainDrawerOptions.closeDrawers(),
                     appearance -> mGameMenuWrapper.applyAppearance(appearance),
                     () -> gameMonitor.refresh(),
@@ -340,7 +340,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 tipString = StringUtils.insertNewline(tipString, StringUtils.insertSpace(getString(R.string.game_tip_mc_info), mcInfo));
             }
             binding.gameTip.setText(tipString);
-            com.movtery.zalithlauncher.ui.dotcraft.PrismGameDialogs.styleLaunchNotice(binding.gameTip);
+            com.movtery.zalithlauncher.ui.prism.PrismGameDialogs.styleLaunchNotice(binding.gameTip);
             AnimUtils.setVisibilityAnim(binding.gameTip, 1000, true, 300, new AnimUtils.AnimationListener() {
                 @Override public void onStart() {}
                 @Override public void onEnd() {
@@ -555,7 +555,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         if (gameAudioController != null) gameAudioController.resume();
-        com.movtery.zalithlauncher.ui.dotcraft.DotCraftPlaytime.resume(this, minecraftVersion == null ? null : minecraftVersion.getVersionPath());
+        com.movtery.zalithlauncher.ui.prism.PrismPlaytime.resume(this, minecraftVersion == null ? null : minecraftVersion.getVersionPath());
         if (gameMonitor != null) gameMonitor.resume();
         if (gameBenchmark != null) gameBenchmark.resume();
         if (adaptiveResolution != null) adaptiveResolution.resume();
@@ -577,7 +577,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0);
         super.onPause();
-        com.movtery.zalithlauncher.ui.dotcraft.DotCraftPlaytime.pause(this);
+        com.movtery.zalithlauncher.ui.prism.PrismPlaytime.pause(this);
     }
 
     @Override
@@ -613,7 +613,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         android.view.ViewGroup.LayoutParams drawerParams = binding.mainNavigationView.getLayoutParams();
         int screenDp = getResources().getConfiguration().screenWidthDp;
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        int widthDp = com.movtery.zalithlauncher.ui.dotcraft.PrismGameMenu.drawerWidth(this, screenDp, landscape);
+        int widthDp = com.movtery.zalithlauncher.ui.prism.PrismGameMenu.drawerWidth(this, screenDp, landscape);
         drawerParams.width = Math.round(widthDp * getResources().getDisplayMetrics().density);
         binding.mainNavigationView.setLayoutParams(drawerParams);
     }
@@ -1005,7 +1005,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         @Override public void onClick(View v) {
             if (v == binding.forceClose) {
-                if (!stopRecordingBeforeForceClose()) com.movtery.zalithlauncher.ui.dotcraft.PrismGameDialogs.confirmForceClose(MainActivity.this);
+                if (!stopRecordingBeforeForceClose()) com.movtery.zalithlauncher.ui.prism.PrismGameDialogs.confirmForceClose(MainActivity.this);
             }
             else if (v == binding.logOutput) MainActivity.binding.mainLoggerView.toggleViewWithAnim();
             else if (v == binding.sendCustomKey) dialogSendCustomKey();

@@ -12,8 +12,8 @@ import com.movtery.zalithlauncher.feature.download.item.ModVersionItem
 import com.movtery.zalithlauncher.feature.download.item.VersionItem
 import com.movtery.zalithlauncher.feature.download.platform.AbstractPlatformHelper
 import com.movtery.zalithlauncher.ui.dialog.ModDependenciesDialog
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismDownloadRow
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismDownloadRow
 import com.movtery.zalithlauncher.utils.NumberWithUnits.Companion.formatNumberWithUnit
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils

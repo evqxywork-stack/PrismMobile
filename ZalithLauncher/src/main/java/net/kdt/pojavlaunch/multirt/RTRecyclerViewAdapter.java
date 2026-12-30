@@ -53,12 +53,12 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         switch (viewType) {
             case TYPE_MODE_SELECT:
                 View recyclableView1 = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_select_multirt_runtime, parent,false);
-                com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(recyclableView1);
+                com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(recyclableView1);
                 return new RTSelectViewHolder(recyclableView1);
             case TYPE_MODE_EDIT:
             default:
                 View recyclableView2 = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_multirt_runtime,parent,false);
-                com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(recyclableView2);
+                com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(recyclableView2);
                 return new RTEditViewHolder(recyclableView2);
         }
     }
@@ -202,7 +202,7 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 if (mCurrentRuntime == null) return;
 
                 final String name = mCurrentRuntime.name;
-                new com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(mContext)
+                new com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(mContext)
                     .setTitle(R.string.multirt_delete_runtime).setMessage(name)
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(android.R.string.ok, (dialog, which) -> Task.runTask(() -> {

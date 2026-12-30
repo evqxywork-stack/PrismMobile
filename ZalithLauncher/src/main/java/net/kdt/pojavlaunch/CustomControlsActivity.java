@@ -51,7 +51,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 
 		ViewControlMenuBinding controlMenuBinding = ViewControlMenuBinding.inflate(getLayoutInflater());
 		new ControlMenu(this, this, controlMenuBinding, controlLayout, true);
-		com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(controlMenuBinding.getRoot());
+		com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(controlMenuBinding.getRoot());
 
 		drawerNavigationView.addView(controlMenuBinding.getRoot());
 		controlLayout.setModifiable(true);

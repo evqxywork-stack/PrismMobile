@@ -14,8 +14,8 @@ import com.movtery.zalithlauncher.feature.version.Version
 import com.movtery.zalithlauncher.feature.version.VersionsManager
 import com.movtery.zalithlauncher.plugins.driver.DriverPluginManager
 import com.movtery.zalithlauncher.renderer.Renderers
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
 import org.lwjgl.glfw.CallbackBridge
 import java.text.DateFormat
 import java.util.Date
@@ -159,7 +159,7 @@ class GameBenchmarkController(
         val resultDialog=PrismAlertDialog.Builder(activity).setTitle(tr("Benchmark result","Результат теста FPS"))
             .setMessage(text).setPositiveButton(android.R.string.ok,null)
         if(saved)resultDialog.setNeutralButton("Game Booster"){_,_->
-            com.movtery.zalithlauncher.ui.dotcraft.PrismBoosterDialog.showForGame(activity,version)
+            com.movtery.zalithlauncher.ui.prism.PrismBoosterDialog.showForGame(activity,version)
         }
         resultDialog.show()
     }

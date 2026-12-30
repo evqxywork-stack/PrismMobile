@@ -39,7 +39,7 @@ public class MultiRTConfigDialog {
         RTRecyclerViewAdapter adapter = new RTRecyclerViewAdapter(MultiRTUtils.getRuntimes());
         mDialogView.setAdapter(adapter);
 
-        mDialog = new com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
+        mDialog = new com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(activity, R.style.CustomAlertDialogTheme)
                 .setTitle(R.string.multirt_config_title)
                 .setView(mDialogView)
                 .setPositiveButton(R.string.multirt_import, (dialog, which) -> installJvmLauncher.launch(null))

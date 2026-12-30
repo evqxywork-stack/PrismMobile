@@ -94,7 +94,7 @@ class ReviewOverlayTest {
             monitor.update(metrics,stats,defaults.copy(reviewTools=true))
             monitor.mediaState(GameVideoRecorder.State.RECORDING,30,false,false,"1280×720 · 30 FPS · AVC")
             layout()
-            val dir=System.getProperty("dotcraft.visual.dir")
+            val dir=System.getProperty("prism.visual.dir")
             if(dir!=null){
                 val bitmap=Bitmap.createBitmap(monitor.width,monitor.height,Bitmap.Config.ARGB_8888)
                 monitor.draw(Canvas(bitmap))

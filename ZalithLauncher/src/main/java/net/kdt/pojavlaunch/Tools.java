@@ -320,7 +320,7 @@ public final class Tools {
 
         Runnable runnable = () -> {
             final String errMsg = showMore ? printToString(e) : rolledMessage != null ? rolledMessage : e.getMessage() != null ? e.getMessage() : e.toString();
-            AlertDialog.Builder builder = new com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(ctx, R.style.CustomAlertDialogTheme)
+            AlertDialog.Builder builder = new com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(ctx, R.style.CustomAlertDialogTheme)
                     .setTitle(titleId)
                     .setMessage(errMsg)
                     .setPositiveButton(android.R.string.ok, (p1, p2) -> {

@@ -17,7 +17,7 @@ public class MirrorTamperedException extends Exception implements ContextExecuto
     private static final long serialVersionUID = -7482301619612640658L;
     @Override
     public void executeWithActivity(Activity activity) {
-        AlertDialog.Builder builder = new com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
+        AlertDialog.Builder builder = new com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(activity, R.style.CustomAlertDialogTheme);
         builder.setTitle(R.string.dl_tampered_manifest_title);
         builder.setMessage(Html.fromHtml(activity.getString(R.string.dl_tampered_manifest)));
         addButtons(builder);

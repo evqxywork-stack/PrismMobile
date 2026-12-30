@@ -17,9 +17,10 @@ val getBuildType = {
 }
 
 val nameId = "com.movtery.zalithlauncher"
-val generatedZalithDir = file("$buildDir/generated/source/zalith/java")
+val generatedPrismDir = file("$buildDir/generated/source/prism/java")
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
-val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
+val launcherArtifactName = project.findProperty("launcher_artifact_name") as? String ?: "Prism-Mobile"
+val onDemandRuntimes = System.getProperty("prism.onDemandRuntimes") ?: System.getProperty("dotcraft.compact", "false")
 val launcherVersionCode = (project.findProperty("launcher_version_code") as? String)?.toIntOrNull() ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
 val launcherVersionName = project.findProperty("launcher_version_name") as? String ?: error("The \"launcher_version_name\" property is not set in gradle.properties.")
 
@@ -50,7 +51,7 @@ android {
             keyPassword = pwd
         }
         create("customDebug") {
-            storeFile = file(System.getenv("DOTCRAFT_DEBUG_KEYSTORE") ?: "debug.keystore")
+            storeFile = file(System.getenv("PRISM_MOBILE_DEBUG_KEYSTORE") ?: System.getenv("DOTCRAFT_DEBUG_KEYSTORE") ?: "debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
@@ -99,7 +100,7 @@ android {
         }
     }
 
-    sourceSets["main"].java.srcDirs(generatedZalithDir)
+    sourceSets["main"].java.srcDirs(generatedPrismDir)
 
     androidComponents {
         onVariants { variant ->
@@ -108,8 +109,8 @@ android {
                     val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
                     afterEvaluate {
                         val task = tasks.named("merge${variantName}Assets").get() as MergeSourceSetFolders
-                        task.inputs.property("dotcraftArch", System.getProperty("arch", "all"))
-                        task.inputs.property("dotcraftCompact", System.getProperty("dotcraft.compact", "false"))
+                        task.inputs.property("prismArch", System.getProperty("arch", "all"))
+                        task.inputs.property("prismOnDemandRuntimes", onDemandRuntimes)
                         task.doLast {
                             val arch = System.getProperty("arch", "all")
                             val assetsDir = task.outputDir.get().asFile
@@ -117,7 +118,7 @@ android {
                             println("arch:$arch")
                             jreList.forEach runtimeLoop@ { jreVersion ->
                                 val runtimeDir = File("$assetsDir/components/$jreVersion")
-                                if (System.getProperty("dotcraft.compact", "false") == "true" && jreVersion in listOf("jre-17", "jre-25")) {
+                                if (onDemandRuntimes == "true" && jreVersion in listOf("jre-17", "jre-25")) {
                                     runtimeDir.deleteRecursively()
                                     return@runtimeLoop
                                 }
@@ -132,7 +133,7 @@ android {
                     }
 
                     (output.getFilter(ABI)?.identifier ?: "all").let { abi ->
-                        val baseName = "$launcherName-${if (variant.buildType == "release") defaultConfig.versionName else "Debug-${defaultConfig.versionName}"}"
+                        val baseName = "$launcherArtifactName-${if (variant.buildType == "release") defaultConfig.versionName else "Debug-${defaultConfig.versionName}"}"
                         output.outputFileName = if (abi == "all") "$baseName.apk" else "$baseName-$abi.apk"
                     }
                 }
@@ -177,9 +178,9 @@ android {
                 test.systemProperty("robolectric.offline", "true")
                 test.systemProperty("robolectric.dependency.dir", localSdk.absolutePath)
             }
-            test.systemProperty("dotcraft.visual.dir", rootProject.projectDir.parentFile.resolve("visual-qa").absolutePath)
-            test.systemProperty("dotcraft.fixture", rootProject.projectDir.parentFile.resolve("82456.png").absolutePath)
-            test.systemProperty("dotcraft.screenshot", rootProject.projectDir.parentFile.resolve("dotcraft-home-qa.png").absolutePath)
+            test.systemProperty("prism.visual.dir", rootProject.projectDir.parentFile.resolve("visual-qa").absolutePath)
+            test.systemProperty("prism.fixture", rootProject.projectDir.parentFile.resolve("82456.png").absolutePath)
+            test.systemProperty("prism.screenshot", rootProject.projectDir.parentFile.resolve("prism-home-qa.png").absolutePath)
             val port = System.getenv("HTTPS_PROXY")?.substringAfterLast(":")
             if (!port.isNullOrEmpty()) {
                 test.systemProperty("https.proxyHost", "127.0.0.1")
@@ -250,7 +251,7 @@ tasks.register("generateInfoDistributor") {
             "APP_NAME" to project.property("launcher_app_name").toString(),
             "BUILD_TYPE" to getBuildType()
         )
-        generateJavaClass(generatedZalithDir, "com.movtery.zalithlauncher", "InfoDistributor", constantMap)
+        generateJavaClass(generatedPrismDir, "com.movtery.zalithlauncher", "InfoDistributor", constantMap)
     }
 }
 

@@ -42,7 +42,7 @@ jobs:
       - name: Create temporary developer key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/prism-dev.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Prism Mobile CI"
-          echo "DOTCRAFT_DEBUG_KEYSTORE=$RUNNER_TEMP/prism-dev.keystore" >> "$GITHUB_ENV"
+          echo "PRISM_MOBILE_DEBUG_KEYSTORE=$RUNNER_TEMP/prism-dev.keystore" >> "$GITHUB_ENV"
           mkdir -p ../visual-qa
       - name: Build GLFW compatibility JAR
         run: |
@@ -50,7 +50,7 @@ jobs:
           ./gradlew --no-daemon jre_lwjgl3glfw:build
       - name: Build and verify ARM64
         run: |
-          ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process ZalithLauncher:assembleDebug ZalithLauncher:testDebugUnitTest ZalithLauncher:lintVitalDebug -Darch=arm64 -Ddotcraft.compact=true
+          ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process ZalithLauncher:assembleDebug ZalithLauncher:testDebugUnitTest ZalithLauncher:lintVitalDebug -Darch=arm64 -Dprism.onDemandRuntimes=true
           apk="$(find ZalithLauncher/build/outputs/apk/debug -name '*.apk' -print -quit)"
           python3 tools/verify-full-apk.py "$apk"
       - name: Upload developer-signed APK and test results

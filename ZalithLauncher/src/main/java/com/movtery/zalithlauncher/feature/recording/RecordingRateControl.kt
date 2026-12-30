@@ -17,7 +17,7 @@ object RecordingRateControl {
         refresh()
         button.setOnClickListener {
             val labels = rates.map { "$it FPS" }.toTypedArray()
-            com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(context)
+            com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(context)
                 .setTitle(R.string.dotcraft_record_fps_title)
                 .setSingleChoiceItems(labels, rates.indexOf(currentFps())) { dialog, index ->
                     AllSettings.gameRecordingFps.put(rates[index]).save()

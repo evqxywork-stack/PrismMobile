@@ -14,20 +14,20 @@ import com.movtery.zalithlauncher.plugins.driver.DriverPluginManager
 import com.movtery.zalithlauncher.renderer.Renderers
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
-import com.movtery.zalithlauncher.ui.dotcraft.InstanceUtilitiesDialog
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.InstanceUtilitiesDialog
 import com.movtery.zalithlauncher.feature.world.WorldArchives
-import com.movtery.zalithlauncher.ui.dotcraft.PrismTable
-import com.movtery.zalithlauncher.ui.dotcraft.PrismInstanceTable
-import com.movtery.zalithlauncher.ui.dotcraft.PrismInstanceLogView
+import com.movtery.zalithlauncher.ui.prism.PrismTable
+import com.movtery.zalithlauncher.ui.prism.PrismInstanceTable
+import com.movtery.zalithlauncher.ui.prism.PrismInstanceLogView
 import com.movtery.zalithlauncher.feature.version.PrismInstanceInspection
 import com.movtery.zalithlauncher.feature.graphics.ModernLwjgl
 import com.movtery.zalithlauncher.launch.RuntimeCompatibility
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.BG
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.PANEL
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.TEXT
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.MUTED
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.BG
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.PANEL
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.TEXT
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.MUTED
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.file.FileDeletionHandler
 import net.kdt.pojavlaunch.Tools
@@ -45,14 +45,14 @@ class VersionManagerFragment:FragmentWithAnim(){
  private var noteBaseline:String?=null
  private var settingsDraft:VersionConfig?=null
  private var settingsTab=0
- private var pendingControl:com.movtery.zalithlauncher.ui.dotcraft.PrismControlLayouts.Preset?=null
+ private var pendingControl:com.movtery.zalithlauncher.ui.prism.PrismControlLayouts.Preset?=null
  private var initialized=false
  private fun tr(a:String,b:String)=ui.tr(a,b)
  private fun dirty()=noteDraft!=noteBaseline || pendingControl!=null ||
     (settingsDraft?.let{draft->ver?.getVersionConfig()?.let{draft.checkDifferent(it)}}==true)
  private fun requestClose(){
   if(!dirty()){forceBack();return}
-  com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext())
+  com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext())
     .setTitle(tr("Unsaved changes","Несохранённые изменения"))
     .setMessage(tr("Close without saving the changed notes or instance settings?","Закрыть без сохранения заметок или настроек сборки?"))
     .setNegativeButton(android.R.string.cancel,null)
@@ -77,9 +77,9 @@ class VersionManagerFragment:FragmentWithAnim(){
     }
    }else if(result.getBoolean("refresh"))render()
   }
-  parentFragmentManager.setFragmentResultListener(com.movtery.zalithlauncher.ui.dotcraft.PrismPackManagerDialog.RESULT,this){_,_->render()}
+  parentFragmentManager.setFragmentResultListener(com.movtery.zalithlauncher.ui.prism.PrismPackManagerDialog.RESULT,this){_,_->render()}
   val root=PrismWindow(requireContext(),tr("Edit instance","Редактор сборки")+": ${ver?.getVersionName().orEmpty()} — Prism Mobile",true,true){requestClose()};window=root;root.navRatio=if(ui.modern).18f else .147f
-  root.bottom({com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setMessage(tr("Manage this Minecraft instance and its files.","Управление сборкой Minecraft и её файлами.")).setPositiveButton(android.R.string.ok,null).show()},listOf(tr("Launch","Играть") to {org.greenrobot.eventbus.EventBus.getDefault().post(com.movtery.zalithlauncher.event.single.LaunchGameEvent())},tr("Kill","Остановить") to {},tr("Close","Закрыть") to {requestClose()}));root.footer.getChildAt(root.footer.childCount-2).isEnabled=false;render();return root
+  root.bottom({com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setMessage(tr("Manage this Minecraft instance and its files.","Управление сборкой Minecraft и её файлами.")).setPositiveButton(android.R.string.ok,null).show()},listOf(tr("Launch","Играть") to {org.greenrobot.eventbus.EventBus.getDefault().post(com.movtery.zalithlauncher.event.single.LaunchGameEvent())},tr("Kill","Остановить") to {},tr("Close","Закрыть") to {requestClose()}));root.footer.getChildAt(root.footer.childCount-2).isEnabled=false;render();return root
  }
  private fun render(){val root=window?:return;val b=root.content;val v=ver?:return;renderGeneration++;root.navigation.removeAllViews();root.actions.removeAllViews();b.removeAllViews();root.scrollBody()
   val labels=mapOf("minecraftlog" to tr("Minecraft Log","Журнал Minecraft"),"version" to tr("Version","Версия"),"mods" to tr("Mods","Моды"),"resourcepacks" to tr("Resource packs","Ресурспаки"),"shaderpacks" to tr("Shader packs","Шейдеры"),"notes" to tr("Notes","Заметки"),"saves" to tr("Worlds","Миры"),"servers" to tr("Servers","Серверы"),"screenshots" to tr("Screenshots","Скриншоты"),"settings" to tr("Settings","Настройки"),"logs" to tr("Other logs","Другие логи"))
@@ -107,7 +107,7 @@ class VersionManagerFragment:FragmentWithAnim(){
       root.useView(table)
       root.action(tr("Rename","Переименовать")){if(!isTaskRunning())VersionsManager.openRenameDialog(requireActivity(),v){Tools.backToMainMenu(requireActivity())}}
       root.action(tr("Copy instance","Копировать сборку")){if(!isTaskRunning())VersionsManager.openCopyDialog(requireActivity(),v)}
-      root.action(tr("Remove","Удалить")){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Delete instance?","Удалить сборку?")).setMessage(v.getVersionName()+"\n"+tr("This removes its files, including isolated worlds.","Будут удалены файлы сборки, включая изолированные миры.")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->FileDeletionHandler(requireActivity(),listOf(v.getVersionPath()),Task.runTask{VersionsManager.refresh("DotCraftDelete")}.ended(TaskExecutors.getAndroidUI()){Tools.backToMainMenu(requireActivity())}).start()}.show()}
+      root.action(tr("Remove","Удалить")){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Delete instance?","Удалить сборку?")).setMessage(v.getVersionName()+"\n"+tr("This removes its files, including isolated worlds.","Будут удалены файлы сборки, включая изолированные миры.")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->FileDeletionHandler(requireActivity(),listOf(v.getVersionPath()),Task.runTask{VersionsManager.refresh("DotCraftDelete")}.ended(TaskExecutors.getAndroidUI()){Tools.backToMainMenu(requireActivity())}).start()}.show()}
       ui.rule(root.actions);root.action(tr("Install another version","Установить другую версию")){ZHTools.swapFragmentWithAnim(this,VersionSelectorFragment::class.java,VersionSelectorFragment.TAG,null)}
       root.action(tr("Install mods","Установить моды")){download(0)}
       ui.rule(root.actions);root.action(tr("World backups","Копии миров")){if(!isTaskRunning())InstanceUtilitiesDialog.show(this,v.getGameDir())};root.action(tr("Storage overview","Хранилище")){if(!isTaskRunning())InstanceUtilitiesDialog.show(this,v.getGameDir(),storage=true)}
@@ -128,10 +128,10 @@ class VersionManagerFragment:FragmentWithAnim(){
       table.setRows(rows,if(rows.isEmpty())-1 else chosen.coerceIn(0,rows.lastIndex))
       root.useView(table)
       root.action(tr("Preview selected","Просмотр выбранного"),rows.isNotEmpty()){
-        media.entries.take(500).getOrNull(chosen)?.let{com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager.showSelected(this,v.getGameDir(),it)}
+        media.entries.take(500).getOrNull(chosen)?.let{com.movtery.zalithlauncher.ui.prism.PrismMediaManager.showSelected(this,v.getGameDir(),it)}
       }
-      root.action(tr("Media manager","Медиафайлы")){com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager.show(this,v.getGameDir())}
-      root.action(tr("Game recordings","Записи игры")){com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager.show(this,v.getGameDir(),true)}
+      root.action(tr("Media manager","Медиафайлы")){com.movtery.zalithlauncher.ui.prism.PrismMediaManager.show(this,v.getGameDir())}
+      root.action(tr("Game recordings","Записи игры")){com.movtery.zalithlauncher.ui.prism.PrismMediaManager.show(this,v.getGameDir(),true)}
       root.action(tr("View folder","Открыть папку")){folder(v.getGameDir(),File(v.getGameDir(),"screenshots"))}
       root.action(tr("Refresh","Обновить")){render()}
     }
@@ -150,20 +150,20 @@ class VersionManagerFragment:FragmentWithAnim(){
       }
       val downloadPage=when(page){"mods"->0;"resourcepacks"->2;"saves"->3;"shaderpacks"->4;else->-1}
       if(downloadPage>=0)root.action(tr("Download ${labels[page]?.lowercase()}","Скачать ${labels[page]?.lowercase()}")){download(downloadPage)}
-      if(page=="resourcepacks"||page=="shaderpacks")root.action(tr("Pack manager","Менеджер пакетов")){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismPackManagerDialog.show(this,v,page=="shaderpacks")}
+      if(page=="resourcepacks"||page=="shaderpacks")root.action(tr("Pack manager","Менеджер пакетов")){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismPackManagerDialog.show(this,v,page=="shaderpacks")}
       root.action(tr("Add file","Добавить файл")){if(mods){dir.mkdirs();ZHTools.swapFragmentWithAnim(this,ModsFragment::class.java,ModsFragment.TAG,Bundle().apply{putString(ModsFragment.BUNDLE_ROOT_PATH,dir.absolutePath)})}else folder(v.getGameDir(),dir)}
       if(mods){
         fun toggle(enable:Boolean){
           if(!isTaskRunning())files.getOrNull(chosen)?.let{f->
             runCatching{com.movtery.zalithlauncher.feature.mod.PrismModAudit.setEnabled(dir,f,enable)}
-              .onSuccess{render()}.onFailure{com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Mod could not be changed","Не удалось изменить состояние мода")).setMessage(tr("The file cannot be renamed safely. Check for an existing file with the same name.","Невозможно безопасно переименовать файл. Проверьте, нет ли файла с таким же именем.")).setPositiveButton(android.R.string.ok,null).show()}
+              .onSuccess{render()}.onFailure{com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Mod could not be changed","Не удалось изменить состояние мода")).setMessage(tr("The file cannot be renamed safely. Check for an existing file with the same name.","Невозможно безопасно переименовать файл. Проверьте, нет ли файла с таким же именем.")).setPositiveButton(android.R.string.ok,null).show()}
           }
         }
         root.action(tr("Enable","Включить"),files.isNotEmpty()){toggle(true)};root.action(tr("Disable","Выключить"),files.isNotEmpty()){toggle(false)}
         ui.rule(root.actions)
-        root.action(tr("Check conflicts","Проверить конфликты")){com.movtery.zalithlauncher.ui.dotcraft.PrismModDialog.show(this,v)}
-        root.action(tr("Mod updates","Обновления модов")){com.movtery.zalithlauncher.ui.dotcraft.PrismModDialog.show(this,v,true)}
-        root.action(tr("Modpack workshop","Мастерская модпаков")){com.movtery.zalithlauncher.ui.dotcraft.PrismPackWorkshopDialog.show(this,v)}
+        root.action(tr("Check conflicts","Проверить конфликты")){com.movtery.zalithlauncher.ui.prism.PrismModDialog.show(this,v)}
+        root.action(tr("Mod updates","Обновления модов")){com.movtery.zalithlauncher.ui.prism.PrismModDialog.show(this,v,true)}
+        root.action(tr("Modpack workshop","Мастерская модпаков")){com.movtery.zalithlauncher.ui.prism.PrismPackWorkshopDialog.show(this,v)}
       }
       ui.rule(root.actions);root.action(tr("View Folder","Открыть папку")){folder(v.getGameDir(),dir)};root.action(tr("Refresh","Обновить")){render()}
     }
@@ -204,7 +204,7 @@ class VersionManagerFragment:FragmentWithAnim(){
  }
  private fun serversPage(root:PrismWindow,v:Version){
   val token=renderGeneration
-  com.movtery.zalithlauncher.ui.dotcraft.PrismServerCenter.attach(this,root,v,{isTaskRunning()},{window===root&&renderGeneration==token&&page=="servers"})
+  com.movtery.zalithlauncher.ui.prism.PrismServerCenter.attach(this,root,v,{isTaskRunning()},{window===root&&renderGeneration==token&&page=="servers"})
  }
  private fun logsPage(root:PrismWindow,v:Version){
   val game=v.getGameDir()
@@ -222,7 +222,7 @@ class VersionManagerFragment:FragmentWithAnim(){
   root.action(tr("View selected log","Просмотр журнала"),entries.isNotEmpty()){
     entries.getOrNull(chosen)?.second?.let{file->
       val view=PrismInstanceLogView(requireContext(),file,false)
-      val dialog=com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(file.name)
+      val dialog=com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(file.name)
         .setView(view).setPositiveButton(tr("Close","Закрыть"),null).create()
       dialog.show()
       view.minimumHeight=ui.dp(180)
@@ -293,7 +293,7 @@ class VersionManagerFragment:FragmentWithAnim(){
   window?.installHeader(settingHeader)
   val content=ui.col().apply{setPadding(0,ui.dp(4),0,0)};b.addView(content,LinearLayout.LayoutParams(-1,-2));
   val controlDir=File(com.movtery.zalithlauncher.utils.path.PathManager.DIR_CTRLMAP_PATH)
-  val layouts=com.movtery.zalithlauncher.ui.dotcraft.PrismControlLayouts
+  val layouts=com.movtery.zalithlauncher.ui.prism.PrismControlLayouts
   val advisor=com.movtery.zalithlauncher.feature.performance.SmartPerformanceAdvisor
   fun modeName(mode:com.movtery.zalithlauncher.feature.performance.PerformancePreset.Mode)=when(mode){
    com.movtery.zalithlauncher.feature.performance.PerformancePreset.Mode.OFF->tr("Off / manual","Выкл. / вручную")
@@ -305,7 +305,7 @@ class VersionManagerFragment:FragmentWithAnim(){
     var selectedValue=current
     val btn=ui.button("${names.getOrNull(ids.indexOf(current))?:current} ▾"){}.apply{minimumHeight=ui.dp(38);contentDescription=label}
     ui.settingRow(parent,label,btn,230)
-    btn.setOnClickListener{com.movtery.zalithlauncher.ui.dotcraft.PrismMenu.show(btn,label,names.mapIndexed{i,name->com.movtery.zalithlauncher.ui.dotcraft.PrismMenu.Item(name,selected=ids[i]==selectedValue){apply(ids[i]);selectedValue=ids[i];btn.text="${names[i]} ▾"}},300)}
+    btn.setOnClickListener{com.movtery.zalithlauncher.ui.prism.PrismMenu.show(btn,label,names.mapIndexed{i,name->com.movtery.zalithlauncher.ui.prism.PrismMenu.Item(name,selected=ids[i]==selectedValue){apply(ids[i]);selectedValue=ids[i];btn.text="${names[i]} ▾"}},300)}
   }
   fun save(){
     var created:File?=null
@@ -340,7 +340,7 @@ class VersionManagerFragment:FragmentWithAnim(){
    when(settingsTab){
     0->{val runtime=ui.group(content,tr("Java installation","Установка Java"))
       val pathButton=ui.button(c.getJavaDir().ifBlank{inherit}){}.apply{minimumHeight=ui.dp(38)}
-      val chooseRuntime={val ids=listOf("")+runtimes.map{it.name};val names=listOf(inherit)+runtimes.map{it.name};com.movtery.zalithlauncher.ui.dotcraft.PrismMenu.show(pathButton,"Java",names.mapIndexed{i,name->com.movtery.zalithlauncher.ui.dotcraft.PrismMenu.Item(name,R.drawable.dc_prism_java,selected=ids[i]==c.getJavaDir()){c.setJavaDir(ids[i]);pathButton.text=names[i]}});Unit}
+      val chooseRuntime={val ids=listOf("")+runtimes.map{it.name};val names=listOf(inherit)+runtimes.map{it.name};com.movtery.zalithlauncher.ui.prism.PrismMenu.show(pathButton,"Java",names.mapIndexed{i,name->com.movtery.zalithlauncher.ui.prism.PrismMenu.Item(name,R.drawable.dc_prism_java,selected=ids[i]==c.getJavaDir()){c.setJavaDir(ids[i]);pathButton.text=names[i]}});Unit}
       pathButton.setOnClickListener{chooseRuntime()}
       ui.settingRow(runtime,tr("Runtime","Среда Java"),pathButton,230)
       ui.addButton(runtime,tr("Manage Java","Управление Java")){ZHTools.swapFragmentWithAnim(this,SettingsFragment::class.java,SettingsFragment.TAG,Bundle().apply{putInt("dotcraft_settings_page",2);putInt("dotcraft_settings_subtab",1)})}
@@ -378,7 +378,7 @@ class VersionManagerFragment:FragmentWithAnim(){
       val controls=ui.group(content,tr("Touch control profile","Профиль управления"))
       val existing=controlDir.listFiles()?.filter{it.isFile&&it.name.endsWith(".json",true)&&
         !java.nio.file.Files.isSymbolicLink(it.toPath())}?.sortedBy{it.name.lowercase()}.orEmpty()
-      val presets=com.movtery.zalithlauncher.ui.dotcraft.PrismControlLayouts.Preset.entries
+      val presets=com.movtery.zalithlauncher.ui.prism.PrismControlLayouts.Preset.entries
       val stored=c.getControl().removePrefix("./")
       val ids=listOf("")+existing.map{it.name}+presets.map{"preset:${it.id}"}
       val names=listOf(inherit)+existing.map{it.nameWithoutExtension}+presets.map{tr("New","Новая")+": "+layouts.name(requireContext(),it)}

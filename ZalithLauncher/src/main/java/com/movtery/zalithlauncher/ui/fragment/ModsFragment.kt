@@ -129,7 +129,7 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                                         if(ModUtils.disableMod(it)){
                                             refreshPath()
                                             filesDialog.dismiss()
-                                        }else Toast.makeText(requireContext(),com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).tr("Could not rename without replacing a file","Невозможно переименовать без замены файла"),Toast.LENGTH_LONG).show()
+                                        }else Toast.makeText(requireContext(),com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).tr("Could not rename without replacing a file","Невозможно переименовать без замены файла"),Toast.LENGTH_LONG).show()
                                     }
                                 } else if (fileName.endsWith(ModUtils.DISABLE_JAR_FILE_SUFFIX)) {
                                     filesDialog.setFileSuffix(ModUtils.DISABLE_JAR_FILE_SUFFIX)
@@ -137,7 +137,7 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                                         if(ModUtils.enableMod(it)){
                                             refreshPath()
                                             filesDialog.dismiss()
-                                        }else Toast.makeText(requireContext(),com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).tr("Could not rename without replacing a file","Невозможно переименовать без замены файла"),Toast.LENGTH_LONG).show()
+                                        }else Toast.makeText(requireContext(),com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).tr("Could not rename without replacing a file","Невозможно переименовать без замены файла"),Toast.LENGTH_LONG).show()
                                     }
                                 }
 

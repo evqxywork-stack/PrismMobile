@@ -6,8 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.feature.download.enums.ModLoader
 import com.movtery.zalithlauncher.feature.version.VersionsManager
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismDownloadRow
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismDownloadRow
 
 /** Minecraft/loader groups retain the real provider's file adapters. Selection is explicit. */
 class ModListAdapter(private val fragment:ModListFragment, private val mData:MutableList<ModListItemBean>?) :

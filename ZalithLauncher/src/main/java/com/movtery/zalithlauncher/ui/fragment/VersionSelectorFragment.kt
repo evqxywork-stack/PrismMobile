@@ -5,8 +5,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import com.movtery.anim.AnimPlayer
 import com.movtery.zalithlauncher.event.sticky.MinecraftVersionValueEvent
-import com.movtery.zalithlauncher.ui.dotcraft.PrismNewInstanceView
-import com.movtery.zalithlauncher.ui.dotcraft.PrismTable
+import com.movtery.zalithlauncher.ui.prism.PrismNewInstanceView
+import com.movtery.zalithlauncher.ui.prism.PrismTable
 import com.movtery.zalithlauncher.feature.version.favorites.FavoritesVersionUtils
 import com.movtery.zalithlauncher.utils.ZHTools
 import net.kdt.pojavlaunch.JMinecraftVersionList
@@ -34,7 +34,7 @@ class VersionSelectorFragment:FragmentWithAnim(){
    override fun importPack(){if(!isTaskRunning())importLauncher.launch(null)}
    override fun modpacks(){ZHTools.swapFragmentWithAnim(this@VersionSelectorFragment,DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",1);putString("dotcraft_provider","MODRINTH")})}
    override fun curseforge(){val open={ZHTools.swapFragmentWithAnim(this@VersionSelectorFragment,DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",1);putString("dotcraft_provider","CURSEFORGE")});Unit};if(com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeCredentials.isConfigured())open()else com.movtery.zalithlauncher.feature.download.platform.curseforge.CurseForgeUi.chooseWithoutKey(requireContext()){if(isAdded)open()}}
-   override fun help(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setMessage(screen?.ui?.tr("Select Minecraft and a loader, then choose its version in the next step.","Выберите Minecraft и загрузчик, затем версию загрузчика.")).setPositiveButton(android.R.string.ok,null).show()}
+   override fun help(){com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setMessage(screen?.ui?.tr("Select Minecraft and a loader, then choose its version in the next step.","Выберите Minecraft и загрузчик, затем версию загрузчика.")).setPositiveButton(android.R.string.ok,null).show()}
   },runCatching{FavoritesVersionUtils.getFavoritesStructure().keys.toList()}.getOrDefault(emptyList()))
   screen=view;draw();return view
  }

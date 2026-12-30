@@ -14,9 +14,9 @@ import android.widget.LinearLayout
 import android.widget.Button
 import android.widget.TextView
 import com.movtery.zalithlauncher.feature.download.VersionAdapter
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
-import com.movtery.zalithlauncher.ui.dotcraft.PrismSkin
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.PrismSkin
 import com.movtery.zalithlauncher.utils.ZHTools
 import androidx.annotation.CallSuper
 import androidx.fragment.app.FragmentActivity

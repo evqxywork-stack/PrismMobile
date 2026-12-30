@@ -67,7 +67,7 @@ public class KeyboardDialog extends FullScreenDialog implements View.OnClickList
     @Override
     protected void onStart() {
         super.onStart();
-        com.movtery.zalithlauncher.ui.dotcraft.PrismGameDialogs.styleKeyboard(binding.getRoot(), binding.send,
+        com.movtery.zalithlauncher.ui.prism.PrismGameDialogs.styleKeyboard(binding.getRoot(), binding.send,
                 binding.close, getWindow());
     }
 

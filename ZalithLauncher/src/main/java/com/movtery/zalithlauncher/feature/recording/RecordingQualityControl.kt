@@ -5,8 +5,8 @@ import android.media.MediaFormat
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
 
 /** Persist requested recording ceilings, not claims about the hardware encoder.
  * A session snapshots these values; game rendering size/scale never changes here. */

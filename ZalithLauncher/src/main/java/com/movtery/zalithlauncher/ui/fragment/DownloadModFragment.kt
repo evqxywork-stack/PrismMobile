@@ -289,10 +289,10 @@ class DownloadModFragment : ModListFragment() {
                     addMoreView(AnimButton(activity).apply {
                         layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
                         setText(R.string.download_info_load_screenshot)
-                        val ui=com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(activity)
+                        val ui=com.movtery.zalithlauncher.ui.prism.DesktopUi(activity)
                         if(ui.modern){
                             backgroundTintList=null;stateListAnimator=null;background=ui.commandBox()
-                            setTextColor(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TEXT)
+                            setTextColor(com.movtery.zalithlauncher.ui.prism.DesktopUi.TEXT)
                             minHeight=ui.dp(44);isAllCaps=false
                         }
                         setOnClickListener {

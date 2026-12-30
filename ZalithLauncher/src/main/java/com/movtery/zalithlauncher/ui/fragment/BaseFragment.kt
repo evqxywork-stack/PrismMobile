@@ -22,7 +22,7 @@ abstract class BaseFragment : Fragment, TaskCountListener {
     override fun onStart() {
         super.onStart()
         ProgressKeeper.addTaskCountListener(this)
-        view?.let{root->root.post{if(root.isAttachedToWindow)com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(root)}}
+        view?.let{root->root.post{if(root.isAttachedToWindow)com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(root)}}
     }
 
     override fun onStop() {

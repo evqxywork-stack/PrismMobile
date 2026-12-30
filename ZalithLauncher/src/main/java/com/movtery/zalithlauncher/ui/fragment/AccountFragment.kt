@@ -11,12 +11,12 @@ import com.movtery.zalithlauncher.feature.accounts.AccountsManager
 import com.movtery.zalithlauncher.feature.accounts.LocalAccountUtils
 import com.movtery.zalithlauncher.event.value.LocalLoginEvent
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
-import com.movtery.zalithlauncher.ui.dotcraft.PrismTable
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.BG
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.PANEL
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.Companion.TEXT
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.PrismTable
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.BG
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.PANEL
+import com.movtery.zalithlauncher.ui.prism.DesktopUi.Companion.TEXT
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.path.PathManager
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment
@@ -37,10 +37,10 @@ class AccountFragment:FragmentWithAnim(){
   val nav=listOf(tr("Launcher","Лаунчер") to R.drawable.prism_mobile_mark,"Minecraft" to R.drawable.dc_prism_minecraft,"Java" to R.drawable.dc_prism_java,tr("Language","Язык") to R.drawable.dc_prism_language,tr("Video","Графика") to R.drawable.dc_prism_settings,tr("Controls","Управление") to R.drawable.dc_prism_instance_settings,tr("Accounts","Аккаунты") to R.drawable.dc_prism_accounts,tr("Experimental","Экспериментальные") to R.drawable.dc_prism_about)
   fun jump(i:Int){ZHTools.swapFragmentWithAnim(this,SettingsFragment::class.java,SettingsFragment.TAG,Bundle().apply{putInt("dotcraft_settings_page",i)})}
   for(i in nav.indices)root.nav(nav[i].first,nav[i].second,i==6){if(i!=6)jump(i)}
-  root.heading(tr("Accounts","Аккаунты"),R.drawable.dc_prism_accounts);root.tableBody();root.bottom({com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setMessage(tr("Add a Microsoft account that owns Minecraft Java Edition.","Добавьте учётную запись Microsoft с Minecraft Java Edition.")).setPositiveButton(android.R.string.ok,null).show()},listOf(tr("Close","Закрыть") to {forceBack()}));render();return root
+  root.heading(tr("Accounts","Аккаунты"),R.drawable.dc_prism_accounts);root.tableBody();root.bottom({com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setMessage(tr("Add a Microsoft account that owns Minecraft Java Edition.","Добавьте учётную запись Microsoft с Minecraft Java Edition.")).setPositiveButton(android.R.string.ok,null).show()},listOf(tr("Close","Закрыть") to {forceBack()}));render();return root
  }
  private fun addLocal(){
-  fun nameDialog(){val name=ui.edit(tr("Profile name","Имя профиля"));val dialog=com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Offline profile","Локальный профиль")).setView(name).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,null).create();dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{val value=name.text.toString().trim();if(!value.matches(Regex("[A-Za-z0-9_]{3,16}"))){name.error=tr("3–16 letters, numbers or underscore","3–16 латинских букв, цифр или подчёркиваний")}else{EventBus.getDefault().post(LocalLoginEvent(value));dialog.dismiss()}}};dialog.show()}
+  fun nameDialog(){val name=ui.edit(tr("Profile name","Имя профиля"));val dialog=com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Offline profile","Локальный профиль")).setView(name).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,null).create();dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{val value=name.text.toString().trim();if(!value.matches(Regex("[A-Za-z0-9_]{3,16}"))){name.error=tr("3–16 letters, numbers or underscore","3–16 латинских букв, цифр или подчёркиваний")}else{EventBus.getDefault().post(LocalLoginEvent(value));dialog.dismiss()}}};dialog.show()}
   LocalAccountUtils.checkUsageAllowed(object:LocalAccountUtils.CheckResultListener{override fun onUsageAllowed(){nameDialog()};override fun onUsageDenied(){LocalAccountUtils.openDialog(requireActivity(),com.movtery.zalithlauncher.ui.dialog.TipDialog.OnConfirmClickListener{checked->LocalAccountUtils.saveReminders(checked);nameDialog()},getString(R.string.account_no_microsoft_account_local)+getString(R.string.account_purchase_minecraft_account_tip),R.string.account_no_microsoft_account_continue)}})
  }
  private fun render(){val root=window?:return;val accounts=AccountsManager.allAccounts;val current=AccountsManager.currentAccount;val checked=accounts.indexOfFirst{it.uniqueUUID==(selected?:current?.uniqueUUID)}
@@ -96,7 +96,7 @@ class AccountFragment:FragmentWithAnim(){
   root.action(tr("Add Offline","Добавить локальный")){addLocal()}
   root.action(tr("Skin Studio","Студия скинов")){ZHTools.swapFragmentWithAnim(this,SkinStudioFragment::class.java,SkinStudioFragment.TAG,Bundle().apply{putString(SkinStudioFragment.ARG_ACCOUNT,account?.uniqueUUID)})}
   root.action(tr("Refresh","Обновить"),account!=null){account?.let{AccountsManager.performLogin(requireContext(),it)}}
-  root.action(tr("Remove","Удалить"),account!=null){account?.let{a->if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Remove account?","Удалить аккаунт?")).setMessage(a.username).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->File(PathManager.DIR_ACCOUNT_NEW,a.uniqueUUID).delete();File(PathManager.DIR_USER_SKIN,a.uniqueUUID+".png").delete();AccountsManager.reload();selected=null;render()}.show()}}
+  root.action(tr("Remove","Удалить"),account!=null){account?.let{a->if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Remove account?","Удалить аккаунт?")).setMessage(a.username).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->File(PathManager.DIR_ACCOUNT_NEW,a.uniqueUUID).delete();File(PathManager.DIR_USER_SKIN,a.uniqueUUID+".png").delete();AccountsManager.reload();selected=null;render()}.show()}}
   root.action(tr("Set Default","Выбрать основным"),account!=null){account?.let{if(!isTaskRunning())AccountsManager.currentAccount=it}}
  }
  override fun onStart(){super.onStart();EventBus.getDefault().register(this);AccountsManager.reload();render()};override fun onStop(){EventBus.getDefault().unregister(this);super.onStop()};@Subscribe(threadMode=ThreadMode.MAIN)fun event(e:AccountUpdateEvent){render()};override fun onDestroyView(){window=null;super.onDestroyView()};override fun slideIn(animPlayer:AnimPlayer){};override fun slideOut(animPlayer:AnimPlayer){}

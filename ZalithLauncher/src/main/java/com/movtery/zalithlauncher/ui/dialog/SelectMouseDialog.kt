@@ -19,7 +19,7 @@ class SelectMouseDialog(
 ) : AbstractSelectDialog(context) {
 
     override fun initDialog(recyclerView: RecyclerView) {
-        com.movtery.zalithlauncher.ui.dotcraft.PrismGameDialogs.stylePicker(binding.root,binding.titleView,binding.closeButton,recyclerView)
+        com.movtery.zalithlauncher.ui.prism.PrismGameDialogs.stylePicker(binding.root,binding.titleView,binding.closeButton,recyclerView)
         initView(recyclerView)
         setTitleText(R.string.custom_mouse_title)
         setMessageText(

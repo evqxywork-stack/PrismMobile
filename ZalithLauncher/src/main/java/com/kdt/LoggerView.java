@@ -78,7 +78,7 @@ public class LoggerView extends ConstraintLayout {
     private void init() {
         binding = ViewLoggerBinding.inflate(LayoutInflater.from(getContext()), this, true);
 
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(this);
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(this);
         binding.logView.setTypeface(Typeface.MONOSPACE);
         binding.logView.setMaxLines(Integer.MAX_VALUE);
         binding.logView.setEllipsize(null);

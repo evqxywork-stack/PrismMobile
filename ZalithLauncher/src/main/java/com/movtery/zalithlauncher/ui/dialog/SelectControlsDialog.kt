@@ -12,7 +12,7 @@ class SelectControlsDialog(
 ) : AbstractSelectDialog(context) {
 
     override fun initDialog(recyclerView: RecyclerView) {
-        com.movtery.zalithlauncher.ui.dotcraft.PrismGameDialogs.stylePicker(binding.root,binding.titleView,binding.closeButton,recyclerView)
+        com.movtery.zalithlauncher.ui.prism.PrismGameDialogs.stylePicker(binding.root,binding.titleView,binding.closeButton,recyclerView)
         ControlsListViewCreator(context, recyclerView).apply {
             listAtPath()
             setSelectedListener(object : ControlSelectedListener() {

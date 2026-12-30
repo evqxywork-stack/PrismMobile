@@ -22,15 +22,15 @@ import com.movtery.zalithlauncher.feature.version.favorites.FavoritesVersionUtil
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.activity.SplashActivity
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopInput
-import com.movtery.zalithlauncher.ui.dotcraft.DotCraftPlaytime
-import com.movtery.zalithlauncher.ui.dotcraft.HomePresentation
-import com.movtery.zalithlauncher.ui.dotcraft.InstanceIconCache
-import com.movtery.zalithlauncher.ui.dotcraft.PrismHomeView
-import com.movtery.zalithlauncher.ui.dotcraft.PrismMenu
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance
-import com.movtery.zalithlauncher.ui.dotcraft.PrismNextCovers
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.DesktopInput
+import com.movtery.zalithlauncher.ui.prism.PrismPlaytime
+import com.movtery.zalithlauncher.ui.prism.HomePresentation
+import com.movtery.zalithlauncher.ui.prism.InstanceIconCache
+import com.movtery.zalithlauncher.ui.prism.PrismHomeView
+import com.movtery.zalithlauncher.ui.prism.PrismMenu
+import com.movtery.zalithlauncher.ui.prism.PrismAppearance
+import com.movtery.zalithlauncher.ui.prism.PrismNextCovers
 import com.movtery.zalithlauncher.ui.fragment.*
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.file.FileDeletionHandler
@@ -145,7 +145,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             loader.contains("quilt")->R.drawable.nova_instance_quilt
             v.getVersionName().contains("snapshot",true)||Regex("\\d+w\\d+[a-z]").containsMatchIn(v.getVersionName())->R.drawable.nova_instance_snapshot
             else->R.drawable.nova_instance_vanilla
-        }else when{loader.contains("fabric")->R.drawable.dc_instance_diamond;loader.contains("neoforge")->R.drawable.dc_instance_iron;loader.contains("forge")->R.drawable.dc_instance_tnt;loader.contains("quilt")->R.drawable.dc_instance_gold;v.getVersionName().contains("snapshot",true)||Regex("\\d+w\\d+[a-z]").containsMatchIn(v.getVersionName())->R.drawable.dc_instance_dirt;else->R.drawable.dc_instance_stone};val stats=DotCraftPlaytime.instanceStats(v.getVersionPath());PrismHomeView.Instance(v.getVersionName(),v.getVersionName(),groups.entries.firstOrNull{v.getVersionName() in it.value}?.key.orEmpty(),customDrawable?:requireContext().getDrawable(res),customDrawable!=null,info?.getInfoString()?.let{"Minecraft $it"}?:"Minecraft ${v.getVersionName()}",HomePresentation.favorite(v.getVersionPath()),stats.seconds,stats.lastPlayed,if(PrismAppearance.supportsCovers(requireContext()))v.getGameDir()else null)},chosen?.getVersionName(),AccountsManager.currentAccount?.username.orEmpty(),DotCraftPlaytime.totalSeconds(requireContext()))
+        }else when{loader.contains("fabric")->R.drawable.dc_instance_diamond;loader.contains("neoforge")->R.drawable.dc_instance_iron;loader.contains("forge")->R.drawable.dc_instance_tnt;loader.contains("quilt")->R.drawable.dc_instance_gold;v.getVersionName().contains("snapshot",true)||Regex("\\d+w\\d+[a-z]").containsMatchIn(v.getVersionName())->R.drawable.dc_instance_dirt;else->R.drawable.dc_instance_stone};val stats=PrismPlaytime.instanceStats(v.getVersionPath());PrismHomeView.Instance(v.getVersionName(),v.getVersionName(),groups.entries.firstOrNull{v.getVersionName() in it.value}?.key.orEmpty(),customDrawable?:requireContext().getDrawable(res),customDrawable!=null,info?.getInfoString()?.let{"Minecraft $it"}?:"Minecraft ${v.getVersionName()}",HomePresentation.favorite(v.getVersionPath()),stats.seconds,stats.lastPlayed,if(PrismAppearance.supportsCovers(requireContext()))v.getGameDir()else null)},chosen?.getVersionName(),AccountsManager.currentAccount?.username.orEmpty(),PrismPlaytime.totalSeconds(requireContext()))
         h.setNextBenchmarkDirectory(chosen?.let{VersionsManager.getZalithVersionPath(it)})
     }
     private fun loadCustom(file:File):android.graphics.drawable.Drawable?=iconCache.get(file)?.let{BitmapDrawable(resources,it)}
@@ -207,8 +207,8 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "catalog"->open(DownloadFragment::class.java,DownloadFragment.TAG)
         "resourcepacks"->open(DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",2)})
         "shaders"->open(DownloadFragment::class.java,DownloadFragment.TAG,Bundle().apply{putInt("dotcraft_download_page",4)})
-        "diagnostics"->if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismReviewTools.show(this,chosen){refresh()}
-        "media"->com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager.show(this,v?.getGameDir())
+        "diagnostics"->if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismReviewTools.show(this,chosen){refresh()}
+        "media"->com.movtery.zalithlauncher.ui.prism.PrismMediaManager.show(this,v?.getGameDir())
         "logs"->if(v!=null)openFolder(File(v.getGameDir(),"logs"))else openFolder(File(PathManager.DIR_LAUNCHER_LOG))
         "source"->runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/evqxywork-stack/PrismMobile")))}.onFailure{toast(tr("No browser available","Нет доступного браузера"))}
         "window_options"->menu("window_options",tr("Window actions","Действия окна"),listOf(
@@ -227,7 +227,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "next_cover"->if(PrismAppearance.supportsCovers(requireContext())&&!isTaskRunning())nextCoverMenu()
         "minimize"->requireActivity().moveTaskToBack(true)
         "maximize"->{systemBars=!systemBars;val a=requireActivity();if(systemBars){a.window.decorView.setOnSystemUiVisibilityChangeListener(null);a.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);a.window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_VISIBLE}else{Tools.setFullscreen(a)}}
-        "close"->com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Quit Prism Mobile?","Закрыть Prism Mobile?" )).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->requireActivity().finish()}.show()
+        "close"->com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Quit Prism Mobile?","Закрыть Prism Mobile?" )).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->requireActivity().finish()}.show()
         "launch"->if(v!=null&&!isTaskRunning())EventBus.getDefault().post(LaunchGameEvent())
         "instance_more"->if(v!=null&&!isTaskRunning())menu("instance_more",v.getVersionName(),listOf(
             item(tr("Change group","Сменить группу"),R.drawable.dc_prism_tag){action("group")},
@@ -248,10 +248,10 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
         "edit"->if(v!=null&&!isTaskRunning())open(VersionManagerFragment::class.java,VersionManagerFragment.TAG)
         "group"->if(v!=null&&!isTaskRunning())changeGroup(v)
         "folder"->if(v!=null)openFolder(v.getGameDir())
-        "export"->if(v!=null&&!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PortableTransferDialog.show(this,v)
+        "export"->if(v!=null&&!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PortableTransferDialog.show(this,v)
         "export_options"->if(v!=null&&!isTaskRunning())exportOptions(v)
         "export_raw"->if(v!=null&&!isTaskRunning()){
-            com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext())
+            com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext())
                 .setTitle(tr("Export whole instance folder?","Экспортировать всю папку сборки?"))
                 .setMessage(tr("This is an unfiltered local archive. Worlds, third-party mod configurations and private data inside the folder may be included. Use portable export for device transfer.","Это архив папки без фильтрации. В него могут попасть миры, настройки сторонних модов и личные данные из папки. Для переноса используйте переносимый архив."))
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(tr("Choose file","Выбрать файл")){_,_->
@@ -259,7 +259,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
                 }.show()
         }
         "copy"->if(v!=null&&!isTaskRunning())VersionsManager.openCopyDialog(requireActivity(),v)
-        "delete"->if(v!=null&&!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Delete instance?","Удалить сборку?" )).setMessage(v.getVersionName()+"\n"+tr("This removes its files, including its isolated worlds.","Будут удалены файлы сборки, включая изолированные миры.")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->FileDeletionHandler(requireActivity(),listOf(v.getVersionPath()),Task.runTask{VersionsManager.refresh("DotCraftDelete")}.ended(TaskExecutors.getAndroidUI()){if(isAdded)refresh()}).start()}.show()
+        "delete"->if(v!=null&&!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Delete instance?","Удалить сборку?" )).setMessage(v.getVersionName()+"\n"+tr("This removes its files, including its isolated worlds.","Будут удалены файлы сборки, включая изолированные миры.")).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->FileDeletionHandler(requireActivity(),listOf(v.getVersionPath()),Task.runTask{VersionsManager.refresh("DotCraftDelete")}.ended(TaskExecutors.getAndroidUI()){if(isAdded)refresh()}).start()}.show()
         "shortcut"->if(v!=null)createShortcut(v)
     }}
     override fun sidebarWidthChanged(widthDp:Int){
@@ -337,12 +337,12 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
     }
     private fun exportOptions(v:Version){
         menu("export_options",tr("Export instance","Экспорт сборки"),listOf(
-            item(tr("Portable transfer","Переносимый архив"),R.drawable.dc_prism_export,tr("Selected files, safe preferences and optional worlds","Выбранные файлы, безопасные настройки и миры по желанию")){com.movtery.zalithlauncher.ui.dotcraft.PortableTransferDialog.show(this,v)},
+            item(tr("Portable transfer","Переносимый архив"),R.drawable.dc_prism_export,tr("Selected files, safe preferences and optional worlds","Выбранные файлы, безопасные настройки и миры по желанию")){com.movtery.zalithlauncher.ui.prism.PortableTransferDialog.show(this,v)},
             item(tr("Whole folder ZIP","ZIP всей папки"),R.drawable.dc_prism_viewfolder,tr("Unfiltered; confirm before exporting","Без фильтрации; требует подтверждения")){action("export_raw")}
         ))
     }
     private fun createShortcut(v:Version){val ctx=requireContext();val manager=ctx.getSystemService(ShortcutManager::class.java);if(manager==null||!manager.isRequestPinShortcutSupported){toast(tr("This device does not support pinned shortcuts","Устройство не поддерживает ярлыки"));return};val intent=Intent(ctx,SplashActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra(SHORTCUT_INSTANCE,v.getVersionName());val id="dotcraft-"+java.util.UUID.nameUUIDFromBytes(v.getVersionName().toByteArray());val info=ShortcutInfo.Builder(ctx,id).setShortLabel(v.getVersionName().take(32)).setLongLabel(v.getVersionName()).setIcon(Icon.createWithResource(ctx,R.mipmap.ic_launcher)).setIntent(intent).build();if(manager.requestPinShortcut(info,null))toast(tr("Confirm the shortcut in Android","Подтвердите ярлык в Android"))}
-    private fun changeGroup(v:Version){val input=ui.edit(tr("Group name","Название группы"));val groups=runCatching{FavoritesVersionUtils.getFavoritesStructure()}.getOrDefault(emptyMap());input.setText(groups.entries.firstOrNull{v.getVersionName() in it.value}?.key.orEmpty());com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Change Group","Сменить группу")).setView(input).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->val g=input.text.toString().trim();FavoritesVersionUtils.updateVersionFolders(v.getVersionName(),if(g.isEmpty())emptySet() else setOf(g));refresh()}.show()}
+    private fun changeGroup(v:Version){val input=ui.edit(tr("Group name","Название группы"));val groups=runCatching{FavoritesVersionUtils.getFavoritesStructure()}.getOrDefault(emptyMap());input.setText(groups.entries.firstOrNull{v.getVersionName() in it.value}?.key.orEmpty());com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle(tr("Change Group","Сменить группу")).setView(input).setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok){_,_->val g=input.text.toString().trim();FavoritesVersionUtils.updateVersionFolders(v.getVersionName(),if(g.isEmpty())emptySet() else setOf(g));refresh()}.show()}
     private fun openFolder(file:File){if(!file.exists())file.mkdirs();open(FilesFragment::class.java,FilesFragment.TAG,Bundle().apply{putString(FilesFragment.BUNDLE_LIST_PATH,file.absolutePath)})}
     private fun folders(){
         val v=chosen
@@ -368,18 +368,18 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
     private fun helpMenu(anchor:String="help"){
         menu(anchor,tr("Help and tools","Справка и инструменты"),listOf(
             item(tr("Find instances","Поиск сборок"),R.drawable.dc_prism_minecraft,tr("Filter the instance list","Фильтр списка сборок")){home?.showSearch()},
-            item(tr("Game tools","Игровые инструменты"),R.drawable.dc_prism_instance_settings,tr("Performance, compatibility, modpacks and recovery","Производительность, совместимость, модпаки и восстановление"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismReviewTools.show(this,chosen){refresh()}},
+            item(tr("Game tools","Игровые инструменты"),R.drawable.dc_prism_instance_settings,tr("Performance, compatibility, modpacks and recovery","Производительность, совместимость, модпаки и восстановление"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismReviewTools.show(this,chosen){refresh()}},
             item(tr("Downloads and modpacks","Загрузки и модпаки"),R.drawable.dc_prism_centralmods,tr("Modrinth, CurseForge and resources","Modrinth, CurseForge и ресурсы")){open(DownloadFragment::class.java,DownloadFragment.TAG)},
             item(tr("Skin Studio","Студия скинов"),R.drawable.dc_prism_accounts,tr("3D preview, pixel editor and PNG skins","3D-просмотр, рисование и PNG-скины")){open(com.movtery.zalithlauncher.ui.fragment.SkinStudioFragment::class.java,com.movtery.zalithlauncher.ui.fragment.SkinStudioFragment.TAG)},
             item(tr("Touch controls","Управление"),R.drawable.dc_prism_instance_settings,tr("Manage touch control layouts","Редактор раскладок управления")){open(ControlButtonFragment::class.java,ControlButtonFragment.TAG)},
-            item(tr("Media gallery","Скриншоты и записи"),R.drawable.dc_prism_screenshots,tr("View, export and manage game media","Просмотр, экспорт и управление игровыми медиа"),separator=true){com.movtery.zalithlauncher.ui.dotcraft.PrismMediaManager.show(this,chosen?.getGameDir())},
-            item(tr("Analyze game errors","Анализ ошибок игры"),R.drawable.dc_prism_log,tr("Local crash analysis and fixes","Локальный анализ вылетов и советы по исправлению")){com.movtery.zalithlauncher.ui.dotcraft.CrashDiagnosticsDialog.show(requireActivity(),chosen?.getGameDir())},
-            item(tr("Transfer between devices","Перенос между устройствами"),R.drawable.dc_prism_export,tr("Export or import instances and preferences via Drive or a file","Экспорт и импорт сборок и настроек через облако или файл"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PortableTransferDialog.show(this,chosen)},
-            item(tr("GPU driver manager","Менеджер драйверов GPU"),R.drawable.dc_prism_instance_settings,tr("Installed drivers, system Vulkan and rollback","Установленные драйверы, системный Vulkan и откат"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismDriverDialog.show(requireActivity(),chosen)},
-            item(tr("Launcher updates","Обновления лаунчера"),R.drawable.dc_prism_centralmods,tr("Check releases and verify APK","Проверка релизов и подписи APK"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismUpdateDialog.show(this)},
-            item(tr("Instance snapshots","Снимки сборок"),R.drawable.dc_prism_export,tr("Snapshot mods and settings; restore as a separate copy","Снимки модов и настроек; восстановление отдельной копией"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismInstanceSnapshotsDialog.show(this,chosen)},
-            item(tr("Graphics check","Проверка графики"),R.drawable.dc_prism_instance_settings,tr("Renderer, driver and terrain checks","Рендерер, драйвер и проверка отображения мира")){com.movtery.zalithlauncher.ui.dotcraft.GraphicsCheckDialog.show(requireActivity(),chosen)},
-            item(tr("Storage health","Состояние хранилища"),R.drawable.dc_prism_viewfolder,tr("Measure and safely clear regenerable cache data","Измерение и безопасная очистка восстанавливаемого кэша")){if(!isTaskRunning())com.movtery.zalithlauncher.ui.dotcraft.PrismStorageHealthDialog.show(this)},
+            item(tr("Media gallery","Скриншоты и записи"),R.drawable.dc_prism_screenshots,tr("View, export and manage game media","Просмотр, экспорт и управление игровыми медиа"),separator=true){com.movtery.zalithlauncher.ui.prism.PrismMediaManager.show(this,chosen?.getGameDir())},
+            item(tr("Analyze game errors","Анализ ошибок игры"),R.drawable.dc_prism_log,tr("Local crash analysis and fixes","Локальный анализ вылетов и советы по исправлению")){com.movtery.zalithlauncher.ui.prism.CrashDiagnosticsDialog.show(requireActivity(),chosen?.getGameDir())},
+            item(tr("Transfer between devices","Перенос между устройствами"),R.drawable.dc_prism_export,tr("Export or import instances and preferences via Drive or a file","Экспорт и импорт сборок и настроек через облако или файл"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PortableTransferDialog.show(this,chosen)},
+            item(tr("GPU driver manager","Менеджер драйверов GPU"),R.drawable.dc_prism_instance_settings,tr("Installed drivers, system Vulkan and rollback","Установленные драйверы, системный Vulkan и откат"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismDriverDialog.show(requireActivity(),chosen)},
+            item(tr("Launcher updates","Обновления лаунчера"),R.drawable.dc_prism_centralmods,tr("Check releases and verify APK","Проверка релизов и подписи APK"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismUpdateDialog.show(this)},
+            item(tr("Instance snapshots","Снимки сборок"),R.drawable.dc_prism_export,tr("Snapshot mods and settings; restore as a separate copy","Снимки модов и настроек; восстановление отдельной копией"),enabled=!isTaskRunning()){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismInstanceSnapshotsDialog.show(this,chosen)},
+            item(tr("Graphics check","Проверка графики"),R.drawable.dc_prism_instance_settings,tr("Renderer, driver and terrain checks","Рендерер, драйвер и проверка отображения мира")){com.movtery.zalithlauncher.ui.prism.GraphicsCheckDialog.show(requireActivity(),chosen)},
+            item(tr("Storage health","Состояние хранилища"),R.drawable.dc_prism_viewfolder,tr("Measure and safely clear regenerable cache data","Измерение и безопасная очистка восстанавливаемого кэша")){if(!isTaskRunning())com.movtery.zalithlauncher.ui.prism.PrismStorageHealthDialog.show(this)},
             item(tr("Quick tools and diagnostics","Быстрые инструменты и диагностика"),R.drawable.dc_prism_externaltools,tr("Folders, device info and logs","Папки, сведения об устройстве и логи")){quickTools()},
             item(tr("Interface scale","Масштаб интерфейса"),R.drawable.dc_prism_settings,tr("Adjust size for your screen","Настроить размер под экран")){open(SettingsFragment::class.java,SettingsFragment.TAG,Bundle().apply{putInt("dotcraft_settings_page",0);putInt("dotcraft_settings_subtab",1)})},
             item(tr("About Prism Mobile","О Prism Mobile"),R.drawable.dc_prism_about,tr("Version and project information","Версия и сведения о проекте")){about()}
@@ -418,7 +418,7 @@ class MainMenuFragment:BaseFragment(),PrismHomeView.Listener {
             item(label,icons.getOrElse(i){R.drawable.dc_prism_viewfolder},separator=i==3,action=action)
         })
     }
-    private fun about(){com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.25 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Classic Prism-inspired interface. Game tools and Android settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Классический интерфейс в стиле Prism. Игровые инструменты и настройки Android сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
+    private fun about(){com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(requireContext()).setTitle("Prism Mobile 0.10.25 Beta").setIcon(R.drawable.prism_mobile_mark).setMessage(tr("Classic Prism-inspired interface. Game tools and Android settings remain available. This is an independent, unofficial GPLv3 project based on Zalith Launcher 1. Modern game backend support is experimental. Colored icons: pexner and Prism 9.4 resources.","Классический интерфейс в стиле Prism. Игровые инструменты и настройки Android сохранены. Независимый неофициальный проект GPLv3 на базе Zalith Launcher 1. Поддержка нового игрового бэкенда экспериментальная. Цветные иконки: pexner и ресурсы Prism 9.4.")).setPositiveButton(android.R.string.ok,null).show()}
     private fun toast(msg:String)=Toast.makeText(requireContext(),msg,Toast.LENGTH_SHORT).show()
     private fun open(cls:Class<out androidx.fragment.app.Fragment>,tag:String,b:Bundle?=null){ZHTools.swapFragmentWithAnim(this,cls,tag,b)}
 }

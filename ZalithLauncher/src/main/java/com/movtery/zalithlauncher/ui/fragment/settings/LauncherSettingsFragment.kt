@@ -17,7 +17,7 @@ import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.BaseSettingsWrapp
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.ListSettingsWrapper
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.SeekBarSettingsWrapper
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
-import com.movtery.zalithlauncher.ui.dotcraft.PrismStorageHealthDialog
+import com.movtery.zalithlauncher.ui.prism.PrismStorageHealthDialog
 import com.movtery.zalithlauncher.utils.ZHTools
 import net.kdt.pojavlaunch.LauncherActivity
 import org.greenrobot.eventbus.EventBus
@@ -169,7 +169,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             context,
             binding.checkUpdateLayout
         ) {
-            com.movtery.zalithlauncher.ui.dotcraft.PrismUpdateDialog.show(this)
+            com.movtery.zalithlauncher.ui.prism.PrismUpdateDialog.show(this)
         }
 
         SwitchSettingsWrapper(

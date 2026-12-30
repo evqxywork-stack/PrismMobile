@@ -11,7 +11,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.ContextExecutor
 import com.movtery.zalithlauncher.databinding.ViewGameMenuBinding
 import com.movtery.zalithlauncher.setting.Settings
-import com.movtery.zalithlauncher.ui.dotcraft.PrismGameMenu
+import com.movtery.zalithlauncher.ui.prism.PrismGameMenu
 import com.movtery.zalithlauncher.utils.path.PathManager
 import org.junit.Assert.*
 import org.junit.Test

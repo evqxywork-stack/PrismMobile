@@ -43,7 +43,7 @@ public class MicrosoftLoginFragment extends BaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         binding.returnButton.setOnClickListener(v -> forceBack());
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(binding.returnButton);
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(binding.returnButton);
 
         setWebViewSettings();
         if(savedInstanceState == null) startNewSession();

@@ -56,7 +56,7 @@ abstract class AbstractResourceDownloadFragment(
 ) : FragmentWithAnim(R.layout.fragment_download_resource) {
     private lateinit var binding: FragmentDownloadResourceBinding
     private var refreshProviderButtons:(()->Unit)?=null
-    private var dotcraftPreview:com.movtery.zalithlauncher.ui.dotcraft.PrismResourcePreview?=null
+    private var dotcraftPreview:com.movtery.zalithlauncher.ui.prism.PrismResourcePreview?=null
 
     private lateinit var mPlatformAdapter: ObjectSpinnerAdapter<Platform>
     private lateinit var mSortAdapter: ObjectSpinnerAdapter<Sort>
@@ -110,10 +110,10 @@ abstract class AbstractResourceDownloadFragment(
         binding.apply {
             recyclerView.apply {
                 layoutManager = LinearLayoutManager(requireContext())
-                layoutAnimation = if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).modern)null else LayoutAnimationController(
+                layoutAnimation = if(com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).modern)null else LayoutAnimationController(
                     AnimationUtils.loadAnimation(requireContext(), R.anim.fade_downwards)
                 )
-                if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).modern)itemAnimator=null
+                if(com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).modern)itemAnimator=null
                 addOnScrollListener(object : OnScrollListener() {
                     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                         val lm = layoutManager as LinearLayoutManager
@@ -204,32 +204,32 @@ abstract class AbstractResourceDownloadFragment(
             returnButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
         }
 
-        val preview=com.movtery.zalithlauncher.ui.dotcraft.PrismResourcePreview.install(binding)
+        val preview=com.movtery.zalithlauncher.ui.prism.PrismResourcePreview.install(binding)
         dotcraftPreview=preview
         binding.applyBrowserFilters.setOnClickListener {
             closeSpinner()
             binding.operateMainLayout.visibility=View.GONE
             preview.visibility=View.VISIBLE
             binding.filterToggle.isSelected=false
-            if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).modern){
-                binding.filterToggle.background=com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).commandBox(false)
-                binding.filterToggle.setTextColor(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TEXT)
+            if(com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).modern){
+                binding.filterToggle.background=com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).commandBox(false)
+                binding.filterToggle.setTextColor(com.movtery.zalithlauncher.ui.prism.DesktopUi.TEXT)
             }
             search()
         }
-        val ui=com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext())
-        binding.loadingLayout.background=ui.box(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TABLE,com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.EDGE,2)
-        binding.statusText.background=ui.clickBox(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TABLE,com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.EDGE)
-        binding.operateMainLayout.setBackgroundColor(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TABLE)
-        binding.searchView.background=ui.clickBox(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.SELECT,com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.BLUE)
-        if(ui.modern)com.movtery.zalithlauncher.ui.dotcraft.PrismResourceBrowserAppearance.apply(binding)
-        if(ui.nova)refreshProviderButtons=com.movtery.zalithlauncher.ui.dotcraft.PrismResourceBrowserAppearance.providers(binding,{mCurrentPlatform}){provider->
+        val ui=com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext())
+        binding.loadingLayout.background=ui.box(com.movtery.zalithlauncher.ui.prism.DesktopUi.TABLE,com.movtery.zalithlauncher.ui.prism.DesktopUi.EDGE,2)
+        binding.statusText.background=ui.clickBox(com.movtery.zalithlauncher.ui.prism.DesktopUi.TABLE,com.movtery.zalithlauncher.ui.prism.DesktopUi.EDGE)
+        binding.operateMainLayout.setBackgroundColor(com.movtery.zalithlauncher.ui.prism.DesktopUi.TABLE)
+        binding.searchView.background=ui.clickBox(com.movtery.zalithlauncher.ui.prism.DesktopUi.SELECT,com.movtery.zalithlauncher.ui.prism.DesktopUi.BLUE)
+        if(ui.modern)com.movtery.zalithlauncher.ui.prism.PrismResourceBrowserAppearance.apply(binding)
+        if(ui.nova)refreshProviderButtons=com.movtery.zalithlauncher.ui.prism.PrismResourceBrowserAppearance.providers(binding,{mCurrentPlatform}){provider->
             if(provider!=mCurrentPlatform)mPlatformAdapter.notifyItemSelected(provider.ordinal)
         }
         mInfoAdapter.onPreview={item,open->
             binding.operateMainLayout.visibility=View.GONE;preview.visibility=View.VISIBLE
             binding.filterToggle.isSelected=false
-            if(ui.modern){binding.filterToggle.background=ui.commandBox(false);binding.filterToggle.setTextColor(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi.TEXT)}
+            if(ui.modern){binding.filterToggle.background=ui.commandBox(false);binding.filterToggle.setTextColor(com.movtery.zalithlauncher.ui.prism.DesktopUi.TEXT)}
             preview.show(item,open)
         }
         checkSearch()
@@ -290,7 +290,7 @@ abstract class AbstractResourceDownloadFragment(
             val change=error != ERROR_INTERNAL
             statusText.text=message+"\n\n"+getString(if(change)R.string.prism_browser_change_filters else R.string.prism_browser_retry)
             statusText.setOnClickListener {
-                if(change){binding.operateMainLayout.visibility=View.VISIBLE;dotcraftPreview?.visibility=View.GONE;if(com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance.isNova(requireContext()))binding.root.setInspectorVisible(true)}
+                if(change){binding.operateMainLayout.visibility=View.VISIBLE;dotcraftPreview?.visibility=View.GONE;if(com.movtery.zalithlauncher.ui.prism.PrismAppearance.isNova(requireContext()))binding.root.setInspectorVisible(true)}
                 else search()
             }
         }
@@ -300,7 +300,7 @@ abstract class AbstractResourceDownloadFragment(
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {
-        if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).nova)return
+        if(com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).nova)return
         binding.apply {
             animPlayer.apply(AnimPlayer.Entry(operateLayout, Animations.BounceInLeft))
                 .apply(AnimPlayer.Entry(downloadLayout, Animations.BounceInDown))
@@ -308,7 +308,7 @@ abstract class AbstractResourceDownloadFragment(
     }
 
     override fun slideOut(animPlayer: AnimPlayer) {
-        if(com.movtery.zalithlauncher.ui.dotcraft.DesktopUi(requireContext()).nova)return
+        if(com.movtery.zalithlauncher.ui.prism.DesktopUi(requireContext()).nova)return
         binding.apply {
             animPlayer.apply(AnimPlayer.Entry(operateLayout, Animations.FadeOutRight))
                 .apply(AnimPlayer.Entry(downloadLayout, Animations.FadeOutUp))

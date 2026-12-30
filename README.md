@@ -39,7 +39,7 @@ Minecraft itself is not bundled. Java 8 and 21 are packaged with the release; su
 
 ## Build from source
 
-See [BUILDING.md](BUILDING.md) for the SDK/NDK requirements, exact commands, local developer signing and tests.
+See [BUILDING.md](BUILDING.md) for the SDK/NDK requirements, exact commands, local developer signing and tests. The [repository guide](docs/REPOSITORY.md) explains the source layout and compatibility identifiers. Historical documents are collected in [docs/archive](docs/archive/README.md).
 
 The release APK uses a separate signing identity. Do not expect your self-built APK to update an installed official Prism Mobile beta; use a test device/profile and export worlds and settings safely first.
 

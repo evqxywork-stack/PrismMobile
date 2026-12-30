@@ -125,9 +125,9 @@ public class EditControlPopup {
         loadAdapter();
 
         setupRealTimeListeners();
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(mScrollView);
-        com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(mColorSelector.getRootView());
-        com.movtery.zalithlauncher.ui.dotcraft.PrismGameDialogs.styleEditorPanels(mScrollView, mColorSelector.getRootView());
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(mScrollView);
+        com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(mColorSelector.getRootView());
+        com.movtery.zalithlauncher.ui.prism.PrismGameDialogs.styleEditorPanels(mScrollView, mColorSelector.getRootView());
     }
 
     public static void setPercentageText(TextView textView, int progress) {

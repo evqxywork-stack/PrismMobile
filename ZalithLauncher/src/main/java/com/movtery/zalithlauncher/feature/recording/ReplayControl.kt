@@ -5,8 +5,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
 
 /** Separate game-menu entry; only a user's explicit Enable starts the rolling capture. */
 class ReplayControl private constructor(

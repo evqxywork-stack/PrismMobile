@@ -18,8 +18,8 @@ import com.movtery.zalithlauncher.feature.version.NoVersionException
 import com.movtery.zalithlauncher.feature.version.VersionConfig
 import com.movtery.zalithlauncher.feature.version.VersionsManager
 import com.movtery.zalithlauncher.feature.world.ModpackWorldProtection
-import com.movtery.zalithlauncher.ui.dotcraft.ModpackInstallDialog
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.ModpackInstallDialog
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors

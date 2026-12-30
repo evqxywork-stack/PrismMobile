@@ -19,8 +19,8 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
 import net.kdt.pojavlaunch.GrabListener
 import net.kdt.pojavlaunch.LwjglGlfwKeycode
 import net.kdt.pojavlaunch.customcontrols.ControlLayout

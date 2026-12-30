@@ -29,7 +29,7 @@ class AboutSponsorPageFragment : Fragment(R.layout.fragment_about_sponsor_page) 
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        view.post{com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(view)}
+        view.post{com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(view)}
         check(object : CheckSponsor.CheckListener {
             override fun onFailure() {
                 setSponsorVisible(false)

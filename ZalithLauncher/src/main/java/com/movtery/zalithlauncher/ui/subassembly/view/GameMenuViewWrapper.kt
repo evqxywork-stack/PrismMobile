@@ -5,7 +5,7 @@ import android.view.View
 import android.widget.TextView
 import com.getkeepsafe.taptargetview.TapTargetView
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.GameOverlayControl
+import com.movtery.zalithlauncher.ui.prism.GameOverlayControl
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.utils.NewbieGuideUtils
@@ -49,7 +49,7 @@ class GameMenuViewWrapper(
             setEnableEdgeAdsorption(false)
             addViewLifecycle(object : IFxViewLifecycle {
                 override fun initView(holder: FxViewHolder) {
-                    com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(holder.view)
+                    com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(holder.view)
                     GameOverlayControl.applyAppearance(holder.view, appearance)
 
                     updateInfoText(holder.view)

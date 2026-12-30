@@ -9,7 +9,7 @@ import android.widget.CheckBox
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith

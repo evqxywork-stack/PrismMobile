@@ -307,7 +307,7 @@ public final class ZHTools {
             textView.setText(message);
         }
 
-        return new com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+        return new com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
                 .setView(dialogView)
                 .setCancelable(false)
                 .create();

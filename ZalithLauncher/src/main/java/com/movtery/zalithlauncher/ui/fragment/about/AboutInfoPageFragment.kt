@@ -39,7 +39,7 @@ class AboutInfoPageFragment() : Fragment(R.layout.fragment_about_info_page) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        view.post{com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(view)}
+        view.post{com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(view)}
         loadAboutData(requireContext().resources)
 
         val context = requireActivity()

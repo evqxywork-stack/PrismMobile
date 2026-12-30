@@ -26,10 +26,10 @@ import com.movtery.zalithlauncher.ui.dialog.EditControlInfoDialog
 import com.movtery.zalithlauncher.ui.dialog.FilesDialog
 import com.movtery.zalithlauncher.ui.dialog.FilesDialog.FilesButton
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
-import com.movtery.zalithlauncher.ui.dotcraft.PrismControlLayouts
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.PrismControlLayouts
 import net.kdt.pojavlaunch.fragments.GamepadMapperFragment
 import com.movtery.zalithlauncher.ui.subassembly.customcontrols.ControlInfoData
 import com.movtery.zalithlauncher.ui.subassembly.customcontrols.ControlSelectedListener

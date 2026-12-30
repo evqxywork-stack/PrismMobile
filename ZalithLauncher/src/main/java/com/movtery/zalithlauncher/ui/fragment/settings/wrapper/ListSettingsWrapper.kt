@@ -40,7 +40,7 @@ class ListSettingsWrapper(
 
     private fun createAListDialog() {
         val index = entryValues.indexOf(unit.getValue())
-        com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+        com.movtery.zalithlauncher.ui.prism.PrismAlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
             .setTitle(titleView.text)
             .setSingleChoiceItems(entries, index) { dialog, which ->
                 if (which != index) {

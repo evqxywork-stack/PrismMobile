@@ -240,7 +240,7 @@ class VersionsListFragment : FragmentWithAnim(R.layout.fragment_versions_list) {
 
     private fun refreshActionPopupWindow(anchorView: View, binding: ViewBinding) {
         mFavoritesActionPopupWindow.apply {
-            com.movtery.zalithlauncher.ui.dotcraft.PrismSkin.apply(binding.root)
+            com.movtery.zalithlauncher.ui.prism.PrismSkin.apply(binding.root)
             binding.root.measure(0, 0)
             this.contentView = binding.root
             this.width = binding.root.measuredWidth

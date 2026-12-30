@@ -18,7 +18,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.ContextExecutor
 import com.movtery.zalithlauncher.databinding.ViewGameMenuBinding
 import com.movtery.zalithlauncher.setting.Settings
-import com.movtery.zalithlauncher.ui.dotcraft.PrismGameMenu
+import com.movtery.zalithlauncher.ui.prism.PrismGameMenu
 import com.movtery.zalithlauncher.utils.path.PathManager
 import org.junit.Assert.*
 import org.junit.Test
@@ -41,7 +41,7 @@ class GameMonitorEntryTest {
     }
     private fun render(name:String,view:View,w:Int,h:Int){
         repeat(3){view.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));view.layout(0,0,w,h);shadowOf(Looper.getMainLooper()).idle()}
-        val dir=System.getProperty("dotcraft.visual.dir")?:return
+        val dir=System.getProperty("prism.visual.dir")?:return
         val b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
         view.draw(Canvas(b));File(dir,name).outputStream().use{assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,it))}
     }

@@ -20,10 +20,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.movtery.anim.AnimPlayer
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
-import com.movtery.zalithlauncher.ui.dotcraft.PrismSkin
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.PrismSkin
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
 import com.movtery.zalithlauncher.ui.fragment.FragmentWithAnim
 import fr.spse.gamepad_remapper.RemapperManager
 import fr.spse.gamepad_remapper.RemapperView

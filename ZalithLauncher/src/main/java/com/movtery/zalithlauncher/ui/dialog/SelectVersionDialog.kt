@@ -7,8 +7,8 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.core.widget.doAfterTextChanged
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismWindow
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismWindow
 import com.movtery.zalithlauncher.ui.subassembly.versionlist.VersionListView
 import com.movtery.zalithlauncher.ui.subassembly.versionlist.VersionSelectedListener
 import com.movtery.zalithlauncher.ui.subassembly.versionlist.VersionType

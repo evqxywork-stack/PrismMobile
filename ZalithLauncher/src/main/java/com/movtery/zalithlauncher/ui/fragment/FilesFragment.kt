@@ -23,9 +23,9 @@ import com.movtery.zalithlauncher.event.sticky.FileSelectorEvent
 import com.movtery.zalithlauncher.feature.files.PrismFileOperations
 import com.movtery.zalithlauncher.feature.files.PrismFileOperations.Entry
 import com.movtery.zalithlauncher.feature.files.PrismFileOperations.Kind
-import com.movtery.zalithlauncher.ui.dotcraft.DesktopUi
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAlertDialog
-import com.movtery.zalithlauncher.ui.dotcraft.PrismFilesView
+import com.movtery.zalithlauncher.ui.prism.DesktopUi
+import com.movtery.zalithlauncher.ui.prism.PrismAlertDialog
+import com.movtery.zalithlauncher.ui.prism.PrismFilesView
 import com.movtery.zalithlauncher.utils.StoragePermissionsUtils
 import com.movtery.zalithlauncher.utils.file.PasteFile
 import net.kdt.pojavlaunch.Tools

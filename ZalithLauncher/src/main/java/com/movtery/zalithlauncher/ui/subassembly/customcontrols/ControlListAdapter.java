@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.movtery.zalithlauncher.R;
 import com.movtery.zalithlauncher.databinding.ItemControlListViewBinding;
 import com.movtery.zalithlauncher.setting.AllSettings;
-import com.movtery.zalithlauncher.ui.dotcraft.PrismAppearance;
+import com.movtery.zalithlauncher.ui.prism.PrismAppearance;
 import com.movtery.zalithlauncher.task.Task;
 import com.movtery.zalithlauncher.task.TaskExecutors;
 import com.movtery.zalithlauncher.ui.dialog.ControlInfoDialog;
@@ -133,7 +133,7 @@ public class ControlListAdapter extends RecyclerView.Adapter<ControlListAdapter.
                 b.title.setTextSize(15);
             }
             try {
-                Typeface normal=Typeface.createFromAsset(itemView.getContext().getAssets(),"dotcraft-fonts/NotoSans-Regular.ttf");
+                Typeface normal=Typeface.createFromAsset(itemView.getContext().getAssets(),"prism-fonts/NotoSans-Regular.ttf");
                 b.title.setTypeface(normal,Typeface.BOLD); b.desc.setTypeface(normal); b.status.setTypeface(normal);
             } catch(RuntimeException ignored) {}
         }

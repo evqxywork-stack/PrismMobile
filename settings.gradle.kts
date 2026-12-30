@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DotCraft"
+rootProject.name = "PrismMobile"
 include(":jre_lwjgl3glfw")
 include(":ZalithLauncher")

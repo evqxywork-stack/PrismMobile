@@ -17,14 +17,14 @@ The repository deliberately excludes signing keys. Generate a new debug key with
 keytool -genkeypair -v -keystore "$HOME/prism-mobile-dev.keystore" \
   -storepass android -alias androiddebugkey -keypass android \
   -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Prism Mobile Development"
-export DOTCRAFT_DEBUG_KEYSTORE="$HOME/prism-mobile-dev.keystore"
+export PRISM_MOBILE_DEBUG_KEYSTORE="$HOME/prism-mobile-dev.keystore"
 chmod +x gradlew
 ./gradlew --no-daemon jre_lwjgl3glfw:build
 ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
-  ZalithLauncher:assembleDebug -Darch=arm64 -Ddotcraft.compact=true
+  ZalithLauncher:assembleDebug -Darch=arm64 -Dprism.onDemandRuntimes=true
 ```
 
-The packaged release configuration produces a standalone ARM64 APK with Java 8/21 and renderers; Java 17/25 are available on demand. The Gradle flag name is historical. The output is under `ZalithLauncher/build/outputs/apk/debug/`.
+The packaged release configuration produces a standalone ARM64 APK with Java 8/21 and renderers; Java 17/25 are available on demand. The runtime flag keeps the same supported Java and graphics features; Java 17/25 are installed on demand. The old environment variable and Gradle flag remain accepted as compatibility aliases. The output is under `ZalithLauncher/build/outputs/apk/debug/`.
 
 Do not distribute your keystore or use it for production signing. This locally signed build has a different signature from the distributed beta release. Android will not install it as an update to an APK with a different signature.
 
@@ -34,7 +34,7 @@ Do not distribute your keystore or use it for production signing. This locally s
 mkdir -p ../visual-qa
 ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
   ZalithLauncher:testDebugUnitTest ZalithLauncher:lintVitalDebug \
-  -Darch=arm64 -Ddotcraft.compact=true
+  -Darch=arm64 -Dprism.onDemandRuntimes=true
 ```
 
 Tests render Android widgets using Robolectric. The historical visual reference can be supplied manually as `../82456.png`; in a clean public checkout the home test generates a synthetic fixture instead. Use real Android hardware to validate game rendering, input, video capture, and other device-dependent behavior.
