@@ -27,6 +27,7 @@ class BenchmarkRunTest {
         assertEquals(50.0,result.observedFps,0.0001)
         assertEquals(20.0,result.medianMs,0.0001)
         assertEquals(20.0,result.p95Ms,0.0001)
+        assertEquals(50.0,result.lowOnePercentFps!!,0.0001)
         assertEquals(FrameTelemetry.Source.SWAP,result.source)
     }
 

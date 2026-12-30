@@ -103,7 +103,7 @@ object RendererPluginManager {
                 val pojavEnvString = metaData.getString("pojavEnv") ?: return
                 val nativeLibraryDir = info.nativeLibraryDir
                 val renderer = rendererString.split(":")
-                if (renderer.size < 3 || renderer[1].isBlank() || renderer[2].isBlank()) return
+                if (renderer.size < 3 || renderer[1].isBlank()) return
 
                 var rendererId: String = renderer[0]
                 val envList = mutableMapOf<String, String>()
@@ -126,6 +126,11 @@ object RendererPluginManager {
                     }
                 }
 
+                // A desktop EGL plugin needs its own EGL implementation. If the
+                // native binaries are missing (wrong ABI or unextracted APK), don't offer it.
+                if (rendererId.startsWith("opengles3_desktopgl") &&
+                    (!File(nativeLibraryDir, renderer[1].trimStart('/')).isFile ||
+                     !File(nativeLibraryDir, renderer[2].trimStart('/')).isFile)) return
                 val packageName = info.packageName
 
                 val plugin = ApkRendererPlugin(
@@ -186,6 +191,9 @@ object RendererPluginManager {
         val uniqueIdentifier = directory.name
         rendererConfig.run {
             val libPath = libsDirectory.absolutePath
+            if (rendererId.startsWith("opengles3_desktopgl") &&
+                (!File(libPath,glName.trimStart('/')).isFile ||
+                 !File(libPath,eglName.trimStart('/')).isFile)) return false
 
             val plugin = LocalRendererPlugin(
                 rendererId,
